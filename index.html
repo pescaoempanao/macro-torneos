@@ -34,6 +34,16 @@ h3,h4{margin:0 0 8px;font-weight:800;color:var(--tx)}h3{font-size:18px}h4{font-s
 .ic{flex:none;vertical-align:-4px}
 .big,.sc,.gs,.tmd,.tb,.pm,.odds,.ar{font-variant-numeric:tabular-nums}
 
+/* PANTALLA DE BIENVENIDA / PORTADA */
+#welcome{position:fixed;inset:0;z-index:50;background:linear-gradient(160deg,#00106b 0%,#0026bd 55%,#001489 100%);color:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--sat) + 22px) 16px calc(28px + var(--sab));display:none}
+#welcome.on{display:block}
+.w-wrap{max-width:460px;margin:0 auto}
+.w-hero{text-align:center;margin-bottom:20px}
+.w-hero svg{width:54px;height:54px;color:var(--cyan);margin-bottom:6px}
+.w-hero h1{margin:0;font-size:26px;font-weight:900;letter-spacing:.08em}
+.w-hero p{margin:4px 0 0;font-size:13px;color:rgba(255,255,255,.8)}
+.w-card{background:#ffffff;color:var(--tx);border-radius:22px;padding:18px;box-shadow:0 16px 36px rgba(0,0,0,.3)}
+
 /* CABECERA AZUL UEFA CHAMPIONS LEAGUE */
 #hd{position:fixed;top:0;left:0;right:0;z-index:20;padding:calc(var(--sat) + 10px) 14px 10px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#00106b 0%,#001ea8 55%,#001489 100%);color:#fff;box-shadow:0 3px 14px rgba(0,20,137,.22)}
 #logo{display:flex;align-items:center;gap:8px;height:30px;color:#fff}
@@ -49,11 +59,9 @@ h3,h4{margin:0 0 8px;font-weight:800;color:var(--tx)}h3{font-size:18px}h4{font-s
 
 /* CONTENIDO CLARO Y LIMPIO */
 #app{position:fixed;left:0;right:0;top:calc(var(--sat) + 52px);bottom:calc(var(--sab) + 60px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 24px}
-#app.full{bottom:0;padding-bottom:calc(24px + var(--sab))}
 
 /* NAVEGACIÓN INFERIOR BLANCA */
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:var(--sab);background:#ffffff;border-top:1px solid var(--ln);box-shadow:0 -3px 12px rgba(15,23,42,.04)}
-#nav.oculto{display:none}
 #nav button{padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700;color:var(--mu);letter-spacing:.01em}
 #nav button svg{width:22px;height:22px}
 #nav button.on{color:var(--uefa-blue)}
@@ -165,20 +173,22 @@ h3,h4{margin:0 0 8px;font-weight:800;color:var(--tx)}h3{font-size:18px}h4{font-s
 .user-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .user-card{display:flex;align-items:center;gap:8px;padding:10px;border-radius:14px;border:1.5px solid var(--ln);background:#f8fafc;text-align:left}
 .user-card.on{border-color:var(--uefa-blue);background:#eff6ff}
-.welcome-hero{background:linear-gradient(160deg,#00106b 0%,#0026bd 55%,#001489 100%);color:#fff;border-radius:20px;padding:22px 18px;text-align:center;margin-bottom:14px;box-shadow:0 8px 24px rgba(0,20,137,.22)}
-.welcome-hero h2{margin:8px 0 4px;font-size:22px;font-weight:900;letter-spacing:.03em}
-.welcome-hero p{margin:0;font-size:13px;color:rgba(255,255,255,.82)}
 </style>
 </head>
 <body>
+
+<!-- PANTALLA DE BIENVENIDA / REGISTRO INICIAL -->
+<div id="welcome"></div>
+
+<!-- APP PRINCIPAL -->
 <div id="hd">
  <div id="logo">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55-.47.98-.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55-.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
   <b>COPA RURAL</b>
  </div>
  <div style="display:flex;align-items:center;gap:7px">
   <span id="sync-badge" class="sync-pill"><span class="sync-dot"></span>LOCAL</span>
-  <button id="user-btn" class="user-pill guest" data-a="pickMe">Entrar</button>
+  <button id="user-btn" class="user-pill guest" data-a="openWelcome">¿Quién eres?</button>
  </div>
 </div>
 <div id="app"></div>
@@ -207,7 +217,7 @@ const ROOM_CODE = 'copa_rural_oficial';
 /* ===== Constantes ===== */
 const LS_KEY='copa_rural_v3';
 const LS_ME='copa_rural_me_id';
-const LS_GUEST='copa_rural_guest_ok';
+const LS_GUEST='copa_rural_guest_mode';
 const LEVELS=[null,
  {n:1,icon:'🐢',name:'Paquete / Turista',pts:1,desc:'Viene a hacer bulto y pasarlo bien.',c:'#64748b'},
  {n:2,icon:'🚶',name:'Dominguero',pts:2,desc:'Conoce las reglas, pero sin mucha técnica.',c:'#0284c7'},
@@ -249,7 +259,7 @@ const pk=(a,b)=>a<b?a+'|'+b:b+'|'+a;
 const fecha=ts=>new Date(ts).toLocaleString('es-ES',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const pl=(n,s,p)=>n+' '+(n===1?s:p);
 
-/* ===== Estado y Perfil Personal Protegido con PIN ===== */
+/* ===== Estado y Perfil Personal Persistente ===== */
 const newDraft=()=>({sport:'padel',name:'',size:2,custom:false,mode:'ko',balance:'fair',teams:null,subs:[]});
 const def=()=>({v:2,players:[],tournaments:[],draft:newDraft(),bank:{},bets:[],pairs:{},settings:{sound:true,wake:false},ui:{tab:'torneo',tview:null,newT:false,curId:null}});
 function migrate(o){
@@ -261,15 +271,18 @@ function migrate(o){
 }
 let S=load();
 let meId=localStorage.getItem(LS_ME)||null;
-let guestOk=localStorage.getItem(LS_GUEST)==='1';
-let db=null,isRemoteUpdate=false;
+let guestMode=localStorage.getItem(LS_GUEST)==='1';
+let forceWelcome=false;
+let W={mode:'list',pinTarget:null,pinVal:'',name:'',emoji:EMOJIS[ri(EMOJIS.length)],rating:3,pin:''};
+let db=null,isRemoteUpdate=false,firebaseReady=false;
 
 function setMe(id){
  meId=id;
  if(id){
   localStorage.setItem(LS_ME,id);
-  guestOk=false;
+  guestMode=false;
   localStorage.removeItem(LS_GUEST);
+  forceWelcome=false;
  }else{
   localStorage.removeItem(LS_ME);
  }
@@ -295,8 +308,9 @@ function initFirebase(){
    else{badge.className='sync-pill';badge.innerHTML='<span class="sync-dot"></span>SIN RED';}
   });
   db.ref(ROOM_CODE).on('value',snap=>{
+   firebaseReady=true;
    const val=snap.val();
-   if(!val){save();return;}
+   if(!val){save();render();return;}
    isRemoteUpdate=true;
    const m=migrate(val);
    S.players=m.players;S.tournaments=m.tournaments;S.bank=m.bank;S.bets=m.bets;S.pairs=m.pairs;
@@ -344,6 +358,72 @@ const winnerOf=m=>m.done?(m.sa>m.sb?m.a:m.sb>m.sa?m.b:null):null;
 const loserOf=m=>{const w=winnerOf(m);return w?(w===m.a?m.b:m.a):null;};
 const mk=o=>Object.assign({id:uid(),stage:'g',grp:0,round:0,a:null,b:null,srcA:null,srcB:null,sa:null,sb:null,done:false},o);
 function ensureBank(){S.players.forEach(p=>{if(S.bank[p.id]==null)S.bank[p.id]=100;});}
+
+/* ===== PANTALLA DE INICIO / PORTADA ===== */
+function renderWelcome(){
+ const el=$('#welcome');
+ const curMe=me();
+ // Si ya tiene perfil válido en localStorage y no ha pulsado "Cambiar perfil", entra directo sin pedir contraseña
+ const shouldShow = forceWelcome || (!curMe && !guestMode);
+ if(!shouldShow){el.className='';el.innerHTML='';return;}
+
+ ensureBank();
+ let body='';
+
+ if(W.mode==='pin' && W.pinTarget){
+  const tp=P(W.pinTarget);
+  if(!tp){W.mode='list';W.pinTarget=null;return renderWelcome();}
+  const hasPin=!!tp.pin;
+  body=`<div class="w-card">
+   <button class="back" data-a="wBack">${ic('back')} Volver a jugadores</button>
+   <div style="text-align:center;margin:6px 0 12px">
+    <div style="font-size:48px">${esc(tp.emoji)}</div>
+    <h3 style="margin:4px 0 2px">${esc(tp.name)}</h3>
+    <div class="mu sm">${hasPin?'Introduce tu PIN de 4 números para entrar':'Crea un PIN secreto de 4 números para proteger tu cuenta'}</div>
+   </div>
+   <input type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" data-i="wPinInput" placeholder="••••" value="${esc(W.pinVal)}" style="text-align:center;font-size:26px;letter-spacing:0.4em;font-weight:900">
+   <button class="btn pri blk" style="margin-top:14px" data-a="wPinConfirm">${hasPin?'Entrar en mi cuenta':'Guardar PIN y entrar'}</button>
+  </div>`;
+ } else if(W.mode==='register'){
+  body=`<div class="w-card">
+   <button class="back" data-a="wBack">${ic('back')} Volver</button>
+   <h3>Crear mi ficha de jugador</h3>
+   <div class="mu sm" style="margin-bottom:12px">Empiezas con <strong>100 🍺</strong> para apostar y ya aparecerás en los sorteos de torneos.</div>
+   <div class="row"><div class="av" style="width:52px;height:52px;font-size:30px">${esc(W.emoji)}</div><input data-i="wRegName" placeholder="Tu nombre o apodo" maxlength="20" value="${esc(W.name)}"></div>
+   <div class="lbl">Elige tu avatar</div>
+   <div class="emo">${EMOJIS.slice(0,16).map(e=>`<button class="${e===W.emoji?'on':''}" data-a="wRegEmoji" data-v="${e}">${e}</button>`).join('')}</div>
+   <div class="lbl">Tu nivel aproximado</div>
+   <div class="lv5">${LEVELS.slice(1).map(L=>`<button class="${W.rating===L.n?'on':''}" style="--c:${L.c}" data-a="wRegRate" data-v="${L.n}"><span>${L.icon}</span><div><b>Nivel ${L.n} · ${L.name}</b><small>${L.desc}</small></div></button>`).join('')}</div>
+   <div class="lbl">Crea un PIN secreto (4 números)</div>
+   <input type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" data-i="wRegPin" placeholder="Ej: 1234" value="${esc(W.pin)}" style="text-align:center;font-size:20px;letter-spacing:0.3em;font-weight:800">
+   <button class="btn pri blk" style="margin-top:14px" data-a="wRegSave">Crear perfil y entrar</button>
+  </div>`;
+ } else {
+  const sorted=S.players.slice().sort((a,b)=>a.name.localeCompare(b.name,'es'));
+  body=`<div class="w-card">
+   <h3 style="margin-bottom:4px">¿Quién eres?</h3>
+   <div class="mu sm">Toca tu perfil para entrar (se quedará guardado en este móvil).</div>
+   ${sorted.length?`<div class="user-grid" style="margin-top:12px">${sorted.map(p=>`<button class="user-card ${meId===p.id?'on':''}" data-a="wSelect" data-id="${p.id}">
+    <span style="font-size:26px">${esc(p.emoji)}</span>
+    <div style="min-width:0;flex:1"><b style="display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)} ${p.pin?'🔒':''}</b><span class="mu sm">${S.bank[p.id]} 🍺</span></div>
+   </button>`).join('')}</div>`:`<div class="bal nu" style="margin:14px 0">${firebaseReady?'Aún no hay jugadores registrados. ¡Sé el primero en crear tu perfil!':'Conectando con la nube…'}</div>`}
+   <div class="hr"></div>
+   <button class="btn pri blk" data-a="wOpenReg">${ic('plus')} Soy nuevo · Crear mi perfil</button>
+   <button class="btn blk" style="margin-top:8px" data-a="wGuest">Entrar solo a mirar (Modo espectador)</button>
+   ${curMe?`<button class="btn blk" style="margin-top:8px" data-a="wCancel">Seguir como ${esc(curMe.name)}</button>`:''}
+  </div>`;
+ }
+
+ el.className='on';
+ el.innerHTML=`<div class="w-wrap">
+  <div class="w-hero">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55-.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+   <h1>COPA RURAL</h1>
+   <p>Torneos, resultados en vivo y apuestas del grupo</p>
+  </div>
+  ${body}
+ </div>`;
+}
 
 /* ===== Reparto de equipos ===== */
 function epicName(used){const free=NAMES.filter(n=>!used.includes(n));return free.length?free[ri(free.length)]:'Equipo '+(used.length+1);}
@@ -393,7 +473,7 @@ function buildKO(ids){
 function rr(ids,grp){const arr=ids.slice();if(arr.length%2)arr.push(null);const n=arr.length,res=[];for(let r=0;r<n-1;r++){for(let i=0;i<n/2;i++){const a=arr[i],b=arr[n-1-i];if(a&&b)res.push(mk({stage:'g',grp,round:r,a,b}));}arr.splice(1,0,arr.pop());}return res;}
 function standings(t,g){
  const ids=t.groups[g],rows={};ids.forEach(id=>{rows[id]={id,pj:0,pg:0,pe:0,pp:0,gf:0,gc:0,pts:0};});
- t.matches.filter(m=>m.stage==='g'&&m.grp===g&&m.done).forEach(m=>{const A=rows[m.a],B=rows[m.b];A.pj++;B.pj++;A.gf+=m.sa;A.gc+=m.sb;B.gf+=m.sb;B.gc+=m.sa;if(m.sa>m.sb){A.pg++;B.pp++;A.pts+=3;}else if(m.sb>m.sa){B.pg++;A.pp++;A.pts+=3;}else{A.pe++;B.pe++;A.pts++;B.pts++;}});
+ t.matches.filter(m=>m.stage==='g'&&m.grp===g&&m.done).forEach(m=>{const A=rows[m.a],B=rows[m.b];A.pj++;B.pj++;A.gf+=m.sa;A.gc+=m.sb;B.gf+=m.sb;B.gc+=m.sa;if(m.sa>m.sb){A.pg++;B.pp++;A.pts+=3;}else if(m.sb>m.sa){B.pg++;A.pp++;B.pts+=3;}else{A.pe++;B.pe++;A.pts++;B.pts++;}});
  return Object.values(rows).map(r=>Object.assign(r,{dif:r.gf-r.gc})).sort((x,y)=>y.pts-x.pts||y.dif-x.dif||y.gf-x.gf||tn(t,x.id).localeCompare(tn(t,y.id)));
 }
 function makePlayoff(t){
@@ -547,59 +627,6 @@ async function decode(code){
 }
 async function copyText(s){try{await navigator.clipboard.writeText(s);return true;}catch(e){}try{const ta=document.createElement('textarea');ta.value=s;ta.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,s.length);const ok=document.execCommand('copy');ta.remove();return ok;}catch(e){return false;}}
 
-/* ===== PANTALLA DE INICIO Y REGISTRO DE PERFIL ===== */
-function vWelcome(){
- ensureBank();
- const list=S.players.slice().sort((a,b)=>a.name.localeCompare(b.name,'es'));
- return `<div class="welcome-hero">
-   <div style="color:#facc15">${ic('trophy',46)}</div>
-   <h2>COPA RURAL</h2>
-   <p>Elige tu jugador para entrar o crea tu perfil nuevo con 100 🍺 iniciales.</p>
-  </div>
-  <div class="card">
-   <div class="row" style="margin-bottom:8px">
-    <h3 class="sp" style="margin:0">¿Quién eres?</h3>
-    <button class="btn pri sm2" data-a="newP">${ic('plus',16)} Crear mi perfil</button>
-   </div>
-   ${list.length?`<div class="user-grid">${list.map(p=>`<button class="user-card ${meId===p.id?'on':''}" data-a="welcomePick" data-id="${p.id}">
-    <span style="font-size:28px">${esc(p.emoji)}</span>
-    <div style="min-width:0;flex:1">
-     <b style="display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)} ${p.pin?'🔒':''}</b>
-     <span class="mu sm">${S.bank[p.id]} 🍺 · Nv.${p.rating}</span>
-    </div>
-   </button>`).join('')}</div>`
-   :`<div class="empty" style="padding:22px 10px">Todavía no hay jugadores en este club.<br>Pulsa <b>«Crear mi perfil»</b> arriba para ser el primero.</div>`}
-  </div>
-  <button class="btn blk" style="margin-top:8px" data-a="enterGuest">Mirar torneos sin iniciar sesión (Espectador)</button>
-  <div class="mu sm" style="text-align:center;margin-top:12px">Tu sesión se queda guardada en este navegador para no tener que repetir el PIN.</div>`;
-}
-
-function whoModal(){
- ensureBank();
- const curMe=me();
- if(M.pinTarget){
-  const tp=P(M.pinTarget);
-  if(!tp){M.pinTarget=null;return whoModal();}
-  const hasPin=!!tp.pin;
-  return `<div class="sheetbar"></div><h3>${esc(tp.emoji)} ${esc(tp.name)}</h3>
-  <div class="mu sm" style="margin-bottom:12px">${hasPin?'Introduce tu PIN secreto de 4 números para entrar en tu perfil.':'Crea un PIN de 4 números para proteger tu perfil y tus birras.'}</div>
-  <input type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" data-i="pinCode" placeholder="**** (4 números)" value="${esc(M.pinVal||'')}" style="text-align:center;font-size:24px;letter-spacing:0.4em;font-weight:800">
-  <div class="btns" style="margin-top:14px">
-   <button class="btn" data-a="pinBack">Atrás</button>
-   <button class="btn pri" data-a="pinConfirm">${hasPin?'Entrar':'Guardar PIN y entrar'}</button>
-  </div>`;
- }
- return `<div class="sheetbar"></div><h3>Cambiar de jugador</h3>
- <div class="mu sm">Selecciona tu perfil protegido con PIN o crea uno nuevo.</div>
- ${S.players.length?`<div class="user-grid">${S.players.slice().sort((a,b)=>a.name.localeCompare(b.name,'es')).map(p=>`<button class="user-card ${meId===p.id?'on':''}" data-a="setMeBtn" data-id="${p.id}">
-  <span style="font-size:26px">${esc(p.emoji)}</span>
-  <div style="min-width:0;flex:1"><b style="display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)} ${p.pin?'🔒':''}</b><span class="mu sm">${S.bank[p.id]} 🍺</span></div>
- </button>`).join('')}</div>`:''}
- <button class="btn pri blk" style="margin-top:12px" data-a="newP">${ic('plus',16)} Crear nuevo perfil</button>
- ${curMe?`<button class="btn blk" style="margin-top:8px" data-a="clearMe">Cerrar sesión (Volver a portada)</button>`:''}
- <button class="btn blk" style="margin-top:8px" data-a="closeM">Cerrar</button>`;
-}
-
 /* ===== Vistas ===== */
 function vPlayers(){
  const act=S.players.filter(p=>p.on),st=playerStats();
@@ -610,14 +637,14 @@ function vPlayers(){
  ${S.players.length?list+`<div class="mu sm" style="text-align:center;margin-top:8px">Toca el nivel para subirlo o bajarlo · toca el nombre para editar</div>`:`<div class="empty">${ic('users',44)}Aún no hay jugadores.<br>Añade a tu pandilla y ponles nivel.<br><br><button class="btn" data-a="demo">Cargar 8 jugadores de ejemplo</button></div>`}`;
 }
 function playerModal(){
- const d=M.d,isSelf=!d.id&&!me();
- return `<div class="sheetbar"></div><h3>${d.id?'Editar jugador':(isSelf?'Crear mi perfil':'Nuevo jugador')}</h3>
- <div class="row"><div class="av" style="width:56px;height:56px;font-size:32px">${esc(d.emoji)}</div><input data-i="pname" placeholder="Tu nombre o apodo" maxlength="20" value="${esc(d.name)}"></div>
- <div class="lbl">PIN secreto (4 números)</div><input type="tel" inputmode="numeric" maxlength="4" data-i="ppin" placeholder="Ej: 1234 (para que nadie entre en tu cuenta)" value="${esc(d.pin||'')}">
+ const d=M.d;
+ return `<div class="sheetbar"></div><h3>${d.id?'Editar jugador':'Nuevo jugador'}</h3>
+ <div class="row"><div class="av" style="width:56px;height:56px;font-size:32px">${esc(d.emoji)}</div><input data-i="pname" placeholder="Nombre" maxlength="20" value="${esc(d.name)}"></div>
+ <div class="lbl">PIN secreto (4 números, opcional)</div><input type="tel" inputmode="numeric" maxlength="4" data-i="ppin" placeholder="Ej: 1234 (para proteger su perfil)" value="${esc(d.pin||'')}">
  <div class="lbl">Avatar</div><div class="emo">${EMOJIS.map(e=>`<button class="${e===d.emoji?'on':''}" data-a="pEmoji" data-v="${e}">${e}</button>`).join('')}</div>
  <div style="margin-top:8px"><input data-i="pemoji" placeholder="…o escribe tu propio emoji" maxlength="8"></div>
  <div class="lbl">Nivel de juego</div><div class="lv5">${LEVELS.slice(1).map(L=>`<button class="${d.rating===L.n?'on':''}" style="--c:${L.c}" data-a="pRate" data-v="${L.n}"><span>${L.icon}</span><div><b>Nivel ${L.n} · ${L.name} (${L.pts} pt${L.pts>1?'s':''})</b><small>${L.desc}</small></div></button>`).join('')}</div>
- <div class="btns" style="margin-top:14px">${d.id?`<button class="btn red" data-a="pDel">${ic('trash')} Eliminar</button>`:`<button class="btn" data-a="closeM">Cancelar</button>`}<button class="btn pri" data-a="pSave">${isSelf?'Guardar y entrar':'Guardar'}</button></div>`;
+ <div class="btns" style="margin-top:14px">${d.id?`<button class="btn red" data-a="pDel">${ic('trash')} Eliminar</button>`:`<button class="btn" data-a="closeM">Cancelar</button>`}<button class="btn pri" data-a="pSave">Guardar</button></div>`;
 }
 function vWizard(){
  const d=S.draft,act=S.players.filter(p=>p.on),size=d.size,nT=Math.floor(act.length/size),subs=act.length-nT*size;
@@ -735,7 +762,7 @@ function histModal(){
  <div class="btns" style="margin-top:12px"><button class="btn gold" data-a="champ" data-id="${t.id}">Tarjeta</button><button class="btn" data-a="open" data-id="${t.id}">Abrir torneo</button></div><div class="btns" style="margin-top:8px"><button class="btn red" data-a="hDel" data-id="${t.id}">${ic('trash',16)} Borrar</button><button class="btn" data-a="closeM">Cerrar</button></div>`;
 }
 
-/* ===== APARTADO DE APUESTAS CON CANTIDAD LIBRE ===== */
+/* ===== APARTADO DE APUESTAS ===== */
 function vApuestas(){
  ensureBank();
  const curMe=me();
@@ -745,9 +772,9 @@ function vApuestas(){
   <div class="row">
    <div class="sp">
     <h3 style="margin:0 0 2px;color:#fff">Apuestas en Vivo</h3>
-    <div class="mu sm">${curMe?`Apostando como <b>${esc(curMe.emoji+' '+curMe.name)}</b> · Saldo: <b>${S.bank[curMe.id]} 🍺</b>`:'Pulsa «Entrar» arriba para elegir o crear tu perfil.'}</div>
+    <div class="mu sm">${curMe?`Apostando como <b>${esc(curMe.emoji+' '+curMe.name)}</b> · Saldo: <b>${S.bank[curMe.id]} 🍺</b>`:'Pulsa «Entrar» para apostar con tu perfil.'}</div>
    </div>
-   <button class="btn sm2 cyan" data-a="pickMe">${curMe?'Cambiar':'Entrar'}</button>
+   <button class="btn sm2 cyan" data-a="openWelcome">${curMe?'Cambiar':'Entrar'}</button>
   </div>
  </div>
  <div class="lbl">Partidos abiertos a apuestas</div>
@@ -783,8 +810,8 @@ function betModal(){
  const curMe=me();
  if(!curMe){
   return `<div class="sheetbar"></div><h3>Identifícate primero</h3>
-  <div class="mu sm" style="margin-bottom:14px">Para apostar con tus birras, elige o crea primero tu perfil protegido con PIN.</div>
-  <button class="btn pri blk" data-a="pickMe">Elegir / Crear mi perfil</button>
+  <div class="mu sm" style="margin-bottom:14px">Para apostar con tus birras, entra con tu perfil o créate uno en la portada.</div>
+  <button class="btn pri blk" data-a="openWelcome">Ir a portada / Elegir perfil</button>
   <button class="btn blk" style="margin-top:8px" data-a="closeM">Cancelar</button>`;
  }
  if(inM.has(curMe.id)){
@@ -795,13 +822,13 @@ function betModal(){
  M.pid=curMe.id;
  const bal=S.bank[curMe.id];
  const amtNum=Math.floor(Number(M.amt)||0);
- const mult=M.side?o[M.side]:0;
- const premioEst=amtNum>0&&mult?Math.round(amtNum*mult):0;
+ const mult=M.side==='a'?o.a:M.side==='b'?o.b:0;
+ const premioPotencial=mult&&amtNum>0?Math.round(amtNum*mult):0;
 
  return `<div class="sheetbar"></div><h3>Hacer Apuesta</h3>
  <div class="bal ok" style="margin:6px 0 12px;display:flex;justify-content:space-between;align-items:center">
-  <span>Apostando como <b>${esc(curMe.emoji+' '+curMe.name)}</b> (${bal} 🍺)</span>
-  <button class="btn sm2" style="background:#fff" data-a="pickMe">Cambiar</button>
+  <span>Apostando como <b>${esc(curMe.emoji+' '+curMe.name)}</b> (Saldo: <b>${bal} 🍺</b>)</span>
+  <button class="btn sm2" style="background:#fff" data-a="openWelcome">Cambiar</button>
  </div>
  <div class="lbl">Elige ganador</div>
  <div class="btns">
@@ -819,10 +846,10 @@ function betModal(){
   ${[5,10,25,50].map(n=>`<button class="chip ${amtNum===n?'on':''}" data-a="betAmt" data-v="${n}">${n} 🍺</button>`).join('')}
   <button class="chip ${amtNum===bal&&bal>0?'on':''}" data-a="betAmt" data-v="${bal}">All-in (${bal})</button>
  </div>
- <input type="number" inputmode="numeric" min="1" max="${bal}" data-i="betCustom" placeholder="Escribe cualquier cantidad (ej: 17 o 123)" value="${M.amt||''}">
- <div id="bet-preview" class="mu sm" style="margin-top:6px;font-weight:700;color:var(--uefa-blue)">${premioEst>0?`Premio potencial si aciertas: ${premioEst} 🍺`:'Elige equipo y cantidad'}</div>
- <div class="btns" style="margin-top:14px"><button class="btn" data-a="closeM">Cancelar</button><button id="bet-submit" class="btn pri" data-a="betOk" ${M.pid&&M.side&&amtNum<=bal&&amtNum>0?'':'disabled'}>Confirmar apuesta</button></div>
- <div id="bet-err" class="sm" style="color:var(--rd);margin-top:8px;font-weight:700">${amtNum>bal?'No tienes suficientes birras':''}</div>`;
+ <input type="number" inputmode="numeric" min="1" max="${bal}" data-i="betCustomAmt" placeholder="Escribe la cantidad exacta (ej: 17)" value="${M.amt!==''&&M.amt!=null?esc(M.amt):''}" style="font-size:18px;font-weight:800;text-align:center">
+ <div id="bet-preview">${premioPotencial&&amtNum<=bal?`<div class="bal nu" style="margin:8px 0 0">Si aciertas ganas <strong>${premioPotencial} 🍺</strong></div>`:''}</div>
+ <div id="bet-err">${amtNum>bal?`<div class="sm" style="color:var(--rd);margin-top:8px;font-weight:700">No tienes suficientes birras (máximo ${bal} 🍺)</div>`:''}</div>
+ <div class="btns" style="margin-top:14px"><button class="btn" data-a="closeM">Cancelar</button><button id="bet-submit" class="btn pri" data-a="betOk" ${M.pid&&M.side&&amtNum<=bal&&amtNum>0?'':'disabled'}>Confirmar apuesta</button></div>`;
 }
 
 let TM={min:10,left:600,run:false,end:0,iv:null};
@@ -851,36 +878,26 @@ const NAV=[['players','users','Jugadores'],['torneo','trophy','Torneos'],['histo
 const MAP={players:vPlayers,torneo:vTorneo,historial:vHist,apuestas:vApuestas,extras:vExtras};
 function render(){
  if(S.ui.tab==='salseo')S.ui.tab='apuestas';
- const app=$('#app'),nav=$('#nav'),sy=app.scrollTop,br=$('#bracket'),bx=br?br.scrollLeft:0;
+ renderWelcome();
+ const app=$('#app'),sy=app.scrollTop,br=$('#bracket'),bx=br?br.scrollLeft:0;
+ app.innerHTML=MAP[S.ui.tab]();
+ app.scrollTop=sy;const nb=$('#bracket');if(nb){nb.style.scrollBehavior='auto';nb.scrollLeft=bx;nb.style.scrollBehavior='';}
+ $('#nav').innerHTML=NAV.map(n=>`<button class="${S.ui.tab===n[0]?'on':''}" data-a="tab" data-id="${n[0]}">${ic(n[1],23)}${n[2]}</button>`).join('');
  const curMe=me(),ub=$('#user-btn');
- const showWelcome=!curMe&&!guestOk;
-
- if(showWelcome){
-  app.className='full';
-  nav.className='oculto';
-  app.innerHTML=vWelcome();
- }else{
-  app.className='';
-  nav.className='';
-  app.innerHTML=MAP[S.ui.tab]();
-  app.scrollTop=sy;const nb=$('#bracket');if(nb){nb.style.scrollBehavior='auto';nb.scrollLeft=bx;nb.style.scrollBehavior='';}
-  nav.innerHTML=NAV.map(n=>`<button class="${S.ui.tab===n[0]?'on':''}" data-a="tab" data-id="${n[0]}">${ic(n[1],23)}${n[2]}</button>`).join('');
- }
-
  if(curMe){
   ensureBank();
   ub.className='user-pill';
   ub.textContent=`${curMe.emoji} ${curMe.name} · ${S.bank[curMe.id]}🍺`;
  }else{
   ub.className='user-pill guest';
-  ub.textContent='Entrar';
+  ub.textContent='¿Quién eres?';
  }
  if(M)renderModal();
 }
 function renderModal(){
  const m=$('#modal');if(!M){m.className='';m.innerHTML='';return;}
  let h='';
- if(M.type==='player')h=playerModal();else if(M.type==='score')h=scoreModal();else if(M.type==='bet')h=betModal();else if(M.type==='hist')h=histModal();else if(M.type==='who')h=whoModal();else if(M.type==='champ'){h=champHTML(tById(M.tid));}
+ if(M.type==='player')h=playerModal();else if(M.type==='score')h=scoreModal();else if(M.type==='bet')h=betModal();else if(M.type==='hist')h=histModal();else if(M.type==='champ'){h=champHTML(tById(M.tid));}
  const keep=m.querySelector('.sheet'),st=keep?keep.scrollTop:0;
  m.className='on'+(M.type==='champ'?' center':'');m.innerHTML=M.type==='champ'?`<div style="width:100%;max-height:100%;overflow-y:auto;padding:14px 0">${h}</div>`:`<div class="sheet">${h}</div>`;
  const sh=m.querySelector('.sheet');if(sh)sh.scrollTop=st;
@@ -893,27 +910,38 @@ function openChamp(id){M={type:'champ',tid:id};renderModal();}
 const A={
  tab(d){S.ui.tab=d.id;save();render();$('#app').scrollTop=0;},
  closeM(){closeModal();},
- welcomePick(d){openModal({type:'who',pinTarget:d.id,pinVal:''});},
- enterGuest(){guestOk=true;localStorage.setItem(LS_GUEST,'1');render();},
- pickMe(){openModal({type:'who',pinTarget:null,pinVal:''});},
- setMeBtn(d){
-  if(meId===d.id){closeModal();return;}
-  M.pinTarget=d.id;M.pinVal='';renderModal();
- },
- pinBack(){if(!me()&&!guestOk){closeModal();return;}M.pinTarget=null;M.pinVal='';renderModal();},
- pinConfirm(){
-  const tp=P(M.pinTarget);if(!tp)return;
-  const code=(M.pinVal||'').replace(/\D/g,'');
+ /* Acciones de Portada / Bienvenida */
+ openWelcome(){closeModal();W={mode:'list',pinTarget:null,pinVal:'',name:'',emoji:EMOJIS[ri(EMOJIS.length)],rating:3,pin:''};forceWelcome=true;renderWelcome();},
+ wSelect(d){W.mode='pin';W.pinTarget=d.id;W.pinVal='';renderWelcome();},
+ wBack(){W.mode='list';W.pinTarget=null;W.pinVal='';renderWelcome();},
+ wPinConfirm(){
+  const tp=P(W.pinTarget);if(!tp)return;
+  const code=(W.pinVal||'').replace(/\D/g,'');
   if(code.length!==4){toast('El PIN debe tener 4 números');return;}
   if(tp.pin){
-   if(tp.pin!==code){toast('❌ PIN incorrecto');M.pinVal='';renderModal();return;}
+   if(tp.pin!==code){toast('❌ PIN incorrecto');W.pinVal='';renderWelcome();return;}
   }else{
    tp.pin=code;save();
   }
-  setMe(tp.id);closeModal();render();toast('¡Hola, '+tp.name+'!');
+  setMe(tp.id);W.mode='list';render();toast('¡Hola, '+tp.name+'!');
  },
- clearMe(){setMe(null);guestOk=false;localStorage.removeItem(LS_GUEST);closeModal();render();toast('Sesión cerrada');},
- demoAndPick(){A.demo();renderModal();},
+ wOpenReg(){W={mode:'register',pinTarget:null,pinVal:'',name:'',emoji:EMOJIS[ri(EMOJIS.length)],rating:3,pin:''};renderWelcome();},
+ wRegEmoji(d){W.emoji=d.v;renderWelcome();},
+ wRegRate(d){W.rating=+d.v;renderWelcome();},
+ wRegSave(){
+  const name=(W.name||'').trim();
+  const pinClean=(W.pin||'').replace(/\D/g,'');
+  if(!name){toast('Escribe tu nombre o apodo');return;}
+  if(pinClean.length!==4){toast('Crea un PIN de 4 números');return;}
+  const id=uid();
+  S.players.push({id,name,emoji:W.emoji,rating:W.rating,pin:pinClean,on:true});
+  S.draft.teams=null;ensureBank();save();
+  setMe(id);W.mode='list';render();toast('¡Bienvenido, '+name+'!');
+ },
+ wGuest(){setMe(null);guestMode=true;localStorage.setItem(LS_GUEST,'1');forceWelcome=false;render();},
+ wCancel(){forceWelcome=false;render();},
+
+ /* Acciones de Jugadores y Torneos */
  newP(){openModal({type:'player',d:{id:null,name:'',pin:'',emoji:EMOJIS[ri(EMOJIS.length)],rating:3}});},
  editP(d){const p=P(d.id);if(p)openModal({type:'player',d:{id:p.id,name:p.name,pin:p.pin||'',emoji:p.emoji,rating:p.rating}});},
  pEmoji(d){M.d.emoji=d.v;renderModal();},
@@ -921,16 +949,8 @@ const A={
  pSave(){const d=M.d,name=(d.name||'').trim();if(!name){toast('Ponle nombre al jugador');return;}
   const pinClean=(d.pin||'').replace(/\D/g,'');
   if(pinClean&&pinClean.length!==4){toast('El PIN debe tener 4 números o dejarse vacío');return;}
-  const autoLogin=!d.id&&!me();
-  if(d.id){const p=P(d.id);p.name=name;p.emoji=d.emoji;p.rating=d.rating;p.pin=pinClean||null;}
-  else{
-   const newId=uid();
-   S.players.push({id:newId,name,emoji:d.emoji,rating:d.rating,pin:pinClean||null,on:true});
-   if(autoLogin)setMe(newId);
-  }
-  S.draft.teams=null;ensureBank();save();closeModal();render();
-  if(autoLogin)toast('¡Bienvenido, '+name+'!');
- },
+  if(d.id){const p=P(d.id);p.name=name;p.emoji=d.emoji;p.rating=d.rating;p.pin=pinClean||null;}else{S.players.push({id:uid(),name,emoji:d.emoji,rating:d.rating,pin:pinClean||null,on:true});}
+  S.draft.teams=null;ensureBank();save();closeModal();render();},
  pDel(){const p=P(M.d.id);if(!p||!confirm('¿Eliminar a '+p.name+'? Su historial se mantiene en los torneos pasados.'))return;if(meId===p.id)setMe(null);S.players=S.players.filter(x=>x.id!==p.id);S.draft.teams=null;save();closeModal();render();},
  cycleR(d){const p=P(d.id);p.rating=p.rating%5+1;S.draft.teams=null;save();render();toast(p.name+': '+LEVELS[p.rating].name);},
  allOn(){S.players.forEach(p=>p.on=true);S.draft.teams=null;save();render();},
@@ -963,16 +983,8 @@ const A={
  hDetail(d){openModal({type:'hist',id:d.id});},
  hDel(d){const t=tById(d.id);if(!t||!confirm('¿Borrar «'+t.name+'» del historial?'))return;dropBets(t.id);S.tournaments=S.tournaments.filter(x=>x.id!==t.id);if(S.ui.curId===t.id)S.ui.curId=null;save();closeModal();render();},
  betOpen(d){if(!S.players.length){toast('Añade jugadores primero');return;}openModal({type:'bet',tid:d.tid,mid:d.id,pid:null,side:null,amt:10});},
- betSwitch(){setMe(null);M.pid=null;render();},
- betPid(d){M.pid=d.id;renderModal();},betSide(d){M.side=d.v;renderModal();},betAmt(d){M.amt=+d.v;renderModal();},
- betOk(){
-  const t=tById(M.tid),m=t.matches.find(x=>x.id===M.mid),o=odds(t,m);
-  const amtNum=Math.floor(Number(M.amt)||0);
-  if(amtNum<=0||S.bank[M.pid]<amtNum)return;
-  S.bank[M.pid]-=amtNum;
-  S.bets.push({id:uid(),mid:m.id,tid:t.id,pid:M.pid,side:M.side,amt:amtNum,odds:o[M.side],st:'open',win:0});
-  save();closeModal();render();toast('Apuesta de '+amtNum+' 🍺 hecha');
- },
+ betSide(d){M.side=d.v;renderModal();},betAmt(d){M.amt=+d.v;renderModal();},
+ betOk(){const t=tById(M.tid),m=t.matches.find(x=>x.id===M.mid),o=odds(t,m),amt=Math.floor(Number(M.amt)||0);if(amt<=0||S.bank[M.pid]<amt)return;S.bank[M.pid]-=amt;S.bets.push({id:uid(),mid:m.id,tid:t.id,pid:M.pid,side:M.side,amt,odds:o[M.side],st:'open',win:0});save();closeModal();render();toast('Apuesta hecha ('+amt+' 🍺)');},
  bankReset(){if(!confirm('¿Reiniciar el banco a 100 para todos?'))return;S.bank={};S.bets=[];ensureBank();save();render();},
  coin(){X.coin='spin';play('moneda');render();setTimeout(()=>{X.coin=Math.random()<.5?(X.a||'Cara'):(X.b||'Cruz');render();},900);},
  dice(){X.dice=1+ri(6);render();},
@@ -984,8 +996,44 @@ const A={
  waExp(){if(X.exp)window.open('https://wa.me/?text='+encodeURIComponent(X.exp),'_blank');},
  async import(){try{const o=await decode(X.imp);if(!confirm('Esto reemplazará TODOS los datos de este móvil. ¿Continuar?'))return;const d=def();S=Object.assign(d,o,{ui:Object.assign(d.ui,{tab:S.ui.tab}),settings:Object.assign(d.settings,o.settings||{}),draft:Object.assign(newDraft(),o.draft||{})});ensureBank();X.imp='';save();render();toast('Datos importados');}catch(e){toast('Código no válido');}},
  newTrip(){if(!confirm('¿Empezar un viaje nuevo? Se reinician las birras a 100 y se cierran torneos abiertos, pero se conservan tus amigos y el Salón de la Fama.'))return;S.tournaments=S.tournaments.filter(t=>t.status==='done');S.bank={};S.bets=[];S.pairs={};S.ui.curId=null;S.ui.newT=false;ensureBank();save();render();toast('¡Listo para el nuevo viaje!');},
- wipe(){if(!confirm('¿Borrar TODOS los datos (jugadores, historial…)?'))return;if(!confirm('Última oportunidad: esto no se puede deshacer.'))return;S=def();setMe(null);guestOk=false;localStorage.removeItem(LS_GUEST);save();X.exp='';render();toast('Datos borrados');}
+ wipe(){if(!confirm('¿Borrar TODOS los datos (jugadores, historial…)?'))return;if(!confirm('Última oportunidad: esto no se puede deshacer.'))return;S=def();setMe(null);localStorage.removeItem(LS_GUEST);save();X.exp='';render();toast('Datos borrados');}
 };
 
 /* ===== Eventos ===== */
-document.addEventListener('click',e=>{const el=e
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const f=A[el.dataset.a];if(f){e.preventDefault();f(el.dataset,e);}});
+document.addEventListener('change',e=>{const el=e.target.closest('[data-c]');if(!el)return;const c=el.dataset.c;
+ if(c==='avail'){const p=P(el.dataset.id);p.on=el.checked;S.draft.teams=null;save();render();}
+ else if(c==='setSound'){S.settings.sound=el.checked;save();if(el.checked)play('moneda');}
+ else if(c==='setWake'){S.settings.wake=el.checked;save();wake(el.checked);}});
+document.addEventListener('input',e=>{const el=e.target.closest('[data-i]');if(!el)return;const i=el.dataset.i,v=el.value;
+ if(i==='wPinInput')W.pinVal=v;
+ else if(i==='wRegName')W.name=v;
+ else if(i==='wRegPin')W.pin=v;
+ else if(i==='pname')M.d.name=v;
+ else if(i==='ppin')M.d.pin=v;
+ else if(i==='pemoji'&&v.trim()){let ch;try{ch=[...new Intl.Segmenter('es',{granularity:'grapheme'}).segment(v.trim())].map(s=>s.segment)[0];}catch(x){ch=Array.from(v.trim())[0];}M.d.emoji=ch;renderModal();const inp=$('[data-i=pemoji]');if(inp)inp.value='';}
+ else if(i==='betCustomAmt'){
+  M.amt=v;
+  const t=tById(M.tid),m=t.matches.find(x=>x.id===M.mid),o=odds(t,m);
+  const bal=S.bank[M.pid]||0,amtNum=Math.floor(Number(v)||0);
+  const mult=M.side==='a'?o.a:M.side==='b'?o.b:0;
+  const prev=$('#bet-preview'),err=$('#bet-err'),sub=$('#bet-submit');
+  if(prev)prev.innerHTML=(mult&&amtNum>0&&amtNum<=bal)?`<div class="bal nu" style="margin:8px 0 0">Si aciertas ganas <strong>${Math.round(amtNum*mult)} 🍺</strong></div>`:'';
+  if(err)err.innerHTML=(amtNum>bal)?`<div class="sm" style="color:var(--rd);margin-top:8px;font-weight:700">No tienes suficientes birras (máximo ${bal} 🍺)</div>`:'';
+  if(sub)sub.disabled=!(M.pid&&M.side&&amtNum>0&&amtNum<=bal);
+ }
+ else if(i==='dname'){S.draft.name=v;save();}
+ else if(i==='tname'){const x=S.draft.teams.find(t=>t.id===el.dataset.id);if(x){x.name=v;save();}}
+ else if(i==='coinA')X.a=v;else if(i==='coinB')X.b=v;else if(i==='imp')X.imp=v;});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&M&&M.type!=='champ')closeModal();});
+
+/* icono para pantalla de inicio */
+try{const c=document.createElement('canvas');c.width=c.height=180;const k=c.getContext('2d');if(k){const g=k.createLinearGradient(0,0,180,180);g.addColorStop(0,'#001ea8');g.addColorStop(1,'#00106b');k.fillStyle=g;k.fillRect(0,0,180,180);k.translate(36,30);k.scale(4.5,4.5);k.strokeStyle='#00e5ff';k.lineWidth=1.5;k.lineCap='round';k.lineJoin='round';['M6 9H4.5a2.5 2.5 0 0 1 0-5H6','M18 9h1.5a2.5 2.5 0 0 0 0-5H18','M4 22h16','M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22','M14 14.66V17c0 .55-.47.98.97 1.21C16.15 18.75 17 20.24 17 22','M18 2H6v7a6 6 0 0 0 12 0V2Z'].forEach(p=>k.stroke(new Path2D(p)));const l=document.createElement('link');l.rel='apple-touch-icon';l.href=c.toDataURL('image/png');document.head.appendChild(l);}}catch(e){}
+
+ensureBank();render();initFirebase();if(S.settings.wake)document.addEventListener('click',()=>wake(true),{once:true});
+window.__cr={S:()=>S,A,render,M:()=>M,setM:v=>{M=v;},genTeams,odds,standings,save,cur,live,done};
+})();
+</script>
+</body>
+</html>
