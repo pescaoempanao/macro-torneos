@@ -253,7 +253,7 @@ const SPORTS=[
 ];
 const PERKS=[
  {id:'redraw',icon:'🔄',name:'Re-sorteo de saque / campo',cost:30,desc:'Obliga a repetir el sorteo inicial de saque, campo o tee de salida.'},
- {id:'mulligan',icon:'🛡️',name:'Punto extra',cost:50,desc:'Repite un golpe malo en golf o fuerza punto de oro / bola extra.'},
+ {id:'mulligan',icon:'🛡️',name:'Mulligan / Punto extra',cost:50,desc:'Repite un golpe malo en golf o fuerza punto de oro / bola extra.'},
  {id:'captain',icon:'👑',name:'Ventaja de Capitán',cost:80,desc:'Eliges rival, campo o ventaja inicial (-1 golpe / +1 pt) en tu siguiente ronda.'}
 ];
 const EMOJIS=['😎','🦁','🐺','🦊','🐻','🐯','🦅','🐲','🤖','👽','🧔','👩','🥷','🧙','🦸','🤠','🥶','😈','🐸','🐙','🦄','🍺','⚡','🔥','🧠','🥵','🤡','👴','🐢','🦍','🐐','🍕'];
@@ -296,7 +296,7 @@ const fecha=ts=>new Date(ts).toLocaleString('es-ES',{weekday:'short',day:'numeri
 const pl=(n,s,p)=>n+' '+(n===1?s:p);
 
 /* ===== Estado, Perfil Personal y Admin ===== */
-const newDraft=()=>({sport:'padel',name:'',size:2,custom:false,mode:'ko',holes:9,balance:'fair',teams:null,subs:[]});
+const newDraft=()=>({sport:'padel',name:'',size:2,custom:false,mode:'ko',holes:9,customHoles:false,balance:'fair',teams:null,subs:[]});
 const def=()=>({v:2,adminPin:null,players:[],tournaments:[],draft:newDraft(),bank:{},bets:[],perksLog:[],pairs:{},settings:{sound:true,wake:false},ui:{tab:'torneo',tview:null,newT:false,curId:null}});
 function migrate(o){
  if(!o)return def();
@@ -408,11 +408,34 @@ const loserOf=m=>{const w=winnerOf(m);return w?(w===m.a?m.b:m.a):null;};
 const mk=o=>Object.assign({id:uid(),stage:'g',grp:0,round:0,a:null,b:null,srcA:null,srcB:null,sa:null,sb:null,done:false},o);
 function ensureBank(){S.players.forEach(p=>{if(S.bank[p.id]==null)S.bank[p.id]=100;});}
 
-/* ===== Lógica específica de Golf / Ranking por Golpes ===== */
+/* ===== Lógica específica de Golf / Ranking por Golpes (Compatible con Firebase) ===== */
+function getHoleScores(t,tid){
+ const holes=Math.max(1,Number(t.holes)||9);
+ const raw=(t.scores&&t.scores[tid])||{};
+ const arr=[];
+ for(let i=0;i<holes;i++){
+  const v=Array.isArray(raw)?raw[i]:(raw[i]!=null?raw[i]:raw['h'+i]);
+  const num=Number(v);
+  arr.push(num>0?num:null);
+ }
+ return arr;
+}
+function setHoleScore(t,tid,hIdx,val){
+ const holes=Math.max(1,Number(t.holes)||9);
+ if(!t.scores)t.scores={};
+ const current=getHoleScores(t,tid);
+ current[hIdx]=(val&&val>0)?val:null;
+ // Guardar como objeto con claves explícitas ('h0', 'h1'...) para que Firebase nunca rompa índices con null
+ const cleanObj={};
+ for(let i=0;i<holes;i++){
+  if(current[i]!=null&&current[i]>0)cleanObj['h'+i]=current[i];
+ }
+ t.scores[tid]=cleanObj;
+}
 function golfLeaderboard(t){
- const holes=t.holes||9;
+ const holes=Math.max(1,Number(t.holes)||9);
  return t.teams.map(x=>{
-  const arr=(t.scores&&t.scores[x.id])||Array(holes).fill(null);
+  const arr=getHoleScores(t,x.id);
   let total=0,played=0;
   arr.forEach(v=>{if(v!=null&&v>0){total+=v;played++;}});
   return {id:x.id,name:x.name,pl:x.pl,avg:x.avg,arr,total,played,complete:played===holes};
@@ -420,9 +443,8 @@ function golfLeaderboard(t){
   if(a.played===0&&b.played===0)return a.name.localeCompare(b.name,'es');
   if(a.played===0)return 1;
   if(b.played===0)return -1;
-  const avgA=a.total/a.played,avgB=b.total/b.played;
   if(a.played===b.played)return a.total-b.total;
-  return avgA-avgB;
+  return (a.total/a.played)-(b.total/b.played);
  });
 }
 function golfOutrightOdds(t,tid){
@@ -683,10 +705,11 @@ function startTournament(){
  const d=S.draft;if(!d.teams)return;
  const sp=SPORTS.find(s=>s.id===d.sport)||SPORTS[6];
  const teams=d.teams.map(x=>JSON.parse(JSON.stringify(x)));
- const t={id:uid(),name:(d.name||'').trim()||sp.name,sport:sp.id,sportName:sp.name,mode:d.mode,holes:d.holes||9,balance:d.balance,size:d.size,teams,matches:[],groups:[],scores:{},phase:'main',status:'live',createdAt:Date.now(),champion:null,prelim:false};
+ const holesCount=Math.max(1,Math.min(36,Math.floor(Number(d.holes)||9)));
+ const t={id:uid(),name:(d.name||'').trim()||sp.name,sport:sp.id,sportName:sp.name,mode:d.mode,holes:holesCount,balance:d.balance,size:d.size,teams,matches:[],groups:[],scores:{},phase:'main',status:'live',createdAt:Date.now(),champion:null,prelim:false};
  const ids=shuffle(teams.map(x=>x.id));
  if(d.mode==='strokes'){
-  teams.forEach(x=>{t.scores[x.id]=Array(t.holes).fill(null);});
+  teams.forEach(x=>{t.scores[x.id]={};});
   S.ui.tview='leaderboard';
  }else if(d.mode==='ko'){const r=buildKO(ids);t.matches=r.ms;t.prelim=r.prelim;S.ui.tview='bracket';}
  else if(d.mode==='league'){t.groups=[ids];t.matches=rr(ids,0);S.ui.tview='table';}
@@ -800,7 +823,7 @@ function vPlayers(){
  ${S.players.length?list+`<div class="mu sm" style="text-align:center;margin-top:8px">${isAdmin?'👑 Admin: toca cualquier jugador para editar, recargar birras o eliminar':'Toca cualquier jugador para ver sus estadísticas o enviarle birras'}</div>`:`<div class="empty">${ic('users',44)}Aún no hay jugadores.<br>Añade a tu pandilla y ponles nivel.${isAdmin?`<br><br><button class="btn" data-a="demo">Cargar 8 jugadores de ejemplo</button>`:''}</div>`}`;
 }
 
-/* Ficha pública de estadísticas (cuando un usuario normal toca a un jugador) */
+/* Ficha pública de estadísticas */
 function viewPlayerModal(){
  const p=P(M.id);if(!p)return '';
  ensureBank();
@@ -840,7 +863,7 @@ function viewPlayerModal(){
  <button class="btn blk" style="margin-top:12px" data-a="closeM">Cerrar</button>`;
 }
 
-/* Modal de edición de perfil (solo Admin o creación de jugador nuevo) */
+/* Modal de edición de perfil (Admin) */
 function playerModal(){
  const d=M.d;
  const isEdit=!!d.id;
@@ -864,7 +887,6 @@ function playerModal(){
  <div class="btns" style="margin-top:14px">${isEdit?`<button class="btn red" data-a="pDel">${ic('trash')} Eliminar</button>`:`<button class="btn" data-a="closeM">Cancelar</button>`}<button class="btn pri" data-a="pSave">Guardar</button></div>`;
 }
 
-/* Modal para que un usuario normal cambie su propio avatar o su propio PIN */
 function selfEditModal(){
  const p=me();if(!p)return '';
  if(M.sub==='avatar'){
@@ -878,7 +900,6 @@ function selfEditModal(){
  <div class="btns" style="margin-top:14px"><button class="btn" data-a="closeM">Cancelar</button><button class="btn pri" data-a="selfSavePin">Guardar PIN</button></div>`;
 }
 
-/* Modal para regalar / transferir birras a otro jugador */
 function giftModal(){
  ensureBank();
  const curMe=me();
@@ -908,6 +929,7 @@ function giftModal(){
 function vWizard(){
  const d=S.draft,act=S.players.filter(p=>p.on),size=d.size,nT=Math.floor(act.length/size),subs=act.length-nT*size;
  const needT=d.mode==='mixed'?4:2,fair=d.balance!=='random';
+ const hVal=d.holes||9;
  let h=`<div class="card">${S.tournaments.length?`<button class="back" data-a="backT">${ic('back')} Torneos</button>`:''}<h3>Nuevo torneo / recorrido</h3>
  <div class="lbl" style="margin-top:6px">Deporte</div><div class="chips">${SPORTS.map(s=>`<button class="chip ${d.sport===s.id?'on':''}" data-a="dSport" data-id="${s.id}">${s.name}</button>`).join('')}</div>
  <div class="lbl">Nombre (opcional)</div><input data-i="dname" placeholder="Ej: Vuelta al Campo / Copa del Domingo" maxlength="30" value="${esc(d.name)}">
@@ -917,7 +939,19 @@ function vWizard(){
  <button class="opt ${fair?'on':''}" data-a="dBal" data-id="fair"><b>Igualado por nivel</b><small>Equilibra los grupos/parejas con el nivel de cada jugador.</small></button>
  <button class="opt ${fair?'':'on'}" data-a="dBal" data-id="random"><b>Aleatorio total</b><small>Sorteo puro, sin mirar el nivel.</small></button>
  <div class="lbl">Modo de competición</div>${Object.keys(MODES).map(k=>`<button class="opt ${d.mode===k?'on':''}" data-a="dMode" data-id="${k}"><b>${MODES[k].n}</b><small>${MODES[k].d}</small></button>`).join('')}
- ${d.mode==='strokes'?`<div class="lbl">Número de hoyos</div><div class="chips">${[6,9,12,18].map(n=>`<button class="chip ${(d.holes||9)===n?'on':''}" data-a="dHoles" data-v="${n}">${n} hoyos</button>`).join('')}</div>`:''}
+ ${d.mode==='strokes'?`
+  <div class="lbl">Número de hoyos (elige o pon los que quieras)</div>
+  <div class="chips">
+   ${[6,9,12,18].map(n=>`<button class="chip ${!d.customHoles&&hVal===n?'on':''}" data-a="dHoles" data-v="${n}">${n} hoyos</button>`).join('')}
+   <button class="chip ${d.customHoles?'on':''}" data-a="dHoles" data-v="c">Otro número</button>
+  </div>
+  ${d.customHoles?`<div class="stp" style="margin-top:10px">
+   <button data-a="dHoleStep" data-v="-1">−</button>
+   <input type="number" inputmode="numeric" min="1" max="36" data-i="dHolesInput" value="${hVal}" style="width:74px;text-align:center;font-weight:900;font-size:18px;padding:8px">
+   <button data-a="dHoleStep" data-v="1">+</button>
+   <span class="mu sm">hoyos (1 a 36)</span>
+  </div>`:''}
+ `:''}
  <div class="lbl">Quién juega (toca para cambiar)</div>
  ${S.players.length?`<div class="chips">${S.players.map(p=>`<button class="chip ${p.on?'on':''}" data-a="togA" data-id="${p.id}">${esc(p.emoji)} ${esc(p.name)}${fair?lvPill(p.rating):''}</button>`).join('')}</div>`:`<div class="mu">Primero añade jugadores en la pestaña Jugadores.</div>`}
  <div class="mu sm" style="margin-top:12px">${act.length} jugadores → <b style="color:var(--tx)">${pl(Math.max(nT,0),d.size===1?'jugador':'equipo',d.size===1?'jugadores':'equipos')}</b>${d.size>1?' de '+size:''}${subs?` · ${pl(subs,'suplente','suplentes')} (sorteados)`:''}</div>
@@ -972,7 +1006,7 @@ function vLive(){
 
 /* ===== Vistas de Golf: Ranking y Tarjeta Hoyo a Hoyo ===== */
 function golfLeaderboardHTML(t){
- const lb=golfLeaderboard(t),holes=t.holes||9;
+ const lb=golfLeaderboard(t),holes=Math.max(1,Number(t.holes)||9);
  const anyPlayed=lb.some(r=>r.played>0);
  return `<div class="card">
   <h4>Clasificación por golpes (Menor = Mejor)</h4>
@@ -986,13 +1020,13 @@ function golfLeaderboardHTML(t){
     <td class="p" style="font-size:16px">${r.played?r.total:'—'}</td>
    </tr>`).join('')}</tbody>
   </table></div>
-  <div class="mu sm" style="margin-top:8px">Toca cualquier fila para apuntar los golpes de sus hoyos.</div>
+  <div class="mu sm" style="margin-top:8px">Toca cualquier fila para apuntar los golpes hoyo a hoyo.</div>
  </div>
  ${t.status!=='done'&&anyPlayed?`<button class="btn pri blk" data-a="golfFinish">🏁 Finalizar recorrido y proclamar ganador</button>`:''}`;
 }
 
 function golfScorecardHTML(t){
- const lb=golfLeaderboard(t),holes=t.holes||9;
+ const lb=golfLeaderboard(t),holes=Math.max(1,Number(t.holes)||9);
  return lb.map(r=>`<div class="card" data-a="golfOpenCard" data-id="${r.id}">
   <div class="row">
    <div class="sp">
@@ -1013,10 +1047,22 @@ function golfScorecardHTML(t){
 function golfCardModal(){
  const t=cur();if(!t)return '';
  const x=tm(t,M.tid);if(!x)return '';
- const holes=t.holes||9;
- const arr=(t.scores&&t.scores[x.id])||Array(holes).fill(null);
+ const holes=Math.max(1,Number(t.holes)||9);
+ const arr=getHoleScores(t,x.id);
  const total=arr.reduce((s,v)=>s+(v||0),0);
  const played=arr.filter(v=>v!=null&&v>0).length;
+ let boxes='';
+ for(let idx=0;idx<holes;idx++){
+  const v=arr[idx];
+  boxes+=`<div class="hole-box ${v?'done':''}">
+   <div class="hole-num">Hoyo ${idx+1}</div>
+   <div class="hole-val">${v||0}</div>
+   <div class="hole-btns">
+    <button data-a="golfStroke" data-tid="${x.id}" data-h="${idx}" data-d="-1">−</button>
+    <button data-a="golfStroke" data-tid="${x.id}" data-h="${idx}" data-d="1">+</button>
+   </div>
+  </div>`;
+ }
  return `<div class="sheetbar"></div>
  <div class="row">
   <div class="sp">
@@ -1028,17 +1074,9 @@ function golfCardModal(){
    <div class="mu" style="font-size:10px;font-weight:800">TOTAL</div>
   </div>
  </div>
- <div class="hole-grid">
-  ${arr.map((v,idx)=>`<div class="hole-box ${v?'done':''}">
-   <div class="hole-num">Hoyo ${idx+1}</div>
-   <div class="hole-val">${v||0}</div>
-   <div class="hole-btns">
-    <button data-a="golfStroke" data-tid="${x.id}" data-h="${idx}" data-d="-1">−</button>
-    <button data-a="golfStroke" data-tid="${x.id}" data-h="${idx}" data-d="1">+</button>
-   </div>
-  </div>`).join('')}
- </div>
- <button class="btn pri blk" style="margin-top:14px" data-a="closeM">Guardar y volver al Ranking</button>`;
+ <div class="mu sm" style="margin-top:6px">Puedes apuntar hoyo a hoyo sobre la marcha; todo se guarda al instante.</div>
+ <div class="hole-grid">${boxes}</div>
+ <button class="btn pri blk" style="margin-top:14px" data-a="closeM">Listo</button>`;
 }
 
 function teamsHTML(t){return t.teams.map(x=>`<div class="team"><div class="row"><b class="sp">${esc(x.name)}</b>${showR(t)?`<span class="ar">${x.avg.toFixed(1)}</span>`:''}</div><div class="mem">${(x.pl||[]).map(p=>`<span>${esc(p.emoji)}&nbsp;${esc(p.name)}${showR(t)?lvPill(p.rating):''}</span>`).join('')}</div></div>`).join('');}
@@ -1448,13 +1486,11 @@ const A={
  golfStroke(d){
   const t=cur();if(!t)return;
   if(t.status==='done'){toast('Recorrido cerrado. Pulsa «Reabrir» para corregir.');return;}
-  const holes=t.holes||9;
-  if(!t.scores)t.scores={};
-  if(!t.scores[d.tid])t.scores[d.tid]=Array(holes).fill(null);
   const hIdx=+d.h,delta=+d.d;
-  const curVal=t.scores[d.tid][hIdx]||0;
-  const nextVal=Math.max(0,Math.min(20,curVal+delta));
-  t.scores[d.tid][hIdx]=nextVal===0?null:nextVal;
+  const arr=getHoleScores(t,d.tid);
+  const curVal=arr[hIdx]||0;
+  const nextVal=Math.max(0,Math.min(25,curVal+delta));
+  setHoleScore(t,d.tid,hIdx,nextVal);
   save();renderModal();render();
  },
  golfFinish(){
@@ -1518,7 +1554,12 @@ const A={
  dSize(d){if(d.v==='c'){S.draft.custom=true;S.draft.size=Math.max(2,S.draft.size);}else{S.draft.custom=false;S.draft.size=+d.v;}S.draft.teams=null;save();render();},
  dStep(d){S.draft.size=Math.max(1,Math.min(11,S.draft.size+ +d.v));S.draft.teams=null;save();render();},
  dMode(d){S.draft.mode=d.id;S.draft.teams=null;save();render();},
- dHoles(d){S.draft.holes=+d.v;save();render();},
+ dHoles(d){
+  if(d.v==='c'){S.draft.customHoles=true;S.draft.holes=Math.max(1,S.draft.holes||9);}
+  else{S.draft.customHoles=false;S.draft.holes=+d.v;}
+  save();render();
+ },
+ dHoleStep(d){S.draft.holes=Math.max(1,Math.min(36,(S.draft.holes||9)+ +d.v));save();render();},
  dBal(d){S.draft.balance=d.id;S.draft.teams=null;save();render();},
  togA(d){const p=P(d.id);p.on=!p.on;S.draft.teams=null;save();render();},
  gen(){if(genTeams()){play('moneda');save();render();}},
@@ -1571,6 +1612,10 @@ document.addEventListener('input',e=>{const el=e.target.closest('[data-i]');if(!
  else if(i==='selfNewPin')M.val=v;
  else if(i==='pname')M.d.name=v;
  else if(i==='ppin')M.d.pin=v;
+ else if(i==='dHolesInput'){
+  const num=Math.max(1,Math.min(36,Math.floor(Number(v)||1)));
+  S.draft.holes=num;save();
+ }
  else if(i==='pemoji'&&v.trim()){let ch;try{ch=[...new Intl.Segmenter('es',{granularity:'grapheme'}).segment(v.trim())].map(s=>s.segment)[0];}catch(x){ch=Array.from(v.trim())[0];}M.d.emoji=ch;renderModal();const inp=$('[data-i=pemoji]');if(inp)inp.value='';}
  else if(i==='betCustomAmt'){
   M.amt=v;
