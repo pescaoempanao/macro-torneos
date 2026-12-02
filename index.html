@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Macro Torneos</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 500px; margin: 20px auto; padding: 0 15px; background: #f4f4f9; }
+    .tarjeta { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 15px; }
+    .oculto { display: none; }
+    input, button { display: block; width: 100%; margin: 10px 0; padding: 12px; box-sizing: border-box; border-radius: 8px; border: 1px solid #ccc; font-size: 16px; }
+    button { background: #1a73e8; color: white; border: none; font-weight: bold; cursor: pointer; }
+    button.secundario { background: #e0e0e0; color: #333; }
+    ul { list-style: none; padding: 0; }
+    li { padding: 10px; border-bottom: 1px solid #eee; }
+  </style>
+</head>
+<body>
+
+  <!-- PANTALLA DE LOGIN -->
+  <div id="pantalla-login" class="tarjeta">
+    <h2>🏆 Macro Torneos</h2>
+    <p>Inicia sesión para hacer tus apuestas y ver el palmarés.</p>
+    <button onclick="iniciarConGoogle()">Entrar con Google</button>
+  </div>
+
+  <!-- PANTALLA PRINCIPAL (SOLO SI ESTÁS LOGUEADO) -->
+  <div id="pantalla-app" class="oculto">
+    <div class="tarjeta">
+      <h3 id="saludo">Hola</h3>
+      <button class="secundario" onclick="cerrarSesion()">Cerrar sesión</button>
+    </div>
+    
+    <div class="tarjeta">
+      <h3>📝 Tu apuesta</h3>
+      <input type="text" id="input-apuesta" placeholder="Ej: Gana España 2-0">
+      <button onclick="guardarApuesta()">Guardar mi apuesta</button>
+    </div>
+
+    <div class="tarjeta">
+      <h3>📊 Apuestas del grupo (En directo)</h3>
+      <ul id="lista-apuestas">
+        <li>Cargando apuestas...</li>
+      </ul>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { getFirestore, doc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBrxjipF_TWGh1Zl6iVNMg6no5r0Uj0_B8",
+      authDomain: "macro-torneos.firebaseapp.com",
+      projectId: "macro-torneos",
+      storageBucket: "macro-torneos.firebasestorage.app",
+      messagingSenderId: "869378762238",
+      appId: "1:869378762238:web:98444246631ceaee090caf",
+      measurementId: "G-RNY7BZX8MN"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    // Detectar si el usuario ha iniciado sesión
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        document.getElementById("pantalla-login").classList.add("oculto");
+        document.getElementById("pantalla-app").classList.remove("oculto");
+        document.getElementById("saludo").innerText = "👤 " + (user.displayName || user.email);
+        escucharApuestas();
+      } else {
+        document.getElementById("pantalla-login").classList.remove("oculto");
+        document.getElementById("pantalla-app").classList.add("oculto");
+      }
+    });
+
+    window.iniciarConGoogle = async () => {
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (e) {
+        alert("Error al iniciar sesión: " + e.message);
+      }
+    };
+
+    window.cerrarSesion = () => signOut(auth);
+
+    // Guarda SOLO en el documento con el ID único del usuario (user.uid)
+    window.guardarApuesta = async () => {
+      const user = auth.currentUser;
+      const texto = document.getElementById("input-apuesta").value.trim();
+      if (!texto) return alert("Escribe una apuesta primero");
+
+      try {
+        await setDoc(doc(db, "usuarios", user.uid), {
+          nombre: user.displayName || user.email,
+          apuesta: texto,
+          actualizado: new Date().toLocaleString()
+        }, { merge: true });
+        document.getElementById("input-apuesta").value = "";
+      } catch (e) {
+        alert("Error al guardar: " + e.message);
+      }
+    };
+
+    // Escucha en tiempo real todas las apuestas
+    function escucharApuestas() {
+      onSnapshot(collection(db, "usuarios"), (snapshot) => {
+        const lista = document.getElementById("lista-apuestas");
+        lista.innerHTML = "";
+        if (snapshot.empty) {
+          lista.innerHTML = "<li>Nadie ha apostado todavía.</li>";
+          return;
+        }
+        snapshot.forEach((documento) => {
+          const datos = documento.data();
+          const li = document.createElement("li");
+          li.innerHTML = `<strong>${datos.nombre}:</strong> ${datos.apuesta || "Sin apuesta"}`;
+          lista.appendChild(li);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
