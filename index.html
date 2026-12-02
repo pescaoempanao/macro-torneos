@@ -7,9 +7,11 @@
   <style>
     body { font-family: system-ui, sans-serif; max-width: 500px; margin: 20px auto; padding: 0 15px; background: #f4f4f9; }
     .tarjeta { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 15px; }
+    .aviso { background: #fff3cd; color: #856404; padding: 12px; border-radius: 8px; margin-bottom: 15px; font-size: 14px; border: 1px solid #ffeeba; }
     .oculto { display: none; }
     input, button { display: block; width: 100%; margin: 10px 0; padding: 12px; box-sizing: border-box; border-radius: 8px; border: 1px solid #ccc; font-size: 16px; }
     button { background: #1a73e8; color: white; border: none; font-weight: bold; cursor: pointer; }
+    button.verde { background: #28a745; }
     button.secundario { background: #e0e0e0; color: #333; }
     ul { list-style: none; padding: 0; }
     li { padding: 10px; border-bottom: 1px solid #eee; }
@@ -17,14 +19,28 @@
 </head>
 <body>
 
+  <!-- AVISO SI SE ABRE DESDE WHATSAPP -->
+  <div id="aviso-whatsapp" class="aviso oculto">
+    ⚠️ <strong>Estás dentro de WhatsApp.</strong> Para que funcione mejor, pulsa el icono de la brújula (abajo a la derecha) para abrirlo en Safari/Chrome.
+  </div>
+
   <!-- PANTALLA DE LOGIN -->
   <div id="pantalla-login" class="tarjeta">
     <h2>🏆 Macro Torneos</h2>
-    <p>Inicia sesión para hacer tus apuestas y ver el palmarés.</p>
-    <button onclick="iniciarConGoogle()">Entrar con Google</button>
+    <p>Crea tu usuario o entra con tu cuenta:</p>
+    
+    <input type="text" id="nombre" placeholder="Tu nombre o apodo (ej: Pablo)">
+    <input type="email" id="email" placeholder="Tu correo electrónico">
+    <input type="password" id="password" placeholder="Contraseña (mínimo 6 caracteres)">
+    
+    <button onclick="iniciarSesion()">Entrar</button>
+    <button class="verde" onclick="registrarse()">Crear cuenta nueva</button>
+    
+    <hr style="margin: 15px 0; border: 0; border-top: 1px solid #eee;">
+    <button class="secundario" onclick="iniciarConGoogle()">Entrar con Google (Solo PC/Chrome)</button>
   </div>
 
-  <!-- PANTALLA PRINCIPAL (SOLO SI ESTÁS LOGUEADO) -->
+  <!-- PANTALLA PRINCIPAL -->
   <div id="pantalla-app" class="oculto">
     <div class="tarjeta">
       <h3 id="saludo">Hola</h3>
@@ -47,7 +63,16 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { 
+      getAuth, 
+      GoogleAuthProvider, 
+      signInWithPopup, 
+      signInWithEmailAndPassword, 
+      createUserWithEmailAndPassword, 
+      updateProfile,
+      onAuthStateChanged, 
+      signOut 
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
     import { getFirestore, doc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -65,7 +90,11 @@
     const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
 
-    // Detectar si el usuario ha iniciado sesión
+    // Detectar si están usando el navegador interno de WhatsApp
+    if (/WhatsApp/i.test(navigator.userAgent)) {
+      document.getElementById("aviso-whatsapp").classList.remove("oculto");
+    }
+
     onAuthStateChanged(auth, (user) => {
       if (user) {
         document.getElementById("pantalla-login").classList.add("oculto");
@@ -78,17 +107,41 @@
       }
     });
 
+    window.registrarse = async () => {
+      const nombre = document.getElementById("nombre").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const pass = document.getElementById("password").value;
+      if (!nombre || !email || !pass) return alert("Rellena tu apodo, correo y contraseña");
+      
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        await updateProfile(cred.user, { displayName: nombre });
+        document.getElementById("saludo").innerText = "👤 " + nombre;
+      } catch (e) {
+        alert("Error al crear cuenta: " + e.message);
+      }
+    };
+
+    window.iniciarSesion = async () => {
+      const email = document.getElementById("email").value.trim();
+      const pass = document.getElementById("password").value;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (e) {
+        alert("Correo o contraseña incorrectos");
+      }
+    };
+
     window.iniciarConGoogle = async () => {
       try {
         await signInWithPopup(auth, provider);
       } catch (e) {
-        alert("Error al iniciar sesión: " + e.message);
+        alert("Si estás en iPhone/Safari, usa mejor Correo y Contraseña arriba.");
       }
     };
 
     window.cerrarSesion = () => signOut(auth);
 
-    // Guarda SOLO en el documento con el ID único del usuario (user.uid)
     window.guardarApuesta = async () => {
       const user = auth.currentUser;
       const texto = document.getElementById("input-apuesta").value.trim();
@@ -106,7 +159,6 @@
       }
     };
 
-    // Escucha en tiempo real todas las apuestas
     function escucharApuestas() {
       onSnapshot(collection(db, "usuarios"), (snapshot) => {
         const lista = document.getElementById("lista-apuestas");
