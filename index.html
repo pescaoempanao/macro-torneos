@@ -49,9 +49,11 @@ h3,h4{margin:0 0 8px;font-weight:800;color:var(--tx)}h3{font-size:18px}h4{font-s
 
 /* CONTENIDO CLARO Y LIMPIO */
 #app{position:fixed;left:0;right:0;top:calc(var(--sat) + 52px);bottom:calc(var(--sab) + 60px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 24px}
+#app.full{bottom:0;padding-bottom:calc(24px + var(--sab))}
 
 /* NAVEGACIÓN INFERIOR BLANCA */
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:var(--sab);background:#ffffff;border-top:1px solid var(--ln);box-shadow:0 -3px 12px rgba(15,23,42,.04)}
+#nav.oculto{display:none}
 #nav button{padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700;color:var(--mu);letter-spacing:.01em}
 #nav button svg{width:22px;height:22px}
 #nav button.on{color:var(--uefa-blue)}
@@ -163,17 +165,20 @@ h3,h4{margin:0 0 8px;font-weight:800;color:var(--tx)}h3{font-size:18px}h4{font-s
 .user-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .user-card{display:flex;align-items:center;gap:8px;padding:10px;border-radius:14px;border:1.5px solid var(--ln);background:#f8fafc;text-align:left}
 .user-card.on{border-color:var(--uefa-blue);background:#eff6ff}
+.welcome-hero{background:linear-gradient(160deg,#00106b 0%,#0026bd 55%,#001489 100%);color:#fff;border-radius:20px;padding:22px 18px;text-align:center;margin-bottom:14px;box-shadow:0 8px 24px rgba(0,20,137,.22)}
+.welcome-hero h2{margin:8px 0 4px;font-size:22px;font-weight:900;letter-spacing:.03em}
+.welcome-hero p{margin:0;font-size:13px;color:rgba(255,255,255,.82)}
 </style>
 </head>
 <body>
 <div id="hd">
  <div id="logo">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55-.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55-.47.98-.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
   <b>COPA RURAL</b>
  </div>
  <div style="display:flex;align-items:center;gap:7px">
   <span id="sync-badge" class="sync-pill"><span class="sync-dot"></span>LOCAL</span>
-  <button id="user-btn" class="user-pill guest" data-a="pickMe">¿Quién eres?</button>
+  <button id="user-btn" class="user-pill guest" data-a="pickMe">Entrar</button>
  </div>
 </div>
 <div id="app"></div>
@@ -202,6 +207,7 @@ const ROOM_CODE = 'copa_rural_oficial';
 /* ===== Constantes ===== */
 const LS_KEY='copa_rural_v3';
 const LS_ME='copa_rural_me_id';
+const LS_GUEST='copa_rural_guest_ok';
 const LEVELS=[null,
  {n:1,icon:'🐢',name:'Paquete / Turista',pts:1,desc:'Viene a hacer bulto y pasarlo bien.',c:'#64748b'},
  {n:2,icon:'🚶',name:'Dominguero',pts:2,desc:'Conoce las reglas, pero sin mucha técnica.',c:'#0284c7'},
@@ -255,12 +261,18 @@ function migrate(o){
 }
 let S=load();
 let meId=localStorage.getItem(LS_ME)||null;
+let guestOk=localStorage.getItem(LS_GUEST)==='1';
 let db=null,isRemoteUpdate=false;
 
 function setMe(id){
  meId=id;
- if(id)localStorage.setItem(LS_ME,id);
- else localStorage.removeItem(LS_ME);
+ if(id){
+  localStorage.setItem(LS_ME,id);
+  guestOk=false;
+  localStorage.removeItem(LS_GUEST);
+ }else{
+  localStorage.removeItem(LS_ME);
+ }
 }
 const me=()=>meId?S.players.find(p=>p.id===meId)||null:null;
 
@@ -381,7 +393,7 @@ function buildKO(ids){
 function rr(ids,grp){const arr=ids.slice();if(arr.length%2)arr.push(null);const n=arr.length,res=[];for(let r=0;r<n-1;r++){for(let i=0;i<n/2;i++){const a=arr[i],b=arr[n-1-i];if(a&&b)res.push(mk({stage:'g',grp,round:r,a,b}));}arr.splice(1,0,arr.pop());}return res;}
 function standings(t,g){
  const ids=t.groups[g],rows={};ids.forEach(id=>{rows[id]={id,pj:0,pg:0,pe:0,pp:0,gf:0,gc:0,pts:0};});
- t.matches.filter(m=>m.stage==='g'&&m.grp===g&&m.done).forEach(m=>{const A=rows[m.a],B=rows[m.b];A.pj++;B.pj++;A.gf+=m.sa;A.gc+=m.sb;B.gf+=m.sb;B.gc+=m.sa;if(m.sa>m.sb){A.pg++;B.pp++;A.pts+=3;}else if(m.sb>m.sa){B.pg++;A.pp++;B.pts+=3;}else{A.pe++;B.pe++;A.pts++;B.pts++;}});
+ t.matches.filter(m=>m.stage==='g'&&m.grp===g&&m.done).forEach(m=>{const A=rows[m.a],B=rows[m.b];A.pj++;B.pj++;A.gf+=m.sa;A.gc+=m.sb;B.gf+=m.sb;B.gc+=m.sa;if(m.sa>m.sb){A.pg++;B.pp++;A.pts+=3;}else if(m.sb>m.sa){B.pg++;A.pp++;A.pts+=3;}else{A.pe++;B.pe++;A.pts++;B.pts++;}});
  return Object.values(rows).map(r=>Object.assign(r,{dif:r.gf-r.gc})).sort((x,y)=>y.pts-x.pts||y.dif-x.dif||y.gf-x.gf||tn(t,x.id).localeCompare(tn(t,y.id)));
 }
 function makePlayoff(t){
@@ -535,7 +547,33 @@ async function decode(code){
 }
 async function copyText(s){try{await navigator.clipboard.writeText(s);return true;}catch(e){}try{const ta=document.createElement('textarea');ta.value=s;ta.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,s.length);const ok=document.execCommand('copy');ta.remove();return ok;}catch(e){return false;}}
 
-/* ===== Modal Identificación PROTEGIDO CON PIN ===== */
+/* ===== PANTALLA DE INICIO Y REGISTRO DE PERFIL ===== */
+function vWelcome(){
+ ensureBank();
+ const list=S.players.slice().sort((a,b)=>a.name.localeCompare(b.name,'es'));
+ return `<div class="welcome-hero">
+   <div style="color:#facc15">${ic('trophy',46)}</div>
+   <h2>COPA RURAL</h2>
+   <p>Elige tu jugador para entrar o crea tu perfil nuevo con 100 🍺 iniciales.</p>
+  </div>
+  <div class="card">
+   <div class="row" style="margin-bottom:8px">
+    <h3 class="sp" style="margin:0">¿Quién eres?</h3>
+    <button class="btn pri sm2" data-a="newP">${ic('plus',16)} Crear mi perfil</button>
+   </div>
+   ${list.length?`<div class="user-grid">${list.map(p=>`<button class="user-card ${meId===p.id?'on':''}" data-a="welcomePick" data-id="${p.id}">
+    <span style="font-size:28px">${esc(p.emoji)}</span>
+    <div style="min-width:0;flex:1">
+     <b style="display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)} ${p.pin?'🔒':''}</b>
+     <span class="mu sm">${S.bank[p.id]} 🍺 · Nv.${p.rating}</span>
+    </div>
+   </button>`).join('')}</div>`
+   :`<div class="empty" style="padding:22px 10px">Todavía no hay jugadores en este club.<br>Pulsa <b>«Crear mi perfil»</b> arriba para ser el primero.</div>`}
+  </div>
+  <button class="btn blk" style="margin-top:8px" data-a="enterGuest">Mirar torneos sin iniciar sesión (Espectador)</button>
+  <div class="mu sm" style="text-align:center;margin-top:12px">Tu sesión se queda guardada en este navegador para no tener que repetir el PIN.</div>`;
+}
+
 function whoModal(){
  ensureBank();
  const curMe=me();
@@ -544,20 +582,21 @@ function whoModal(){
   if(!tp){M.pinTarget=null;return whoModal();}
   const hasPin=!!tp.pin;
   return `<div class="sheetbar"></div><h3>${esc(tp.emoji)} ${esc(tp.name)}</h3>
-  <div class="mu sm" style="margin-bottom:12px">${hasPin?'Introduce tu PIN secreto de 4 números para entrar en tu perfil.':'Crea un PIN de 4 números para que nadie pueda entrar en tu perfil ni gastar tus birras.'}</div>
+  <div class="mu sm" style="margin-bottom:12px">${hasPin?'Introduce tu PIN secreto de 4 números para entrar en tu perfil.':'Crea un PIN de 4 números para proteger tu perfil y tus birras.'}</div>
   <input type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" data-i="pinCode" placeholder="**** (4 números)" value="${esc(M.pinVal||'')}" style="text-align:center;font-size:24px;letter-spacing:0.4em;font-weight:800">
   <div class="btns" style="margin-top:14px">
    <button class="btn" data-a="pinBack">Atrás</button>
    <button class="btn pri" data-a="pinConfirm">${hasPin?'Entrar':'Guardar PIN y entrar'}</button>
   </div>`;
  }
- return `<div class="sheetbar"></div><h3>¿Quién eres en este móvil?</h3>
- <div class="mu sm">Elige tu perfil protegido con PIN para apostar con tus birras sin que nadie más entre en tu cuenta.</div>
+ return `<div class="sheetbar"></div><h3>Cambiar de jugador</h3>
+ <div class="mu sm">Selecciona tu perfil protegido con PIN o crea uno nuevo.</div>
  ${S.players.length?`<div class="user-grid">${S.players.slice().sort((a,b)=>a.name.localeCompare(b.name,'es')).map(p=>`<button class="user-card ${meId===p.id?'on':''}" data-a="setMeBtn" data-id="${p.id}">
   <span style="font-size:26px">${esc(p.emoji)}</span>
   <div style="min-width:0;flex:1"><b style="display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)} ${p.pin?'🔒':''}</b><span class="mu sm">${S.bank[p.id]} 🍺</span></div>
- </button>`).join('')}</div>`:`<div class="empty" style="padding:20px">Aún no hay jugadores creados.<br><br><button class="btn pri" data-a="demoAndPick">Cargar 8 jugadores de ejemplo</button></div>`}
- ${curMe?`<button class="btn blk" style="margin-top:12px" data-a="clearMe">Salir de mi perfil</button>`:''}
+ </button>`).join('')}</div>`:''}
+ <button class="btn pri blk" style="margin-top:12px" data-a="newP">${ic('plus',16)} Crear nuevo perfil</button>
+ ${curMe?`<button class="btn blk" style="margin-top:8px" data-a="clearMe">Cerrar sesión (Volver a portada)</button>`:''}
  <button class="btn blk" style="margin-top:8px" data-a="closeM">Cerrar</button>`;
 }
 
@@ -571,14 +610,14 @@ function vPlayers(){
  ${S.players.length?list+`<div class="mu sm" style="text-align:center;margin-top:8px">Toca el nivel para subirlo o bajarlo · toca el nombre para editar</div>`:`<div class="empty">${ic('users',44)}Aún no hay jugadores.<br>Añade a tu pandilla y ponles nivel.<br><br><button class="btn" data-a="demo">Cargar 8 jugadores de ejemplo</button></div>`}`;
 }
 function playerModal(){
- const d=M.d;
- return `<div class="sheetbar"></div><h3>${d.id?'Editar jugador':'Nuevo jugador'}</h3>
- <div class="row"><div class="av" style="width:56px;height:56px;font-size:32px">${esc(d.emoji)}</div><input data-i="pname" placeholder="Nombre" maxlength="20" value="${esc(d.name)}"></div>
- <div class="lbl">PIN secreto (4 números, opcional)</div><input type="tel" inputmode="numeric" maxlength="4" data-i="ppin" placeholder="Ej: 1234 (para proteger su perfil)" value="${esc(d.pin||'')}">
+ const d=M.d,isSelf=!d.id&&!me();
+ return `<div class="sheetbar"></div><h3>${d.id?'Editar jugador':(isSelf?'Crear mi perfil':'Nuevo jugador')}</h3>
+ <div class="row"><div class="av" style="width:56px;height:56px;font-size:32px">${esc(d.emoji)}</div><input data-i="pname" placeholder="Tu nombre o apodo" maxlength="20" value="${esc(d.name)}"></div>
+ <div class="lbl">PIN secreto (4 números)</div><input type="tel" inputmode="numeric" maxlength="4" data-i="ppin" placeholder="Ej: 1234 (para que nadie entre en tu cuenta)" value="${esc(d.pin||'')}">
  <div class="lbl">Avatar</div><div class="emo">${EMOJIS.map(e=>`<button class="${e===d.emoji?'on':''}" data-a="pEmoji" data-v="${e}">${e}</button>`).join('')}</div>
  <div style="margin-top:8px"><input data-i="pemoji" placeholder="…o escribe tu propio emoji" maxlength="8"></div>
  <div class="lbl">Nivel de juego</div><div class="lv5">${LEVELS.slice(1).map(L=>`<button class="${d.rating===L.n?'on':''}" style="--c:${L.c}" data-a="pRate" data-v="${L.n}"><span>${L.icon}</span><div><b>Nivel ${L.n} · ${L.name} (${L.pts} pt${L.pts>1?'s':''})</b><small>${L.desc}</small></div></button>`).join('')}</div>
- <div class="btns" style="margin-top:14px">${d.id?`<button class="btn red" data-a="pDel">${ic('trash')} Eliminar</button>`:`<button class="btn" data-a="closeM">Cancelar</button>`}<button class="btn pri" data-a="pSave">Guardar</button></div>`;
+ <div class="btns" style="margin-top:14px">${d.id?`<button class="btn red" data-a="pDel">${ic('trash')} Eliminar</button>`:`<button class="btn" data-a="closeM">Cancelar</button>`}<button class="btn pri" data-a="pSave">${isSelf?'Guardar y entrar':'Guardar'}</button></div>`;
 }
 function vWizard(){
  const d=S.draft,act=S.players.filter(p=>p.on),size=d.size,nT=Math.floor(act.length/size),subs=act.length-nT*size;
@@ -696,7 +735,7 @@ function histModal(){
  <div class="btns" style="margin-top:12px"><button class="btn gold" data-a="champ" data-id="${t.id}">Tarjeta</button><button class="btn" data-a="open" data-id="${t.id}">Abrir torneo</button></div><div class="btns" style="margin-top:8px"><button class="btn red" data-a="hDel" data-id="${t.id}">${ic('trash',16)} Borrar</button><button class="btn" data-a="closeM">Cerrar</button></div>`;
 }
 
-/* ===== APARTADO DE APUESTAS ===== */
+/* ===== APARTADO DE APUESTAS CON CANTIDAD LIBRE ===== */
 function vApuestas(){
  ensureBank();
  const curMe=me();
@@ -706,9 +745,9 @@ function vApuestas(){
   <div class="row">
    <div class="sp">
     <h3 style="margin:0 0 2px;color:#fff">Apuestas en Vivo</h3>
-    <div class="mu sm">${curMe?`Apostando como <b>${esc(curMe.emoji+' '+curMe.name)}</b> · Saldo: <b>${S.bank[curMe.id]} 🍺</b>`:'Pulsa «Elegir perfil» para apostar con tu usuario protegido.'}</div>
+    <div class="mu sm">${curMe?`Apostando como <b>${esc(curMe.emoji+' '+curMe.name)}</b> · Saldo: <b>${S.bank[curMe.id]} 🍺</b>`:'Pulsa «Entrar» arriba para elegir o crear tu perfil.'}</div>
    </div>
-   <button class="btn sm2 cyan" data-a="pickMe">${curMe?'Cambiar':'Elegir perfil'}</button>
+   <button class="btn sm2 cyan" data-a="pickMe">${curMe?'Cambiar':'Entrar'}</button>
   </div>
  </div>
  <div class="lbl">Partidos abiertos a apuestas</div>
@@ -744,8 +783,8 @@ function betModal(){
  const curMe=me();
  if(!curMe){
   return `<div class="sheetbar"></div><h3>Identifícate primero</h3>
-  <div class="mu sm" style="margin-bottom:14px">Para evitar que alguien apueste en nombre de otro, elige primero tu perfil protegido con PIN.</div>
-  <button class="btn pri blk" data-a="pickMe">Elegir mi perfil</button>
+  <div class="mu sm" style="margin-bottom:14px">Para apostar con tus birras, elige o crea primero tu perfil protegido con PIN.</div>
+  <button class="btn pri blk" data-a="pickMe">Elegir / Crear mi perfil</button>
   <button class="btn blk" style="margin-top:8px" data-a="closeM">Cancelar</button>`;
  }
  if(inM.has(curMe.id)){
@@ -755,6 +794,9 @@ function betModal(){
  }
  M.pid=curMe.id;
  const bal=S.bank[curMe.id];
+ const amtNum=Math.floor(Number(M.amt)||0);
+ const mult=M.side?o[M.side]:0;
+ const premioEst=amtNum>0&&mult?Math.round(amtNum*mult):0;
 
  return `<div class="sheetbar"></div><h3>Hacer Apuesta</h3>
  <div class="bal ok" style="margin:6px 0 12px;display:flex;justify-content:space-between;align-items:center">
@@ -772,10 +814,15 @@ function betModal(){
    <small style="display:block;margin-top:4px">${esc(emojiNamesOf(B))}</small>
   </button>
  </div>
- <div class="lbl">Cantidad a apostar</div>
- <div class="chips">${[5,10,25,50,100].map(n=>`<button class="chip ${M.amt===n?'on':''}" data-a="betAmt" data-v="${n}">${n} 🍺</button>`).join('')}</div>
- <div class="btns" style="margin-top:14px"><button class="btn" data-a="closeM">Cancelar</button><button class="btn pri" data-a="betOk" ${M.pid&&M.side&&M.amt<=bal&&M.amt>0?'':'disabled'}>Confirmar apuesta</button></div>
- ${M.pid&&M.amt>bal?`<div class="sm" style="color:var(--rd);margin-top:8px;font-weight:700">No tienes suficientes birras</div>`:''}`;
+ <div class="lbl">Cantidad a apostar (libre o rápida)</div>
+ <div class="chips" style="margin-bottom:8px">
+  ${[5,10,25,50].map(n=>`<button class="chip ${amtNum===n?'on':''}" data-a="betAmt" data-v="${n}">${n} 🍺</button>`).join('')}
+  <button class="chip ${amtNum===bal&&bal>0?'on':''}" data-a="betAmt" data-v="${bal}">All-in (${bal})</button>
+ </div>
+ <input type="number" inputmode="numeric" min="1" max="${bal}" data-i="betCustom" placeholder="Escribe cualquier cantidad (ej: 17 o 123)" value="${M.amt||''}">
+ <div id="bet-preview" class="mu sm" style="margin-top:6px;font-weight:700;color:var(--uefa-blue)">${premioEst>0?`Premio potencial si aciertas: ${premioEst} 🍺`:'Elige equipo y cantidad'}</div>
+ <div class="btns" style="margin-top:14px"><button class="btn" data-a="closeM">Cancelar</button><button id="bet-submit" class="btn pri" data-a="betOk" ${M.pid&&M.side&&amtNum<=bal&&amtNum>0?'':'disabled'}>Confirmar apuesta</button></div>
+ <div id="bet-err" class="sm" style="color:var(--rd);margin-top:8px;font-weight:700">${amtNum>bal?'No tienes suficientes birras':''}</div>`;
 }
 
 let TM={min:10,left:600,run:false,end:0,iv:null};
@@ -804,18 +851,29 @@ const NAV=[['players','users','Jugadores'],['torneo','trophy','Torneos'],['histo
 const MAP={players:vPlayers,torneo:vTorneo,historial:vHist,apuestas:vApuestas,extras:vExtras};
 function render(){
  if(S.ui.tab==='salseo')S.ui.tab='apuestas';
- const app=$('#app'),sy=app.scrollTop,br=$('#bracket'),bx=br?br.scrollLeft:0;
- app.innerHTML=MAP[S.ui.tab]();
- app.scrollTop=sy;const nb=$('#bracket');if(nb){nb.style.scrollBehavior='auto';nb.scrollLeft=bx;nb.style.scrollBehavior='';}
- $('#nav').innerHTML=NAV.map(n=>`<button class="${S.ui.tab===n[0]?'on':''}" data-a="tab" data-id="${n[0]}">${ic(n[1],23)}${n[2]}</button>`).join('');
+ const app=$('#app'),nav=$('#nav'),sy=app.scrollTop,br=$('#bracket'),bx=br?br.scrollLeft:0;
  const curMe=me(),ub=$('#user-btn');
+ const showWelcome=!curMe&&!guestOk;
+
+ if(showWelcome){
+  app.className='full';
+  nav.className='oculto';
+  app.innerHTML=vWelcome();
+ }else{
+  app.className='';
+  nav.className='';
+  app.innerHTML=MAP[S.ui.tab]();
+  app.scrollTop=sy;const nb=$('#bracket');if(nb){nb.style.scrollBehavior='auto';nb.scrollLeft=bx;nb.style.scrollBehavior='';}
+  nav.innerHTML=NAV.map(n=>`<button class="${S.ui.tab===n[0]?'on':''}" data-a="tab" data-id="${n[0]}">${ic(n[1],23)}${n[2]}</button>`).join('');
+ }
+
  if(curMe){
   ensureBank();
   ub.className='user-pill';
   ub.textContent=`${curMe.emoji} ${curMe.name} · ${S.bank[curMe.id]}🍺`;
  }else{
   ub.className='user-pill guest';
-  ub.textContent='¿Quién eres?';
+  ub.textContent='Entrar';
  }
  if(M)renderModal();
 }
@@ -835,12 +893,14 @@ function openChamp(id){M={type:'champ',tid:id};renderModal();}
 const A={
  tab(d){S.ui.tab=d.id;save();render();$('#app').scrollTop=0;},
  closeM(){closeModal();},
+ welcomePick(d){openModal({type:'who',pinTarget:d.id,pinVal:''});},
+ enterGuest(){guestOk=true;localStorage.setItem(LS_GUEST,'1');render();},
  pickMe(){openModal({type:'who',pinTarget:null,pinVal:''});},
  setMeBtn(d){
   if(meId===d.id){closeModal();return;}
   M.pinTarget=d.id;M.pinVal='';renderModal();
  },
- pinBack(){M.pinTarget=null;M.pinVal='';renderModal();},
+ pinBack(){if(!me()&&!guestOk){closeModal();return;}M.pinTarget=null;M.pinVal='';renderModal();},
  pinConfirm(){
   const tp=P(M.pinTarget);if(!tp)return;
   const code=(M.pinVal||'').replace(/\D/g,'');
@@ -852,7 +912,7 @@ const A={
   }
   setMe(tp.id);closeModal();render();toast('¡Hola, '+tp.name+'!');
  },
- clearMe(){setMe(null);closeModal();render();toast('Perfil cerrado');},
+ clearMe(){setMe(null);guestOk=false;localStorage.removeItem(LS_GUEST);closeModal();render();toast('Sesión cerrada');},
  demoAndPick(){A.demo();renderModal();},
  newP(){openModal({type:'player',d:{id:null,name:'',pin:'',emoji:EMOJIS[ri(EMOJIS.length)],rating:3}});},
  editP(d){const p=P(d.id);if(p)openModal({type:'player',d:{id:p.id,name:p.name,pin:p.pin||'',emoji:p.emoji,rating:p.rating}});},
@@ -861,8 +921,16 @@ const A={
  pSave(){const d=M.d,name=(d.name||'').trim();if(!name){toast('Ponle nombre al jugador');return;}
   const pinClean=(d.pin||'').replace(/\D/g,'');
   if(pinClean&&pinClean.length!==4){toast('El PIN debe tener 4 números o dejarse vacío');return;}
-  if(d.id){const p=P(d.id);p.name=name;p.emoji=d.emoji;p.rating=d.rating;p.pin=pinClean||null;}else{S.players.push({id:uid(),name,emoji:d.emoji,rating:d.rating,pin:pinClean||null,on:true});}
-  S.draft.teams=null;ensureBank();save();closeModal();render();},
+  const autoLogin=!d.id&&!me();
+  if(d.id){const p=P(d.id);p.name=name;p.emoji=d.emoji;p.rating=d.rating;p.pin=pinClean||null;}
+  else{
+   const newId=uid();
+   S.players.push({id:newId,name,emoji:d.emoji,rating:d.rating,pin:pinClean||null,on:true});
+   if(autoLogin)setMe(newId);
+  }
+  S.draft.teams=null;ensureBank();save();closeModal();render();
+  if(autoLogin)toast('¡Bienvenido, '+name+'!');
+ },
  pDel(){const p=P(M.d.id);if(!p||!confirm('¿Eliminar a '+p.name+'? Su historial se mantiene en los torneos pasados.'))return;if(meId===p.id)setMe(null);S.players=S.players.filter(x=>x.id!==p.id);S.draft.teams=null;save();closeModal();render();},
  cycleR(d){const p=P(d.id);p.rating=p.rating%5+1;S.draft.teams=null;save();render();toast(p.name+': '+LEVELS[p.rating].name);},
  allOn(){S.players.forEach(p=>p.on=true);S.draft.teams=null;save();render();},
@@ -897,7 +965,14 @@ const A={
  betOpen(d){if(!S.players.length){toast('Añade jugadores primero');return;}openModal({type:'bet',tid:d.tid,mid:d.id,pid:null,side:null,amt:10});},
  betSwitch(){setMe(null);M.pid=null;render();},
  betPid(d){M.pid=d.id;renderModal();},betSide(d){M.side=d.v;renderModal();},betAmt(d){M.amt=+d.v;renderModal();},
- betOk(){const t=tById(M.tid),m=t.matches.find(x=>x.id===M.mid),o=odds(t,m);if(S.bank[M.pid]<M.amt)return;S.bank[M.pid]-=M.amt;S.bets.push({id:uid(),mid:m.id,tid:t.id,pid:M.pid,side:M.side,amt:M.amt,odds:o[M.side],st:'open',win:0});save();closeModal();render();toast('Apuesta hecha');},
+ betOk(){
+  const t=tById(M.tid),m=t.matches.find(x=>x.id===M.mid),o=odds(t,m);
+  const amtNum=Math.floor(Number(M.amt)||0);
+  if(amtNum<=0||S.bank[M.pid]<amtNum)return;
+  S.bank[M.pid]-=amtNum;
+  S.bets.push({id:uid(),mid:m.id,tid:t.id,pid:M.pid,side:M.side,amt:amtNum,odds:o[M.side],st:'open',win:0});
+  save();closeModal();render();toast('Apuesta de '+amtNum+' 🍺 hecha');
+ },
  bankReset(){if(!confirm('¿Reiniciar el banco a 100 para todos?'))return;S.bank={};S.bets=[];ensureBank();save();render();},
  coin(){X.coin='spin';play('moneda');render();setTimeout(()=>{X.coin=Math.random()<.5?(X.a||'Cara'):(X.b||'Cruz');render();},900);},
  dice(){X.dice=1+ri(6);render();},
@@ -909,32 +984,8 @@ const A={
  waExp(){if(X.exp)window.open('https://wa.me/?text='+encodeURIComponent(X.exp),'_blank');},
  async import(){try{const o=await decode(X.imp);if(!confirm('Esto reemplazará TODOS los datos de este móvil. ¿Continuar?'))return;const d=def();S=Object.assign(d,o,{ui:Object.assign(d.ui,{tab:S.ui.tab}),settings:Object.assign(d.settings,o.settings||{}),draft:Object.assign(newDraft(),o.draft||{})});ensureBank();X.imp='';save();render();toast('Datos importados');}catch(e){toast('Código no válido');}},
  newTrip(){if(!confirm('¿Empezar un viaje nuevo? Se reinician las birras a 100 y se cierran torneos abiertos, pero se conservan tus amigos y el Salón de la Fama.'))return;S.tournaments=S.tournaments.filter(t=>t.status==='done');S.bank={};S.bets=[];S.pairs={};S.ui.curId=null;S.ui.newT=false;ensureBank();save();render();toast('¡Listo para el nuevo viaje!');},
- wipe(){if(!confirm('¿Borrar TODOS los datos (jugadores, historial…)?'))return;if(!confirm('Última oportunidad: esto no se puede deshacer.'))return;S=def();setMe(null);save();X.exp='';render();toast('Datos borrados');}
+ wipe(){if(!confirm('¿Borrar TODOS los datos (jugadores, historial…)?'))return;if(!confirm('Última oportunidad: esto no se puede deshacer.'))return;S=def();setMe(null);guestOk=false;localStorage.removeItem(LS_GUEST);save();X.exp='';render();toast('Datos borrados');}
 };
 
 /* ===== Eventos ===== */
-document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const f=A[el.dataset.a];if(f){e.preventDefault();f(el.dataset,e);}});
-document.addEventListener('change',e=>{const el=e.target.closest('[data-c]');if(!el)return;const c=el.dataset.c;
- if(c==='avail'){const p=P(el.dataset.id);p.on=el.checked;S.draft.teams=null;save();render();}
- else if(c==='setSound'){S.settings.sound=el.checked;save();if(el.checked)play('moneda');}
- else if(c==='setWake'){S.settings.wake=el.checked;save();wake(el.checked);}});
-document.addEventListener('input',e=>{const el=e.target.closest('[data-i]');if(!el)return;const i=el.dataset.i,v=el.value;
- if(i==='pname')M.d.name=v;
- else if(i==='ppin')M.d.pin=v;
- else if(i==='pinCode')M.pinVal=v;
- else if(i==='pemoji'&&v.trim()){let ch;try{ch=[...new Intl.Segmenter('es',{granularity:'grapheme'}).segment(v.trim())].map(s=>s.segment)[0];}catch(x){ch=Array.from(v.trim())[0];}M.d.emoji=ch;renderModal();const inp=$('[data-i=pemoji]');if(inp)inp.value='';}
- else if(i==='dname'){S.draft.name=v;save();}
- else if(i==='tname'){const x=S.draft.teams.find(t=>t.id===el.dataset.id);if(x){x.name=v;save();}}
- else if(i==='coinA')X.a=v;else if(i==='coinB')X.b=v;else if(i==='imp')X.imp=v;});
-document.addEventListener('gesturestart',e=>e.preventDefault());
-$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&M&&M.type!=='champ')closeModal();});
-
-/* icono para pantalla de inicio */
-try{const c=document.createElement('canvas');c.width=c.height=180;const k=c.getContext('2d');if(k){const g=k.createLinearGradient(0,0,180,180);g.addColorStop(0,'#001ea8');g.addColorStop(1,'#00106b');k.fillStyle=g;k.fillRect(0,0,180,180);k.translate(36,30);k.scale(4.5,4.5);k.strokeStyle='#00e5ff';k.lineWidth=1.5;k.lineCap='round';k.lineJoin='round';['M6 9H4.5a2.5 2.5 0 0 1 0-5H6','M18 9h1.5a2.5 2.5 0 0 0 0-5H18','M4 22h16','M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22','M14 14.66V17c0 .55-.47.98.97 1.21C16.15 18.75 17 20.24 17 22','M18 2H6v7a6 6 0 0 0 12 0V2Z'].forEach(p=>k.stroke(new Path2D(p)));const l=document.createElement('link');l.rel='apple-touch-icon';l.href=c.toDataURL('image/png');document.head.appendChild(l);}}catch(e){}
-
-ensureBank();render();initFirebase();if(S.settings.wake)document.addEventListener('click',()=>wake(true),{once:true});
-window.__cr={S:()=>S,A,render,M:()=>M,setM:v=>{M=v;},genTeams,odds,standings,save,cur,live,done};
-})();
-</script>
-</body>
-</html>
+document.addEventListener('click',e=>{const el=e
