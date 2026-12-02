@@ -50,6 +50,7 @@ h3,h4{margin:0 0 8px;font-weight:800;color:var(--tx)}h3{font-size:18px}h4{font-s
 #logo b{font-size:14px;font-weight:900;letter-spacing:.1em;color:#fff}
 #logo svg{height:24px;width:auto;color:var(--cyan)}
 .user-pill{display:inline-flex;align-items:center;gap:6px;background:var(--cyan);color:var(--cyan-tx);padding:5px 11px;border-radius:999px;font-size:12px;font-weight:800;box-shadow:0 2px 8px rgba(0,229,255,.35)}
+.user-pill.admin{background:#facc15;color:#422006;box-shadow:0 2px 8px rgba(250,204,21,.45)}
 .user-pill.guest{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:none}
 .sync-pill{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:800;padding:4px 7px;border-radius:999px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.75)}
 .sync-pill.live{background:rgba(16,185,129,.22);color:#6ee7b7}
@@ -173,6 +174,22 @@ h3,h4{margin:0 0 8px;font-weight:800;color:var(--tx)}h3{font-size:18px}h4{font-s
 .user-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .user-card{display:flex;align-items:center;gap:8px;padding:10px;border-radius:14px;border:1.5px solid var(--ln);background:#f8fafc;text-align:left}
 .user-card.on{border-color:var(--uefa-blue);background:#eff6ff}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stat-box{background:#f8fafc;border:1px solid var(--ln);border-radius:12px;padding:10px 6px;text-align:center}
+.stat-box b{display:block;font-size:20px;font-weight:900;color:var(--uefa-blue)}
+.stat-box span{font-size:11px;color:var(--mu);font-weight:700}
+.perk-card{display:flex;align-items:center;gap:10px;padding:11px;border-radius:14px;border:1.5px solid var(--ln);background:#f8fafc;margin-bottom:8px}
+.perk-ic{font-size:26px;flex:none}
+
+/* TARJETA DE GOLF HOYO A HOYO */
+.hole-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.hole-box{background:#f8fafc;border:1.5px solid var(--ln);border-radius:12px;padding:8px;text-align:center}
+.hole-box.done{border-color:var(--uefa-blue);background:#eff6ff}
+.hole-num{font-size:11px;font-weight:800;color:var(--mu);text-transform:uppercase}
+.hole-val{font-size:26px;font-weight:900;color:var(--uefa-blue);margin:2px 0;font-variant-numeric:tabular-nums}
+.hole-btns{display:flex;gap:6px;justify-content:center}
+.hole-btns button{width:34px;height:30px;border-radius:8px;background:#fff;border:1px solid var(--ln);font-weight:800;font-size:18px}
+.hole-btns button:active{background:var(--uefa-blue);color:#fff}
 </style>
 </head>
 <body>
@@ -218,15 +235,34 @@ const ROOM_CODE = 'copa_rural_oficial';
 const LS_KEY='copa_rural_v3';
 const LS_ME='copa_rural_me_id';
 const LS_GUEST='copa_rural_guest_mode';
+const LS_ADMIN='copa_rural_admin_mode';
 const LEVELS=[null,
  {n:1,icon:'🐢',name:'Paquete / Turista',pts:1,desc:'Viene a hacer bulto y pasarlo bien.',c:'#64748b'},
  {n:2,icon:'🚶',name:'Dominguero',pts:2,desc:'Conoce las reglas, pero sin mucha técnica.',c:'#0284c7'},
  {n:3,icon:'💪',name:'Cumplidor',pts:3,desc:'Jugador medio, aguanta el ritmo.',c:'#001489'},
  {n:4,icon:'🔥',name:'Competitivo',pts:4,desc:'Buen nivel, se toma el partido en serio.',c:'#ea580c'},
  {n:5,icon:'👑',name:'Leyenda / Pro',pts:5,desc:'El abusón del grupo.',c:'#ca8a04'}];
-const SPORTS=[{id:'padel',name:'Pádel'},{id:'tenis',name:'Tenis'},{id:'futbol',name:'Fútbol'},{id:'basket',name:'Baloncesto'},{id:'futbolin',name:'Futbolín'},{id:'otros',name:'Otros'}];
+const SPORTS=[
+ {id:'padel',name:'Pádel'},
+ {id:'tenis',name:'Tenis'},
+ {id:'golf',name:'Golf'},
+ {id:'futbol',name:'Fútbol'},
+ {id:'basket',name:'Baloncesto'},
+ {id:'futbolin',name:'Futbolín'},
+ {id:'otros',name:'Otros'}
+];
+const PERKS=[
+ {id:'redraw',icon:'🔄',name:'Re-sorteo de saque / campo',cost:30,desc:'Obliga a repetir el sorteo inicial de saque, campo o tee de salida.'},
+ {id:'mulligan',icon:'🛡️',name:'Punto extra',cost:50,desc:'Repite un golpe malo en golf o fuerza punto de oro / bola extra.'},
+ {id:'captain',icon:'👑',name:'Ventaja de Capitán',cost:80,desc:'Eliges rival, campo o ventaja inicial (-1 golpe / +1 pt) en tu siguiente ronda.'}
+];
 const EMOJIS=['😎','🦁','🐺','🦊','🐻','🐯','🦅','🐲','🤖','👽','🧔','👩','🥷','🧙','🦸','🤠','🥶','😈','🐸','🐙','🦄','🍺','⚡','🔥','🧠','🥵','🤡','👴','🐢','🦍','🐐','🍕'];
-const MODES={ko:{n:'Eliminatoria',d:'Cuadro tipo Champions. Con ronda previa si no es potencia de 2.'},league:{n:'Liguilla',d:'Todos contra todos con tabla en vivo.'},mixed:{n:'Mixto',d:'Fase de grupos rápida + playoff final.'}};
+const MODES={
+ ko:{n:'Eliminatoria',d:'Cuadro tipo Champions. Con ronda previa si no es potencia de 2.'},
+ league:{n:'Liguilla',d:'Todos contra todos con tabla en vivo.'},
+ mixed:{n:'Mixto',d:'Fase de grupos rápida + playoff final.'},
+ strokes:{n:'Golf · Golpes por hoyo',d:'Todos contra todos sumando golpes hoyo a hoyo. Gana quien menos golpes haga.'}
+};
 const NAMES=['Los Pelotazos FC','Real Sociedad del Chorizo','Atlético de la Siesta','Los Galácticos del Embutido','Deportivo La Birra','Manchester Unido pero con Hambre','Paris Sin Germain','Bayern de Munición','Inter de Milhojas','Racing de la Tortilla','Los Cuñados Unidos','Sporting de la Resaca','Borussia Mortadela','Olympique de Lyon (con Limón)','Real Madriguera','Ajax Fregado','Los Del Pueblo CF','Club Deportivo Pa\' Qué','Valencia Naranjito','Los Manitas Rotas','Chelsea Sin Pelea','Atlético Barbacoa','Los Tiralíneas','FC Barbacoa Total','Juventud Dominguera','Los Lesionados de Ayer','Betis Bético y Medio','Dinamo de la Abuela','Los Intocables del Sofá','Benfica y Medio','Celtic de Cervezas','Estrella Roja del Chiringuito','Los Rebotes Locos','Galácticos del Pueblo','Leones del Corral','Los Tigres del Gallinero','Furia Rural','Los Invencibles (Casi)','Real Vaguería','Sporting Cañas','Los Rayos del Ibérico','Tsunami del Porrón','Los Fichajes del Bar','Gladiadores del Huerto','Pumas del Pajar','Los Cracks de Barro'];
 const GL='ABCD';
 const IC={
@@ -259,23 +295,36 @@ const pk=(a,b)=>a<b?a+'|'+b:b+'|'+a;
 const fecha=ts=>new Date(ts).toLocaleString('es-ES',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const pl=(n,s,p)=>n+' '+(n===1?s:p);
 
-/* ===== Estado y Perfil Personal Persistente ===== */
-const newDraft=()=>({sport:'padel',name:'',size:2,custom:false,mode:'ko',balance:'fair',teams:null,subs:[]});
-const def=()=>({v:2,players:[],tournaments:[],draft:newDraft(),bank:{},bets:[],pairs:{},settings:{sound:true,wake:false},ui:{tab:'torneo',tview:null,newT:false,curId:null}});
+/* ===== Estado, Perfil Personal y Admin ===== */
+const newDraft=()=>({sport:'padel',name:'',size:2,custom:false,mode:'ko',holes:9,balance:'fair',teams:null,subs:[]});
+const def=()=>({v:2,adminPin:null,players:[],tournaments:[],draft:newDraft(),bank:{},bets:[],perksLog:[],pairs:{},settings:{sound:true,wake:false},ui:{tab:'torneo',tview:null,newT:false,curId:null}});
 function migrate(o){
  if(!o)return def();
  if(o.history||o.current){const ts=(o.history||[]).slice();if(o.current&&!ts.find(t=>t.id===o.current.id))ts.push(o.current);o.tournaments=o.tournaments||ts;delete o.history;delete o.current;}
- o.players=o.players||[];o.tournaments=o.tournaments||[];o.bets=o.bets||[];o.bank=o.bank||{};o.pairs=o.pairs||{};
- o.tournaments.forEach(t=>{if(!t.balance)t.balance='fair';t.teams=t.teams||[];t.matches=t.matches||[];t.groups=t.groups||[];});
+ o.adminPin=o.adminPin||null;
+ o.players=o.players||[];o.tournaments=o.tournaments||[];o.bets=o.bets||[];o.perksLog=o.perksLog||[];o.bank=o.bank||{};o.pairs=o.pairs||{};
+ o.tournaments.forEach(t=>{if(!t.balance)t.balance='fair';t.teams=t.teams||[];t.matches=t.matches||[];t.groups=t.groups||[];t.scores=t.scores||{};});
  return o;
 }
 let S=load();
 let meId=localStorage.getItem(LS_ME)||null;
 let guestMode=localStorage.getItem(LS_GUEST)==='1';
+let isAdmin=localStorage.getItem(LS_ADMIN)==='1';
 let forceWelcome=false;
 let W={mode:'list',pinTarget:null,pinVal:'',name:'',emoji:EMOJIS[ri(EMOJIS.length)],rating:3,pin:''};
 let db=null,isRemoteUpdate=false,firebaseReady=false;
 
+function setAdmin(v){
+ isAdmin=!!v;
+ if(isAdmin){
+  localStorage.setItem(LS_ADMIN,'1');
+  guestMode=false;
+  localStorage.removeItem(LS_GUEST);
+  forceWelcome=false;
+ }else{
+  localStorage.removeItem(LS_ADMIN);
+ }
+}
 function setMe(id){
  meId=id;
  if(id){
@@ -293,7 +342,7 @@ function load(){try{const r=localStorage.getItem(LS_KEY);if(r){const o=migrate(J
 function save(){
  try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}
  if(db&&!isRemoteUpdate){
-  const shared={players:S.players,tournaments:S.tournaments,bank:S.bank,bets:S.bets,pairs:S.pairs,updatedAt:Date.now()};
+  const shared={adminPin:S.adminPin,players:S.players,tournaments:S.tournaments,bank:S.bank,bets:S.bets,perksLog:S.perksLog,pairs:S.pairs,updatedAt:Date.now()};
   db.ref(ROOM_CODE).set(shared).catch(()=>{});
  }
 }
@@ -313,7 +362,7 @@ function initFirebase(){
    if(!val){save();render();return;}
    isRemoteUpdate=true;
    const m=migrate(val);
-   S.players=m.players;S.tournaments=m.tournaments;S.bank=m.bank;S.bets=m.bets;S.pairs=m.pairs;
+   S.adminPin=m.adminPin;S.players=m.players;S.tournaments=m.tournaments;S.bank=m.bank;S.bets=m.bets;S.perksLog=m.perksLog;S.pairs=m.pairs;
    if(S.ui.curId&&!S.tournaments.find(t=>t.id===S.ui.curId))S.ui.curId=null;
    try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}
    render();
@@ -359,18 +408,64 @@ const loserOf=m=>{const w=winnerOf(m);return w?(w===m.a?m.b:m.a):null;};
 const mk=o=>Object.assign({id:uid(),stage:'g',grp:0,round:0,a:null,b:null,srcA:null,srcB:null,sa:null,sb:null,done:false},o);
 function ensureBank(){S.players.forEach(p=>{if(S.bank[p.id]==null)S.bank[p.id]=100;});}
 
+/* ===== Lógica específica de Golf / Ranking por Golpes ===== */
+function golfLeaderboard(t){
+ const holes=t.holes||9;
+ return t.teams.map(x=>{
+  const arr=(t.scores&&t.scores[x.id])||Array(holes).fill(null);
+  let total=0,played=0;
+  arr.forEach(v=>{if(v!=null&&v>0){total+=v;played++;}});
+  return {id:x.id,name:x.name,pl:x.pl,avg:x.avg,arr,total,played,complete:played===holes};
+ }).sort((a,b)=>{
+  if(a.played===0&&b.played===0)return a.name.localeCompare(b.name,'es');
+  if(a.played===0)return 1;
+  if(b.played===0)return -1;
+  const avgA=a.total/a.played,avgB=b.total/b.played;
+  if(a.played===b.played)return a.total-b.total;
+  return avgA-avgB;
+ });
+}
+function golfOutrightOdds(t,tid){
+ const sumAvg=t.teams.reduce((acc,x)=>acc+x.avg,0);
+ const x=tm(t,tid);
+ if(!x||!x.avg)return 2.0;
+ return Math.round(Math.max(1.3,Math.min(8.0,(sumAvg/x.avg)*0.75))*100)/100;
+}
+function settleOutrightBets(t){
+ S.bets.filter(b=>b.tid===t.id&&b.isOutright&&b.st!=='open').forEach(unsettle);
+ if(t.status!=='done'||!t.champion)return;
+ S.bets.filter(b=>b.tid===t.id&&b.isOutright&&b.st==='open').forEach(b=>{
+  if(b.targetTeamId===t.champion){
+   b.st='won';b.win=Math.round(b.amt*b.odds);S.bank[b.pid]=(S.bank[b.pid]||0)+b.win;
+  }else{
+   b.st='lost';b.win=0;
+  }
+ });
+}
+
 /* ===== PANTALLA DE INICIO / PORTADA ===== */
 function renderWelcome(){
  const el=$('#welcome');
  const curMe=me();
- // Si ya tiene perfil válido en localStorage y no ha pulsado "Cambiar perfil", entra directo sin pedir contraseña
- const shouldShow = forceWelcome || (!curMe && !guestMode);
+ const shouldShow = forceWelcome || (!curMe && !guestMode && !isAdmin);
  if(!shouldShow){el.className='';el.innerHTML='';return;}
 
  ensureBank();
  let body='';
 
- if(W.mode==='pin' && W.pinTarget){
+ if(W.mode==='adminPin'){
+  const hasAdmin=!!S.adminPin;
+  body=`<div class="w-card">
+   <button class="back" data-a="wBack">${ic('back')} Volver</button>
+   <div style="text-align:center;margin:6px 0 12px">
+    <div style="font-size:46px">👑</div>
+    <h3 style="margin:4px 0 2px">Modo Administrador</h3>
+    <div class="mu sm">${hasAdmin?'Introduce la clave de Administrador (4 números)':'Crea tu clave secreta de Administrador (4 números)'}</div>
+   </div>
+   <input type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" data-i="wPinInput" placeholder="••••" value="${esc(W.pinVal)}" style="text-align:center;font-size:26px;letter-spacing:0.4em;font-weight:900">
+   <button class="btn gold blk" style="margin-top:14px" data-a="wAdminConfirm">${hasAdmin?'Activar Modo Admin':'Guardar clave y activar Admin'}</button>
+  </div>`;
+ } else if(W.mode==='pin' && W.pinTarget){
   const tp=P(W.pinTarget);
   if(!tp){W.mode='list';W.pinTarget=null;return renderWelcome();}
   const hasPin=!!tp.pin;
@@ -388,7 +483,7 @@ function renderWelcome(){
   body=`<div class="w-card">
    <button class="back" data-a="wBack">${ic('back')} Volver</button>
    <h3>Crear mi ficha de jugador</h3>
-   <div class="mu sm" style="margin-bottom:12px">Empiezas con <strong>100 🍺</strong> para apostar y ya aparecerás en los sorteos de torneos.</div>
+   <div class="mu sm" style="margin-bottom:12px">Empiezas con <strong>100 🍺</strong> para apostar o canjear ventajas en los partidos.</div>
    <div class="row"><div class="av" style="width:52px;height:52px;font-size:30px">${esc(W.emoji)}</div><input data-i="wRegName" placeholder="Tu nombre o apodo" maxlength="20" value="${esc(W.name)}"></div>
    <div class="lbl">Elige tu avatar</div>
    <div class="emo">${EMOJIS.slice(0,16).map(e=>`<button class="${e===W.emoji?'on':''}" data-a="wRegEmoji" data-v="${e}">${e}</button>`).join('')}</div>
@@ -410,7 +505,8 @@ function renderWelcome(){
    <div class="hr"></div>
    <button class="btn pri blk" data-a="wOpenReg">${ic('plus')} Soy nuevo · Crear mi perfil</button>
    <button class="btn blk" style="margin-top:8px" data-a="wGuest">Entrar solo a mirar (Modo espectador)</button>
-   ${curMe?`<button class="btn blk" style="margin-top:8px" data-a="wCancel">Seguir como ${esc(curMe.name)}</button>`:''}
+   ${isAdmin?`<button class="btn red blk" style="margin-top:8px" data-a="wAdminOff">Salir de Modo Admin</button>`:`<button class="btn gold blk" style="margin-top:8px" data-a="wOpenAdmin">👑 Acceso Administrador</button>`}
+   ${(curMe||isAdmin)?`<button class="btn blk" style="margin-top:8px" data-a="wCancel">Seguir dentro</button>`:''}
   </div>`;
  }
 
@@ -419,7 +515,7 @@ function renderWelcome(){
   <div class="w-hero">
    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55-.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
    <h1>COPA RURAL</h1>
-   <p>Torneos, resultados en vivo y apuestas del grupo</p>
+   <p>Torneos, golf y apuestas del grupo</p>
   </div>
   ${body}
  </div>`;
@@ -450,7 +546,12 @@ function genTeams(){
   const best=cands.filter(x=>x.c===minC);groups=best[ri(best.length)].m;
  }
  const used=[];
- d.teams=groups.map(m=>{const nm=epicName(used);used.push(nm);const sum=m.reduce((a,p)=>a+p.rating,0);return {id:uid(),name:nm,pl:m.map(p=>({id:p.id,name:p.name,emoji:p.emoji,rating:p.rating})),sum,avg:sum/m.length};});
+ d.teams=groups.map(m=>{
+  const nm=size===1?m[0].name:epicName(used);
+  if(size>1)used.push(nm);
+  const sum=m.reduce((a,p)=>a+p.rating,0);
+  return {id:uid(),name:nm,pl:m.map(p=>({id:p.id,name:p.name,emoji:p.emoji,rating:p.rating})),sum,avg:sum/m.length};
+ });
  d.subs=subs.map(p=>({id:p.id,name:p.name,emoji:p.emoji}));
  return true;
 }
@@ -489,6 +590,10 @@ const mLabel=(t,m)=>m.stage==='k'?koName(t,m.round):('Jornada '+(m.round+1)+(t.g
 
 /* ===== Podio, premios y estadísticas ===== */
 function podium(t){
+ if(t.mode==='strokes'){
+  const lb=golfLeaderboard(t);
+  return {gold:lb[0]?[lb[0].id]:[],silver:lb[1]?[lb[1].id]:[],bronze:lb[2]?[lb[2].id]:[]};
+ }
  const ko=t.matches.filter(m=>m.stage==='k');
  if(ko.length){const R=Math.max(...ko.map(m=>m.round)),f=ko.find(m=>m.round===R);const bronze=ko.filter(m=>m.round===R-1&&m.done).map(loserOf).filter(Boolean);return {gold:[winnerOf(f)],silver:[loserOf(f)],bronze};}
  const st=standings(t,0);return {gold:[st[0].id],silver:st[1]?[st[1].id]:[],bronze:st[2]?[st[2].id]:[]};
@@ -499,6 +604,14 @@ function teamStats(t){
  return Object.values(o).filter(x=>x.pj>0);
 }
 function awards(t){
+ if(t.mode==='strokes'){
+  const lb=golfLeaderboard(t),out=[];
+  if(lb.length){
+   out.push({t:'Tarjeta más baja',team:lb[0].id,x:lb[0].total+' golpes totales'});
+   if(lb.length>1)out.push({t:'Cuchara de Madera',team:lb[lb.length-1].id,x:lb[lb.length-1].total+' golpes totales'});
+  }
+  return out;
+ }
  const out=[],st=teamStats(t),ch=t.champion,avgs=t.teams.map(x=>x.avg),mn=Math.min(...avgs),mx=Math.max(...avgs);
  if(st.length>1){
   const muro=st.slice().sort((a,b)=>a.gc/a.pj-b.gc/b.pj||a.gc-b.gc)[0];out.push({t:'El Muro',team:muro.id,x:'Menos goles encajados por partido'});
@@ -513,10 +626,39 @@ function awards(t){
  return out;
 }
 function playerStats(){
- const st={},g=id=>st[id]||(st[id]={pj:0,w:0,tw:0});
- S.tournaments.forEach(t=>{const mem={};t.teams.forEach(x=>{mem[x.id]=(x.pl||[]).map(p=>p.id);});
-  t.matches.filter(m=>m.done).forEach(m=>{const w=winnerOf(m);[m.a,m.b].forEach(id=>(mem[id]||[]).forEach(pid=>{g(pid).pj++;if(w===id)g(pid).w++;}));});
-  if(t.status==='done'&&t.champion)(mem[t.champion]||[]).forEach(pid=>g(pid).tw++);});
+ const st={},g=id=>st[id]||(st[id]={pj:0,w:0,tw:0,vs:{}});
+ S.tournaments.forEach(t=>{
+  const mem={};t.teams.forEach(x=>{mem[x.id]=(x.pl||[]).map(p=>p.id);});
+  if(t.mode==='strokes'){
+   if(t.status==='done'){
+    const lb=golfLeaderboard(t);
+    lb.forEach((row,idx)=>{
+     (mem[row.id]||[]).forEach(pid=>{
+      g(pid).pj++;
+      if(idx===0)g(pid).w++;
+      lb.slice(idx+1).forEach(oppRow=>{
+       (mem[oppRow.id]||[]).forEach(opid=>{if(opid!==pid)g(pid).vs[opid]=(g(pid).vs[opid]||0)+1;});
+      });
+     });
+    });
+   }
+  }else{
+   t.matches.filter(m=>m.done).forEach(m=>{
+    const w=winnerOf(m);
+    [m.a,m.b].forEach(id=>{
+     const opp=id===m.a?m.b:m.a;
+     (mem[id]||[]).forEach(pid=>{
+      g(pid).pj++;
+      if(w===id){
+       g(pid).w++;
+       (mem[opp]||[]).forEach(opid=>{if(opid!==pid)g(pid).vs[opid]=(g(pid).vs[opid]||0)+1;});
+      }
+     });
+    });
+   });
+  }
+  if(t.status==='done'&&t.champion)(mem[t.champion]||[]).forEach(pid=>g(pid).tw++);
+ });
  return st;
 }
 function ranking(){
@@ -539,15 +681,18 @@ function dropBets(tid){S.bets.filter(b=>b.tid===tid).forEach(b=>{if(b.st==='open
 /* ===== Lógica de torneo ===== */
 function startTournament(){
  const d=S.draft;if(!d.teams)return;
- const sp=SPORTS.find(s=>s.id===d.sport)||SPORTS[5];
+ const sp=SPORTS.find(s=>s.id===d.sport)||SPORTS[6];
  const teams=d.teams.map(x=>JSON.parse(JSON.stringify(x)));
- const t={id:uid(),name:(d.name||'').trim()||sp.name,sport:sp.id,sportName:sp.name,mode:d.mode,balance:d.balance,size:d.size,teams,matches:[],groups:[],phase:'main',status:'live',createdAt:Date.now(),champion:null,prelim:false};
+ const t={id:uid(),name:(d.name||'').trim()||sp.name,sport:sp.id,sportName:sp.name,mode:d.mode,holes:d.holes||9,balance:d.balance,size:d.size,teams,matches:[],groups:[],scores:{},phase:'main',status:'live',createdAt:Date.now(),champion:null,prelim:false};
  const ids=shuffle(teams.map(x=>x.id));
- if(d.mode==='ko'){const r=buildKO(ids);t.matches=r.ms;t.prelim=r.prelim;S.ui.tview='bracket';}
+ if(d.mode==='strokes'){
+  teams.forEach(x=>{t.scores[x.id]=Array(t.holes).fill(null);});
+  S.ui.tview='leaderboard';
+ }else if(d.mode==='ko'){const r=buildKO(ids);t.matches=r.ms;t.prelim=r.prelim;S.ui.tview='bracket';}
  else if(d.mode==='league'){t.groups=[ids];t.matches=rr(ids,0);S.ui.tview='table';}
  else{const g=ids.length<6?1:ids.length<12?2:4;t.groups=Array.from({length:g},()=>[]);ids.forEach((id,i)=>t.groups[i%g].push(id));t.groups.forEach((gr,gi)=>t.matches.push(...rr(gr,gi)));t.phase='groups';S.ui.tview='table';}
  teams.forEach(x=>{for(let i=0;i<x.pl.length;i++)for(let j=i+1;j<x.pl.length;j++){const k=pk(x.pl[i].id,x.pl[j].id);S.pairs[k]=(S.pairs[k]||0)+1;}});
- S.tournaments.push(t);S.ui.curId=t.id;S.ui.newT=false;S.draft.teams=null;S.draft.subs=[];save();render();toast('Torneo creado');
+ S.tournaments.push(t);S.ui.curId=t.id;S.ui.newT=false;S.draft.teams=null;S.draft.subs=[];save();render();toast(d.mode==='strokes'?'Recorrido de golf iniciado':'Torneo creado');
 }
 function propagate(t,m){const w=winnerOf(m),dep=t.matches.find(x=>x.srcA===m.id||x.srcB===m.id);if(dep){if(dep.srcA===m.id)dep.a=w;else dep.b=w;}}
 function after(t){
@@ -558,7 +703,9 @@ function after(t){
  if(champ&&t.status!=='done')finish(t,champ);
 }
 function finish(t,cid){
- t.status='done';t.champion=cid;t.finishedAt=Date.now();t.podium=podium(t);t.awards=awards(t);save();
+ t.status='done';t.champion=cid;t.finishedAt=Date.now();t.podium=podium(t);t.awards=awards(t);
+ if(t.mode==='strokes')settleOutrightBets(t);
+ save();
  setTimeout(()=>openChamp(t.id),300);
 }
 function saveScore(){
@@ -581,7 +728,12 @@ function clearScore(){
  if(dep&&dep.done){toast('El siguiente partido ya se jugó: bórralo primero');return;}
  m.done=false;m.sa=null;m.sb=null;if(m.stage==='k')propagate(t,m);settleBets(m);closeModal();save();render();toast('Resultado borrado');
 }
-function reopen(){const t=cur();if(!t||t.status!=='done')return;t.status='live';t.champion=null;t.podium=null;t.awards=null;closeModal();save();render();toast('Torneo reabierto');}
+function reopen(){
+ const t=cur();if(!t||t.status!=='done')return;
+ t.status='live';t.champion=null;t.podium=null;t.awards=null;
+ if(t.mode==='strokes')settleOutrightBets(t);
+ closeModal();save();render();toast('Reabierto');
+}
 
 /* ===== Compartir tarjeta ===== */
 const tById=id=>S.tournaments.find(t=>t.id===id);
@@ -627,70 +779,268 @@ async function decode(code){
 }
 async function copyText(s){try{await navigator.clipboard.writeText(s);return true;}catch(e){}try{const ta=document.createElement('textarea');ta.value=s;ta.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,s.length);const ok=document.execCommand('copy');ta.remove();return ok;}catch(e){return false;}}
 
-/* ===== Vistas ===== */
+/* ===== Vistas de Jugadores (Protegidas + Ficha Pública + Admin) ===== */
 function vPlayers(){
  const act=S.players.filter(p=>p.on),st=playerStats();
- const list=S.players.slice().sort((a,b)=>a.name.localeCompare(b.name,'es')).map(p=>{const L=LEVELS[p.rating],s=st[p.id]||{pj:0,w:0,tw:0};
-  return `<div class="prow ${p.on?'':'off'}"><div class="av" data-a="editP" data-id="${p.id}">${esc(p.emoji)}</div><div class="pi" data-a="editP" data-id="${p.id}"><b>${esc(p.name)} ${p.pin?'🔒':''} ${meId===p.id?'<span class="tag">Tú</span>':''}</b><small>Torneos ganados ${s.tw} · PJ ${s.pj} · V ${s.w}</small></div><button class="lvl" style="--c:${L.c}" data-a="cycleR" data-id="${p.id}"><span>${L.icon}</span><b>${L.pts} pt${L.pts>1?'s':''}</b></button><label class="sw"><input type="checkbox" data-c="avail" data-id="${p.id}" ${p.on?'checked':''}><i></i></label></div>`;}).join('');
- return `<div class="card"><div class="row"><div class="sp"><h3 style="margin:0">Plantilla</h3><div class="mu sm">${act.length} disponibles de ${S.players.length}</div></div><button class="btn pri" data-a="newP">${ic('plus')} Jugador</button></div>
+ const list=S.players.slice().sort((a,b)=>a.name.localeCompare(b.name,'es')).map(p=>{
+  const L=LEVELS[p.rating],s=st[p.id]||{pj:0,w:0,tw:0};
+  const clickAction=isAdmin?'editP':'viewP';
+  return `<div class="prow ${p.on?'':'off'}">
+   <div class="av" data-a="${clickAction}" data-id="${p.id}">${esc(p.emoji)}</div>
+   <div class="pi" data-a="${clickAction}" data-id="${p.id}">
+    <b>${esc(p.name)} ${p.pin?'🔒':''} ${meId===p.id?'<span class="tag">Tú</span>':''}</b>
+    <small>Torneos ganados ${s.tw} · PJ ${s.pj} · V ${s.w}</small>
+   </div>
+   <button class="lvl" style="--c:${L.c}" data-a="cycleR" data-id="${p.id}"><span>${L.icon}</span><b>${L.pts} pt${L.pts>1?'s':''}</b></button>
+   <label class="sw"><input type="checkbox" data-c="avail" data-id="${p.id}" ${p.on?'checked':''}><i></i></label>
+  </div>`;
+ }).join('');
+ return `<div class="card"><div class="row"><div class="sp"><h3 style="margin:0">Plantilla</h3><div class="mu sm">${act.length} disponibles de ${S.players.length}${isAdmin?' · 👑 Modo Admin':''}</div></div><button class="btn pri" data-a="newP">${ic('plus')} Jugador</button></div>
  ${S.players.length?`<div class="btns" style="margin-top:12px"><button class="btn" data-a="allOn">Todos disponibles</button><button class="btn" data-a="allOff">Ninguno</button></div>`:''}</div>
- ${S.players.length?list+`<div class="mu sm" style="text-align:center;margin-top:8px">Toca el nivel para subirlo o bajarlo · toca el nombre para editar</div>`:`<div class="empty">${ic('users',44)}Aún no hay jugadores.<br>Añade a tu pandilla y ponles nivel.<br><br><button class="btn" data-a="demo">Cargar 8 jugadores de ejemplo</button></div>`}`;
+ ${S.players.length?list+`<div class="mu sm" style="text-align:center;margin-top:8px">${isAdmin?'👑 Admin: toca cualquier jugador para editar, recargar birras o eliminar':'Toca cualquier jugador para ver sus estadísticas o enviarle birras'}</div>`:`<div class="empty">${ic('users',44)}Aún no hay jugadores.<br>Añade a tu pandilla y ponles nivel.${isAdmin?`<br><br><button class="btn" data-a="demo">Cargar 8 jugadores de ejemplo</button>`:''}</div>`}`;
 }
+
+/* Ficha pública de estadísticas (cuando un usuario normal toca a un jugador) */
+function viewPlayerModal(){
+ const p=P(M.id);if(!p)return '';
+ ensureBank();
+ const st=playerStats()[p.id]||{pj:0,w:0,tw:0,vs:{}};
+ const L=LEVELS[p.rating];
+ const winRate=st.pj?Math.round((st.w/st.pj)*100):0;
+ const isSelf=(meId===p.id);
+ const curMe=me();
+ let topVictim=null,topWins=0;
+ Object.entries(st.vs||{}).forEach(([opid,cnt])=>{if(cnt>topWins&&P(opid)){topWins=cnt;topVictim=P(opid);}});
+
+ return `<div class="sheetbar"></div>
+ <div class="row">
+  <div class="av" style="width:58px;height:58px;font-size:32px">${esc(p.emoji)}</div>
+  <div class="sp">
+   <h3 style="margin:0">${esc(p.name)} ${isSelf?'<span class="tag">Tú</span>':''}</h3>
+   <div class="mu sm">${L.icon} ${L.name} · Saldo: <b>${S.bank[p.id]} 🍺</b></div>
+  </div>
+ </div>
+ <div class="stat-grid">
+  <div class="stat-box"><b>${st.tw}</b><span>Torneos ganados</span></div>
+  <div class="stat-box"><b>${st.w}/${st.pj}</b><span>Victorias</span></div>
+  <div class="stat-box"><b>${winRate}%</b><span>Efectividad</span></div>
+ </div>
+ <div class="bal nu" style="margin:8px 0">
+  ${topVictim?`🎯 Víctima favorita: <b>${esc(topVictim.emoji+' '+topVictim.name)}</b> (${pl(topWins,'victoria','victorias')})`:'Aún no tiene victorias registradas frente a rivales'}
+ </div>
+ ${!isSelf && curMe ? `<button class="btn gold blk" style="margin-top:8px" data-a="giftOpen" data-id="${p.id}">💸 Regalar birras a ${esc(p.name)}</button>` : ''}
+ ${isSelf?`
+  <div class="hr"></div>
+  <div class="lbl" style="margin-top:4px">Tu perfil personal</div>
+  <div class="btns">
+   <button class="btn" data-a="editSelfAvatar">Cambiar mi avatar</button>
+   <button class="btn" data-a="editSelfPin">Cambiar mi PIN</button>
+  </div>
+ `:''}
+ <button class="btn blk" style="margin-top:12px" data-a="closeM">Cerrar</button>`;
+}
+
+/* Modal de edición de perfil (solo Admin o creación de jugador nuevo) */
 function playerModal(){
  const d=M.d;
- return `<div class="sheetbar"></div><h3>${d.id?'Editar jugador':'Nuevo jugador'}</h3>
+ const isEdit=!!d.id;
+ if(isEdit && !isAdmin)return '';
+ ensureBank();
+ return `<div class="sheetbar"></div><h3>${isEdit?'👑 Admin · Editar jugador':'Nuevo jugador'}</h3>
  <div class="row"><div class="av" style="width:56px;height:56px;font-size:32px">${esc(d.emoji)}</div><input data-i="pname" placeholder="Nombre" maxlength="20" value="${esc(d.name)}"></div>
- <div class="lbl">PIN secreto (4 números, opcional)</div><input type="tel" inputmode="numeric" maxlength="4" data-i="ppin" placeholder="Ej: 1234 (para proteger su perfil)" value="${esc(d.pin||'')}">
+ <div class="lbl">${isEdit?'Resetear PIN (dejar vacío para no cambiarlo)':'PIN secreto (4 números, opcional)'}</div>
+ <input type="tel" inputmode="numeric" maxlength="4" data-i="ppin" placeholder="${isEdit?(d.hasPin?'Tiene PIN activo · escribe 4 números para cambiarlo':'Sin PIN · escribe 4 números para ponerle uno'):'Ej: 1234'}" value="${esc(d.pin||'')}">
+ ${isEdit&&d.hasPin?`<button class="btn sm2" style="margin-top:6px" data-a="pClearPin">Quitar PIN actual</button>`:''}
+ ${isEdit?`
+  <div class="lbl">Saldo de birras actual: ${S.bank[d.id]||0} 🍺</div>
+  <div class="btns">
+   <button class="btn gold sm2" data-a="pAddBeer" data-v="25">+25 🍺 al saldo</button>
+   <button class="btn gold sm2" data-a="pAddBeer" data-v="50">+50 🍺 al saldo</button>
+  </div>
+ `:''}
  <div class="lbl">Avatar</div><div class="emo">${EMOJIS.map(e=>`<button class="${e===d.emoji?'on':''}" data-a="pEmoji" data-v="${e}">${e}</button>`).join('')}</div>
  <div style="margin-top:8px"><input data-i="pemoji" placeholder="…o escribe tu propio emoji" maxlength="8"></div>
  <div class="lbl">Nivel de juego</div><div class="lv5">${LEVELS.slice(1).map(L=>`<button class="${d.rating===L.n?'on':''}" style="--c:${L.c}" data-a="pRate" data-v="${L.n}"><span>${L.icon}</span><div><b>Nivel ${L.n} · ${L.name} (${L.pts} pt${L.pts>1?'s':''})</b><small>${L.desc}</small></div></button>`).join('')}</div>
- <div class="btns" style="margin-top:14px">${d.id?`<button class="btn red" data-a="pDel">${ic('trash')} Eliminar</button>`:`<button class="btn" data-a="closeM">Cancelar</button>`}<button class="btn pri" data-a="pSave">Guardar</button></div>`;
+ <div class="btns" style="margin-top:14px">${isEdit?`<button class="btn red" data-a="pDel">${ic('trash')} Eliminar</button>`:`<button class="btn" data-a="closeM">Cancelar</button>`}<button class="btn pri" data-a="pSave">Guardar</button></div>`;
 }
+
+/* Modal para que un usuario normal cambie su propio avatar o su propio PIN */
+function selfEditModal(){
+ const p=me();if(!p)return '';
+ if(M.sub==='avatar'){
+  return `<div class="sheetbar"></div><h3>Cambiar mi avatar</h3>
+  <div class="emo">${EMOJIS.map(e=>`<button class="${e===p.emoji?'on':''}" data-a="selfSetEmoji" data-v="${e}">${e}</button>`).join('')}</div>
+  <button class="btn blk" style="margin-top:14px" data-a="closeM">Listo</button>`;
+ }
+ return `<div class="sheetbar"></div><h3>Cambiar mi PIN secreto</h3>
+ <div class="mu sm" style="margin-bottom:10px">Escribe tu nuevo PIN de 4 números:</div>
+ <input type="tel" inputmode="numeric" maxlength="4" data-i="selfNewPin" placeholder="••••" value="${esc(M.val||'')}" style="text-align:center;font-size:24px;letter-spacing:0.35em;font-weight:900">
+ <div class="btns" style="margin-top:14px"><button class="btn" data-a="closeM">Cancelar</button><button class="btn pri" data-a="selfSavePin">Guardar PIN</button></div>`;
+}
+
+/* Modal para regalar / transferir birras a otro jugador */
+function giftModal(){
+ ensureBank();
+ const curMe=me();
+ if(!curMe){
+  return `<div class="sheetbar"></div><h3>Identifícate primero</h3>
+  <div class="mu sm" style="margin-bottom:14px">Entra con tu perfil para poder enviar birras a un compañero.</div>
+  <button class="btn pri blk" data-a="openWelcome">Elegir mi perfil</button>
+  <button class="btn blk" style="margin-top:8px" data-a="closeM">Cancelar</button>`;
+ }
+ const bal=S.bank[curMe.id]||0;
+ const others=S.players.filter(p=>p.id!==curMe.id).sort((a,b)=>a.name.localeCompare(b.name,'es'));
+ const amtNum=Math.floor(Number(M.amt)||0);
+ return `<div class="sheetbar"></div><h3>💸 Enviar birras a un compañero</h3>
+ <div class="bal ok" style="margin:6px 0 12px">Tu saldo disponible: <b>${bal} 🍺</b></div>
+ <div class="lbl">¿A quién quieres ayudar?</div>
+ <div class="chips">${others.map(p=>`<button class="chip ${M.toId===p.id?'on':''}" data-a="giftTo" data-id="${p.id}">${esc(p.emoji)} ${esc(p.name)} (${S.bank[p.id]}🍺)</button>`).join('')}</div>
+ <div class="lbl">Cantidad a enviar</div>
+ <div class="chips" style="margin-bottom:8px">${[10,20,30,50].map(n=>`<button class="chip ${amtNum===n?'on':''}" data-a="giftAmt" data-v="${n}">${n} 🍺</button>`).join('')}</div>
+ <input type="number" inputmode="numeric" min="1" max="${bal}" data-i="giftCustomAmt" placeholder="Cantidad exacta (ej: 15)" value="${M.amt!==''&&M.amt!=null?esc(M.amt):''}" style="font-size:18px;font-weight:800;text-align:center">
+ <div id="gift-err">${amtNum>bal?`<div class="sm" style="color:var(--rd);margin-top:8px;font-weight:700">No tienes suficientes birras (máximo ${bal} 🍺)</div>`:''}</div>
+ <div class="btns" style="margin-top:14px">
+  <button class="btn" data-a="closeM">Cancelar</button>
+  <button id="gift-submit" class="btn pri" data-a="giftOk" ${M.toId&&amtNum>0&&amtNum<=bal?'':'disabled'}>Enviar birras</button>
+ </div>`;
+}
+
 function vWizard(){
  const d=S.draft,act=S.players.filter(p=>p.on),size=d.size,nT=Math.floor(act.length/size),subs=act.length-nT*size;
  const needT=d.mode==='mixed'?4:2,fair=d.balance!=='random';
- let h=`<div class="card">${S.tournaments.length?`<button class="back" data-a="backT">${ic('back')} Torneos</button>`:''}<h3>Nuevo torneo</h3>
+ let h=`<div class="card">${S.tournaments.length?`<button class="back" data-a="backT">${ic('back')} Torneos</button>`:''}<h3>Nuevo torneo / recorrido</h3>
  <div class="lbl" style="margin-top:6px">Deporte</div><div class="chips">${SPORTS.map(s=>`<button class="chip ${d.sport===s.id?'on':''}" data-a="dSport" data-id="${s.id}">${s.name}</button>`).join('')}</div>
- <div class="lbl">Nombre (opcional)</div><input data-i="dname" placeholder="Ej: Copa del Domingo" maxlength="30" value="${esc(d.name)}">
- <div class="lbl">Formato de equipos</div><div class="chips">${[1,2,3,5].map(n=>`<button class="chip ${!d.custom&&d.size===n?'on':''}" data-a="dSize" data-v="${n}">${n}vs${n}${n===1?' · Individual':n===2?' · Parejas':''}</button>`).join('')}<button class="chip ${d.custom?'on':''}" data-a="dSize" data-v="c">Otro</button></div>
+ <div class="lbl">Nombre (opcional)</div><input data-i="dname" placeholder="Ej: Vuelta al Campo / Copa del Domingo" maxlength="30" value="${esc(d.name)}">
+ <div class="lbl">Formato</div><div class="chips">${[1,2,3,5].map(n=>`<button class="chip ${!d.custom&&d.size===n?'on':''}" data-a="dSize" data-v="${n}">${n===1?'Individual':n===2?'Parejas (2)':n+' por equipo'}</button>`).join('')}<button class="chip ${d.custom?'on':''}" data-a="dSize" data-v="c">Otro</button></div>
  ${d.custom?`<div class="stp" style="margin-top:10px"><button data-a="dStep" data-v="-1">−</button><b>${d.size}</b><button data-a="dStep" data-v="1">+</button><span class="mu sm">jugadores por equipo</span></div>`:''}
- <div class="lbl">Reparto de equipos</div>
- <button class="opt ${fair?'on':''}" data-a="dBal" data-id="fair"><b>Igualado por nivel</b><small>Equilibra los equipos con el nivel de cada jugador. Para torneos en serio.</small></button>
- <button class="opt ${fair?'':'on'}" data-a="dBal" data-id="random"><b>Aleatorio total</b><small>Sorteo puro, sin mirar el nivel. Para pasarlo bien.</small></button>
+ <div class="lbl">Reparto</div>
+ <button class="opt ${fair?'on':''}" data-a="dBal" data-id="fair"><b>Igualado por nivel</b><small>Equilibra los grupos/parejas con el nivel de cada jugador.</small></button>
+ <button class="opt ${fair?'':'on'}" data-a="dBal" data-id="random"><b>Aleatorio total</b><small>Sorteo puro, sin mirar el nivel.</small></button>
  <div class="lbl">Modo de competición</div>${Object.keys(MODES).map(k=>`<button class="opt ${d.mode===k?'on':''}" data-a="dMode" data-id="${k}"><b>${MODES[k].n}</b><small>${MODES[k].d}</small></button>`).join('')}
+ ${d.mode==='strokes'?`<div class="lbl">Número de hoyos</div><div class="chips">${[6,9,12,18].map(n=>`<button class="chip ${(d.holes||9)===n?'on':''}" data-a="dHoles" data-v="${n}">${n} hoyos</button>`).join('')}</div>`:''}
  <div class="lbl">Quién juega (toca para cambiar)</div>
  ${S.players.length?`<div class="chips">${S.players.map(p=>`<button class="chip ${p.on?'on':''}" data-a="togA" data-id="${p.id}">${esc(p.emoji)} ${esc(p.name)}${fair?lvPill(p.rating):''}</button>`).join('')}</div>`:`<div class="mu">Primero añade jugadores en la pestaña Jugadores.</div>`}
- <div class="mu sm" style="margin-top:12px">${act.length} jugadores → <b style="color:var(--tx)">${pl(Math.max(nT,0),'equipo','equipos')}</b> de ${size}${subs?` · ${pl(subs,'suplente','suplentes')} (sorteados)`:''}</div>
- <button class="btn pri blk" style="margin-top:12px" data-a="gen" ${nT<needT?'disabled':''}>${ic('shuffle')} Generar equipos</button>
- ${nT<needT&&act.length?`<div class="mu sm" style="margin-top:6px">${d.mode==='mixed'?'El modo mixto necesita':'Necesitas'} al menos ${needT} equipos (${needT*size} jugadores).</div>`:''}</div>`;
+ <div class="mu sm" style="margin-top:12px">${act.length} jugadores → <b style="color:var(--tx)">${pl(Math.max(nT,0),d.size===1?'jugador':'equipo',d.size===1?'jugadores':'equipos')}</b>${d.size>1?' de '+size:''}${subs?` · ${pl(subs,'suplente','suplentes')} (sorteados)`:''}</div>
+ <button class="btn pri blk" style="margin-top:12px" data-a="gen" ${nT<needT?'disabled':''}>${ic('shuffle')} ${d.size===1?'Confirmar participantes':'Generar equipos / parejas'}</button>
+ ${nT<needT&&act.length?`<div class="mu sm" style="margin-top:6px">${d.mode==='mixed'?'El modo mixto necesita':'Necesitas'} al menos ${needT} participantes (${needT*size} jugadores).</div>`:''}</div>`;
  if(d.teams){
   const sums=d.teams.map(x=>x.sum),diff=Math.max(...sums)-Math.min(...sums);
-  h+=`<div class="card"><div class="row"><h3 class="sp" style="margin:0">Equipos</h3><button class="btn sm2" data-a="remix">${ic('shuffle',16)} Re-mezclar</button></div>
-  ${fair?`<div class="bal ${diff<=1?'ok':'bad'}">${diff===0?'Equilibrio perfecto (0 pts)':'Diferencia máxima: '+diff+' pt'+(diff>1?'s':'')+(diff<=1?'':' (inevitable con estos niveles)')}</div>`:`<div class="bal nu">Sorteo aleatorio puro</div>`}
-  ${d.teams.map(x=>`<div class="team"><div class="row"><input data-i="tname" data-id="${x.id}" value="${esc(x.name)}" maxlength="34"><button class="btn sm2" data-a="reroll" data-id="${x.id}" aria-label="Otro nombre">${ic('shuffle',16)}</button></div><div class="mem">${x.pl.map(p=>`<span>${esc(p.emoji)}&nbsp;${esc(p.name)}${fair?lvPill(p.rating):''}</span>`).join('')}</div>${fair?`<div class="mu sm" style="margin-top:6px">Media ${x.avg.toFixed(1)} · Suma ${x.sum}</div>`:''}</div>`).join('')}
+  h+=`<div class="card"><div class="row"><h3 class="sp" style="margin:0">${d.size===1?'Participantes':'Equipos / Parejas'}</h3><button class="btn sm2" data-a="remix">${ic('shuffle',16)} Re-mezclar</button></div>
+  ${fair&&d.size>1?`<div class="bal ${diff<=1?'ok':'bad'}">${diff===0?'Equilibrio perfecto (0 pts)':'Diferencia máxima: '+diff+' pt'+(diff>1?'s':'')+(diff<=1?'':' (inevitable con estos niveles)')}</div>`:''}
+  ${d.teams.map(x=>`<div class="team"><div class="row"><input data-i="tname" data-id="${x.id}" value="${esc(x.name)}" maxlength="34">${d.size>1?`<button class="btn sm2" data-a="reroll" data-id="${x.id}" aria-label="Otro nombre">${ic('shuffle',16)}</button>`:''}</div><div class="mem">${x.pl.map(p=>`<span>${esc(p.emoji)}&nbsp;${esc(p.name)}${fair?lvPill(p.rating):''}</span>`).join('')}</div>${fair&&d.size>1?`<div class="mu sm" style="margin-top:6px">Media ${x.avg.toFixed(1)} · Suma ${x.sum}</div>`:''}</div>`).join('')}
   ${d.subs.length?`<div class="mu sm">Suplentes: ${d.subs.map(p=>esc(p.emoji+' '+p.name)).join(', ')}</div>`:''}
-  <div class="btns" style="margin-top:12px"><button class="btn" data-a="renameAll">Nombres épicos</button><button class="btn pri" data-a="start">${ic('play',16)} A jugar</button></div></div>`;
+  <div class="btns" style="margin-top:12px">${d.size>1?`<button class="btn" data-a="renameAll">Nombres épicos</button>`:`<div></div>`}<button class="btn pri" data-a="start">${ic('play',16)} ${d.mode==='strokes'?'Empezar recorrido':'A jugar'}</button></div></div>`;
  }
  return h;
 }
 function vList(){
  const lv=live(),dn=done().length;
- return `<div class="card"><div class="row"><div class="sp"><h3 style="margin:0">Torneos</h3><div class="mu sm">${lv.length?pl(lv.length,'torneo en curso','torneos en curso'):'Ninguno en curso'}${dn?' · '+pl(dn,'terminado','terminados'):''}</div></div><button class="btn pri" data-a="newT">${ic('plus')} Nuevo</button></div></div>
- ${lv.length?lv.slice().reverse().map(t=>{const d=t.matches.filter(m=>m.done).length,tot=t.matches.length;return `<div class="card" data-a="open" data-id="${t.id}"><div class="row"><div class="sp"><h3 style="margin:0">${esc(t.name)}</h3><div class="mu sm">${esc(t.sportName||'')} · ${MODES[t.mode].n} · ${t.teams.length} equipos de ${t.size}${showR(t)?'':' · Aleatorio'}</div></div><span class="tag">${d}/${tot}</span></div><div class="prog"><i style="width:${tot?d/tot*100:0}%"></i></div></div>`;}).join(''):`<div class="empty">${ic('trophy',44)}No hay torneos en curso.<br>Crea uno nuevo; puedes llevar varios a la vez.</div>`}
- ${dn?`<div class="mu sm" style="text-align:center">Los torneos terminados están en Historial.</div>`:''}`;
+ return `<div class="card"><div class="row"><div class="sp"><h3 style="margin:0">Torneos y Recorridos</h3><div class="mu sm">${lv.length?pl(lv.length,'en curso','en curso'):'Ninguno en curso'}${dn?' · '+pl(dn,'terminado','terminados'):''}</div></div><button class="btn pri" data-a="newT">${ic('plus')} Nuevo</button></div></div>
+ ${lv.length?lv.slice().reverse().map(t=>{
+  if(t.mode==='strokes'){
+   const lb=golfLeaderboard(t);
+   const leader=lb[0];
+   return `<div class="card" data-a="open" data-id="${t.id}"><div class="row"><div class="sp"><h3 style="margin:0">⛳ ${esc(t.name)}</h3><div class="mu sm">${esc(t.sportName||'Golf')} · ${t.holes||9} hoyos · ${t.teams.length} ${t.size===1?'jugadores':'parejas'}</div></div><span class="tag">${leader&&leader.played>0?'Líder: '+esc(leader.name)+' ('+leader.total+')':'En juego'}</span></div></div>`;
+  }
+  const d=t.matches.filter(m=>m.done).length,tot=t.matches.length;
+  return `<div class="card" data-a="open" data-id="${t.id}"><div class="row"><div class="sp"><h3 style="margin:0">${esc(t.name)}</h3><div class="mu sm">${esc(t.sportName||'')} · ${MODES[t.mode].n} · ${t.teams.length} equipos de ${t.size}${showR(t)?'':' · Aleatorio'}</div></div><span class="tag">${d}/${tot}</span></div><div class="prog"><i style="width:${tot?d/tot*100:0}%"></i></div></div>`;
+ }).join(''):`<div class="empty">${ic('trophy',44)}No hay torneos ni recorridos en curso.<br>Crea uno nuevo; puedes llevar varios a la vez.</div>`}
+ ${dn?`<div class="mu sm" style="text-align:center">Los terminados están en Historial.</div>`:''}`;
 }
-function viewsFor(t){return t.mode==='ko'?[['bracket','Cuadro'],['teams','Equipos']]:t.mode==='league'?[['table','Clasif.'],['games','Partidos'],['teams','Equipos']]:[['table','Grupos'],['games','Partidos'],['bracket','Cuadro'],['teams','Equipos']];}
+function viewsFor(t){
+ if(t.mode==='strokes')return [['leaderboard','Ranking'],['scorecard','Tarjeta hoyos'],['teams','Jugadores']];
+ return t.mode==='ko'?[['bracket','Cuadro'],['teams','Equipos']]:t.mode==='league'?[['table','Clasif.'],['games','Partidos'],['teams','Equipos']]:[['table','Grupos'],['games','Partidos'],['bracket','Cuadro'],['teams','Equipos']];
+}
 function vLive(){
  const t=cur(),views=viewsFor(t);if(!views.find(v=>v[0]===S.ui.tview))S.ui.tview=views[0][0];
- const dn=t.matches.filter(m=>m.done).length,tot=t.matches.length;
- let h=`<button class="back" data-a="toList">${ic('back')} Torneos</button><div class="card"><div class="row"><div class="sp"><h3 style="margin:0">${esc(t.name)}</h3><div class="mu sm">${esc(t.sportName||'')} · ${MODES[t.mode].n} · ${t.teams.length} equipos de ${t.size}</div></div><button class="btn sm2" data-a="newT">${ic('plus',16)} Nuevo</button></div><div class="prog"><i style="width:${tot?dn/tot*100:0}%"></i></div><div class="mu sm" style="margin-top:6px">${dn}/${tot} partidos${t.mode==='mixed'&&t.phase==='groups'?' · fase de grupos':''}${t.mode==='mixed'&&t.phase==='playoff'?' · fase final':''}</div></div>`;
- if(t.status==='done'){const x=tm(t,t.champion);h+=`<div class="card mv"><div class="row"><div style="color:#facc15">${ic('trophy',32)}</div><div class="sp"><b>Campeones: ${esc(x.name)}</b><div class="mu sm">${esc(namesOf(x))}</div></div></div><div class="btns" style="margin-top:12px"><button class="btn cyan" data-a="champ" data-id="${t.id}">Ver tarjeta</button><button class="btn" style="background:rgba(255,255,255,.15);color:#fff;border:0" data-a="reopen">${ic('undo',16)} Reabrir</button></div></div>`;}
+ const isGolf=t.mode==='strokes';
+ const dn=isGolf?golfLeaderboard(t).filter(r=>r.complete).length:t.matches.filter(m=>m.done).length;
+ const tot=isGolf?t.teams.length:t.matches.length;
+ let h=`<button class="back" data-a="toList">${ic('back')} Torneos</button><div class="card"><div class="row"><div class="sp"><h3 style="margin:0">${isGolf?'⛳ ':''}${esc(t.name)}</h3><div class="mu sm">${esc(t.sportName||'')} · ${MODES[t.mode].n}${isGolf?' ('+(t.holes||9)+' hoyos)':''}</div></div><button class="btn sm2" data-a="newT">${ic('plus',16)} Nuevo</button></div><div class="prog"><i style="width:${tot?dn/tot*100:0}%"></i></div><div class="mu sm" style="margin-top:6px">${isGolf?`${dn}/${tot} tarjetas completadas · Gana quien menos golpes haga`:`${dn}/${tot} partidos${t.mode==='mixed'&&t.phase==='groups'?' · fase de grupos':''}${t.mode==='mixed'&&t.phase==='playoff'?' · fase final':''}`}</div></div>`;
+ if(t.status==='done'){const x=tm(t,t.champion);h+=`<div class="card mv"><div class="row"><div style="color:#facc15">${ic('trophy',32)}</div><div class="sp"><b>${isGolf?'Ganador del recorrido':'Campeones'}: ${esc(x.name)}</b><div class="mu sm">${esc(namesOf(x))}</div></div></div><div class="btns" style="margin-top:12px"><button class="btn cyan" data-a="champ" data-id="${t.id}">Ver tarjeta</button>${isAdmin?`<button class="btn" style="background:rgba(255,255,255,.15);color:#fff;border:0" data-a="reopen">${ic('undo',16)} Reabrir</button>`:''}</div></div>`;}
  h+=`<div class="stab">${views.map(v=>`<button class="${S.ui.tview===v[0]?'on':''}" data-a="tv" data-id="${v[0]}">${v[1]}</button>`).join('')}</div>`;
  const v=S.ui.tview;
- if(v==='bracket')h+=bracketHTML(t);else if(v==='table')h+=tableHTML(t);else if(v==='games')h+=gamesHTML(t);else h+=teamsHTML(t);
- h+=`<button class="btn red blk" style="margin-top:16px" data-a="delT" data-id="${t.id}">${ic('trash')} Eliminar torneo</button>`;
+ if(v==='leaderboard')h+=golfLeaderboardHTML(t);
+ else if(v==='scorecard')h+=golfScorecardHTML(t);
+ else if(v==='bracket')h+=bracketHTML(t);
+ else if(v==='table')h+=tableHTML(t);
+ else if(v==='games')h+=gamesHTML(t);
+ else h+=teamsHTML(t);
+ if(isAdmin)h+=`<button class="btn red blk" style="margin-top:16px" data-a="delT" data-id="${t.id}">${ic('trash')} Eliminar (Admin)</button>`;
  return h;
 }
+
+/* ===== Vistas de Golf: Ranking y Tarjeta Hoyo a Hoyo ===== */
+function golfLeaderboardHTML(t){
+ const lb=golfLeaderboard(t),holes=t.holes||9;
+ const anyPlayed=lb.some(r=>r.played>0);
+ return `<div class="card">
+  <h4>Clasificación por golpes (Menor = Mejor)</h4>
+  <div class="tw"><table class="tb">
+   <thead><tr><th>#</th><th style="text-align:left">Jugador / Pareja</th><th>Hoyos</th><th>Media</th><th>Golpes</th></tr></thead>
+   <tbody>${lb.map((r,i)=>`<tr class="${i===0&&r.played>0?'q':''}" data-a="golfOpenCard" data-id="${r.id}">
+    <td>${i===0&&r.played>0?'🥇':i===1&&r.played>0?'🥈':i===2&&r.played>0?'🥉':i+1}</td>
+    <td class="t">${esc(r.name)}<div class="mu" style="font-size:10px;font-weight:500">${esc(emojiNamesOf(r))}</div></td>
+    <td>${r.played}/${holes}</td>
+    <td>${r.played?(r.total/r.played).toFixed(1):'—'}</td>
+    <td class="p" style="font-size:16px">${r.played?r.total:'—'}</td>
+   </tr>`).join('')}</tbody>
+  </table></div>
+  <div class="mu sm" style="margin-top:8px">Toca cualquier fila para apuntar los golpes de sus hoyos.</div>
+ </div>
+ ${t.status!=='done'&&anyPlayed?`<button class="btn pri blk" data-a="golfFinish">🏁 Finalizar recorrido y proclamar ganador</button>`:''}`;
+}
+
+function golfScorecardHTML(t){
+ const lb=golfLeaderboard(t),holes=t.holes||9;
+ return lb.map(r=>`<div class="card" data-a="golfOpenCard" data-id="${r.id}">
+  <div class="row">
+   <div class="sp">
+    <h4 style="margin:0">${esc(r.name)}</h4>
+    <div class="mu sm">${esc(emojiNamesOf(r))} · ${r.played}/${holes} hoyos apuntados</div>
+   </div>
+   <div style="text-align:right">
+    <div style="font-size:22px;font-weight:900;color:var(--uefa-blue)">${r.played?r.total:'0'}</div>
+    <div class="mu" style="font-size:10px;font-weight:800">GOLPES</div>
+   </div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px">
+   ${r.arr.map((v,idx)=>`<span class="tag" style="${v?'':'background:#f1f5f9;color:#94a3b8'}">H${idx+1}: ${v||'—'}</span>`).join('')}
+  </div>
+ </div>`).join('');
+}
+
+function golfCardModal(){
+ const t=cur();if(!t)return '';
+ const x=tm(t,M.tid);if(!x)return '';
+ const holes=t.holes||9;
+ const arr=(t.scores&&t.scores[x.id])||Array(holes).fill(null);
+ const total=arr.reduce((s,v)=>s+(v||0),0);
+ const played=arr.filter(v=>v!=null&&v>0).length;
+ return `<div class="sheetbar"></div>
+ <div class="row">
+  <div class="sp">
+   <h3 style="margin:0">⛳ ${esc(x.name)}</h3>
+   <div class="mu sm">${esc(emojiNamesOf(x))} · ${played}/${holes} hoyos</div>
+  </div>
+  <div style="text-align:right">
+   <div style="font-size:26px;font-weight:900;color:var(--uefa-blue);line-height:1">${total}</div>
+   <div class="mu" style="font-size:10px;font-weight:800">TOTAL</div>
+  </div>
+ </div>
+ <div class="hole-grid">
+  ${arr.map((v,idx)=>`<div class="hole-box ${v?'done':''}">
+   <div class="hole-num">Hoyo ${idx+1}</div>
+   <div class="hole-val">${v||0}</div>
+   <div class="hole-btns">
+    <button data-a="golfStroke" data-tid="${x.id}" data-h="${idx}" data-d="-1">−</button>
+    <button data-a="golfStroke" data-tid="${x.id}" data-h="${idx}" data-d="1">+</button>
+   </div>
+  </div>`).join('')}
+ </div>
+ <button class="btn pri blk" style="margin-top:14px" data-a="closeM">Guardar y volver al Ranking</button>`;
+}
+
 function teamsHTML(t){return t.teams.map(x=>`<div class="team"><div class="row"><b class="sp">${esc(x.name)}</b>${showR(t)?`<span class="ar">${x.avg.toFixed(1)}</span>`:''}</div><div class="mem">${(x.pl||[]).map(p=>`<span>${esc(p.emoji)}&nbsp;${esc(p.name)}${showR(t)?lvPill(p.rating):''}</span>`).join('')}</div></div>`).join('');}
 function tableHTML(t){
  const q=t.mode==='mixed'?(t.groups.length>1?2:(t.teams.length>=5?4:2)):0;
@@ -746,10 +1096,10 @@ function champHTML(t){
 }
 function vHist(){
  const rk=ranking(),hs=done().sort((a,b)=>(b.finishedAt||0)-(a.finishedAt||0));
- if(!hs.length)return `<div class="empty">${ic('award',44)}El Salón de la Fama está vacío.<br>Termina un torneo para entrar en la historia.</div>`;
+ if(!hs.length)return `<div class="empty">${ic('award',44)}El Salón de la Fama está vacío.<br>Termina un torneo o recorrido para entrar en la historia.</div>`;
  return `${rk[0]?`<div class="card mv"><div class="row"><div style="color:#facc15">${ic('trophy',34)}</div><div class="sp"><div class="mu sm" style="letter-spacing:.1em;font-weight:800">MVP DEL FIN DE SEMANA</div><b style="font-size:20px">${esc(rk[0].emoji+' '+rk[0].name)}</b><div class="mu sm">${rk[0].pts} puntos</div></div></div></div>`:''}
  <div class="card"><h4>Medallero general</h4>${rk.map((r,i)=>`<div class="rk"><div class="n">${i<3?`<span class="md m${i+1}">${i+1}</span>`:i+1}</div><div style="font-size:22px">${esc(r.emoji)}</div><b class="sp">${esc(r.name)}</b><span><span class="dt g">${r.gold}</span><span class="dt s">${r.silver}</span><span class="dt b">${r.bronze}</span></span><b style="color:var(--uefa-blue);min-width:30px;text-align:right">${r.pts}</b></div>`).join('')||'<div class="mu">Sin datos</div>'}<div class="mu sm" style="margin-top:6px">Oro 3 pts · Plata 2 · Bronce 1</div></div>
- <div class="lbl">Torneos terminados</div>${hs.map(t=>{const x=tm(t,t.champion);return `<div class="prow" data-a="hDetail" data-id="${t.id}"><div class="pi"><b>${esc(t.name)}</b><small>Campeones: ${esc(x?x.name:'')} · ${fecha(t.finishedAt||t.createdAt)}</small></div><span class="tag">${MODES[t.mode].n}</span></div>`;}).join('')}`;
+ <div class="lbl">Torneos y recorridos terminados</div>${hs.map(t=>{const x=tm(t,t.champion);return `<div class="prow" data-a="hDetail" data-id="${t.id}"><div class="pi"><b>${esc(t.name)}</b><small>Ganador: ${esc(x?x.name:'')} · ${fecha(t.finishedAt||t.createdAt)}</small></div><span class="tag">${MODES[t.mode].n}</span></div>`;}).join('')}`;
 }
 function histModal(){
  const t=tById(M.id);if(!t)return '';
@@ -758,25 +1108,47 @@ function histModal(){
  return `<div class="sheetbar"></div><h3>${esc(t.name)}</h3><div class="mu sm">${esc(t.sportName||'')} · ${MODES[t.mode].n} · ${fecha(t.finishedAt||t.createdAt)}</div>
  <div class="card" style="margin-top:10px"><div class="row"><span class="md m1">1</span><b>${names(pd.gold)}</b></div><div class="row" style="margin-top:8px"><span class="md m2">2</span><span>${names(pd.silver)||'—'}</span></div><div class="row" style="margin-top:8px"><span class="md m3">3</span><span>${names(pd.bronze)||'—'}</span></div></div>
  ${(t.awards||[]).length?`<div class="lbl">Medallas</div>${t.awards.map(a=>`<div class="rk"><div class="sp"><b>${esc(a.t)}</b> · ${esc(tn(t,a.team))}<div class="mu sm">${esc(a.x)}</div></div></div>`).join('')}`:''}
- <div class="lbl">Resultados</div>${ms.map(m=>`<div class="gm"><div class="gt">${esc(tn(t,m.a))}</div><div class="gs">${m.sa} - ${m.sb}</div><div class="gt r">${esc(tn(t,m.b))}</div></div>`).join('')}
- <div class="btns" style="margin-top:12px"><button class="btn gold" data-a="champ" data-id="${t.id}">Tarjeta</button><button class="btn" data-a="open" data-id="${t.id}">Abrir torneo</button></div><div class="btns" style="margin-top:8px"><button class="btn red" data-a="hDel" data-id="${t.id}">${ic('trash',16)} Borrar</button><button class="btn" data-a="closeM">Cerrar</button></div>`;
+ ${t.mode==='strokes'
+  ?`<div class="lbl">Clasificación final</div>${golfLeaderboard(t).map((r,i)=>`<div class="rk"><div class="n">${i+1}</div><b class="sp">${esc(r.name)}</b><span class="tag">${r.total} golpes</span></div>`).join('')}`
+  :`<div class="lbl">Resultados</div>${ms.map(m=>`<div class="gm"><div class="gt">${esc(tn(t,m.a))}</div><div class="gs">${m.sa} - ${m.sb}</div><div class="gt r">${esc(tn(t,m.b))}</div></div>`).join('')}`}
+ <div class="btns" style="margin-top:12px"><button class="btn gold" data-a="champ" data-id="${t.id}">Tarjeta</button><button class="btn" data-a="open" data-id="${t.id}">Abrir</button></div>
+ <div class="btns" style="margin-top:8px">${isAdmin?`<button class="btn red" data-a="hDel" data-id="${t.id}">${ic('trash',16)} Borrar</button>`:`<div></div>`}<button class="btn" data-a="closeM">Cerrar</button></div>`;
 }
 
-/* ===== APARTADO DE APUESTAS ===== */
+/* ===== APARTADO DE APUESTAS + TIENDA DE VENTAJAS + REGALAR BIRRAS ===== */
 function vApuestas(){
  ensureBank();
  const curMe=me();
+ const myBal=curMe?(S.bank[curMe.id]||0):0;
  const rk=S.players.slice().sort((a,b)=>S.bank[b.id]-S.bank[a.id]);
- const open=[];live().forEach(t=>t.matches.filter(m=>!m.done&&m.a&&m.b).slice(0,8).forEach(m=>open.push({t,m})));
+ const open=[];
+ const golfLive=live().filter(t=>t.mode==='strokes');
+ live().forEach(t=>t.matches.filter(m=>!m.done&&m.a&&m.b).slice(0,8).forEach(m=>open.push({t,m})));
+
  return `<div class="card mv">
   <div class="row">
    <div class="sp">
-    <h3 style="margin:0 0 2px;color:#fff">Apuestas en Vivo</h3>
-    <div class="mu sm">${curMe?`Apostando como <b>${esc(curMe.emoji+' '+curMe.name)}</b> · Saldo: <b>${S.bank[curMe.id]} 🍺</b>`:'Pulsa «Entrar» para apostar con tu perfil.'}</div>
+    <h3 style="margin:0 0 2px;color:#fff">Apuestas y Ventajas</h3>
+    <div class="mu sm">${curMe?`Perfil: <b>${esc(curMe.emoji+' '+curMe.name)}</b> · Saldo: <b>${myBal} 🍺</b>`:'Pulsa «Entrar» para apostar o canjear ventajas.'}</div>
    </div>
    <button class="btn sm2 cyan" data-a="openWelcome">${curMe?'Cambiar':'Entrar'}</button>
   </div>
  </div>
+
+ ${golfLive.length?`
+  <div class="lbl">⛳ Ganador del recorrido de Golf</div>
+  ${golfLive.map(t=>`<div class="card">
+   <div class="row" style="margin-bottom:6px">
+    <span class="mu sm" style="font-weight:700">${esc(t.name)} · ${t.holes||9} hoyos</span>
+    <span class="tag">${pl(S.bets.filter(b=>b.tid===t.id&&b.isOutright).length,'apuesta','apuestas')}</span>
+   </div>
+   <div class="chips" style="margin-bottom:8px">
+    ${t.teams.map(x=>`<span class="chip">${esc(x.name)} <span class="odds">x${golfOutrightOdds(t,x.id)}</span></span>`).join('')}
+   </div>
+   <button class="btn pri blk" data-a="golfBetOpen" data-tid="${t.id}">Apostar al ganador del recorrido</button>
+  </div>`).join('')}
+ `:''}
+
  <div class="lbl">Partidos abiertos a apuestas</div>
  ${open.length?open.map(({t,m})=>{
   const o=odds(t,m),A=tm(t,m.a),B=tm(t,m.b);
@@ -800,10 +1172,75 @@ function vApuestas(){
    ${amIPlaying
     ?`<div class="bal nu" style="margin:8px 0 0;font-size:12px">Juegas este partido (no puedes apostar)</div>`
     :`<button class="btn pri blk" style="margin-top:8px" data-a="betOpen" data-id="${m.id}" data-tid="${t.id}">Apostar en este partido</button>`}
-  </div>`;}).join(''):`<div class="empty">${ic('dice',44)}No hay partidos con equipos definidos.<br>Arranca un torneo para apostar.</div>`}
- <div class="lbl">Apuestas en juego</div>${S.bets.filter(b=>b.st==='open').map(b=>{const p=P(b.pid),tt=tById(b.tid),m=tt&&tt.matches.find(x=>x.id===b.mid);return `<div class="rk"><div style="font-size:22px">${p?esc(p.emoji):'?'}</div><div class="sp"><b>${p?esc(p.name):'—'}</b> → ${tt&&m?esc(tn(tt,b.side==='a'?m.a:m.b)):''}</div><span class="odds">${b.amt} 🍺 · x${b.odds}</span></div>`;}).join('')||'<div class="mu sm">Ninguna todavía</div>'}
- <div class="lbl">Banco de birras</div><div class="card">${rk.map((p,i)=>`<div class="rk"><div class="n">${i+1}</div><div style="font-size:22px">${esc(p.emoji)}</div><b class="sp">${esc(p.name)} ${meId===p.id?'<span class="tag">Tú</span>':''}</b><b style="color:${S.bank[p.id]>=100?'var(--gn)':'var(--rd)'}">${S.bank[p.id]} 🍺</b></div>`).join('')||'<div class="mu">Añade jugadores primero</div>'}<button class="btn blk" style="margin-top:10px" data-a="bankReset">Reiniciar banco</button></div>`;
+  </div>`;}).join(''):(!golfLive.length?`<div class="empty">${ic('dice',44)}No hay partidos ni recorridos abiertos.<br>Arranca un torneo para apostar.</div>`:'<div class="mu sm">No hay partidos cara a cara abiertos.</div>')}
+
+ <div class="lbl">Tienda de Ventajas (Canjea tus birras)</div>
+ <div class="card">
+  <div class="mu sm" style="margin-bottom:10px">Usa tus ganancias para conseguir ventajas reales en la pista o en el campo de golf:</div>
+  ${PERKS.map(pk=>`<div class="perk-card">
+   <div class="perk-ic">${pk.icon}</div>
+   <div class="sp">
+    <b style="display:block;font-size:14px">${esc(pk.name)}</b>
+    <div class="mu sm">${esc(pk.desc)}</div>
+   </div>
+   <button class="btn gold sm2" data-a="buyPerk" data-id="${pk.id}" ${!curMe||myBal<pk.cost?'disabled':''}>${pk.cost} 🍺</button>
+  </div>`).join('')}
+  ${S.perksLog.length?`<div class="lbl" style="margin-top:10px">Ventajas activadas recientemente</div>${S.perksLog.slice().reverse().slice(0,5).map(l=>{const p=P(l.pid);return `<div class="rk"><div style="font-size:20px">${p?esc(p.emoji):'⚡'}</div><div class="sp"><b>${p?esc(p.name):'—'}</b> activó <b>${esc(l.name)}</b><div class="mu sm">${fecha(l.ts)}</div></div><span class="tag">-${l.cost} 🍺</span></div>`;}).join('')}`:''}
+ </div>
+
+ <div class="lbl">Apuestas en juego</div>
+ ${S.bets.filter(b=>b.st==='open').map(b=>{
+  const p=P(b.pid),tt=tById(b.tid);
+  if(b.isOutright){
+   return `<div class="rk"><div style="font-size:22px">${p?esc(p.emoji):'?'}</div><div class="sp"><b>${p?esc(p.name):'—'}</b> → ⛳ ${tt?esc(tn(tt,b.targetTeamId)):''}</div><span class="odds">${b.amt} 🍺 · x${b.odds}</span></div>`;
+  }
+  const m=tt&&tt.matches.find(x=>x.id===b.mid);
+  return `<div class="rk"><div style="font-size:22px">${p?esc(p.emoji):'?'}</div><div class="sp"><b>${p?esc(p.name):'—'}</b> → ${tt&&m?esc(tn(tt,b.side==='a'?m.a:m.b)):''}</div><span class="odds">${b.amt} 🍺 · x${b.odds}</span></div>`;
+ }).join('')||'<div class="mu sm">Ninguna todavía</div>'}
+
+ <div class="lbl">Banco de birras y Ayudas</div>
+ <div class="card">
+  ${rk.map((p,i)=>`<div class="rk"><div class="n">${i+1}</div><div style="font-size:22px">${esc(p.emoji)}</div><b class="sp">${esc(p.name)} ${meId===p.id?'<span class="tag">Tú</span>':''}</b><b style="color:${S.bank[p.id]>=100?'var(--gn)':'var(--rd)'}">${S.bank[p.id]} 🍺</b></div>`).join('')||'<div class="mu">Añade jugadores primero</div>'}
+  ${curMe && S.players.length>1 ? `<button class="btn pri blk" style="margin-top:10px" data-a="giftOpen">💸 Regalar birras a un compañero</button>` : ''}
+  ${isAdmin?`<button class="btn blk" style="margin-top:8px" data-a="bankReset">👑 Reiniciar banco a 100 🍺</button>`:''}
+ </div>`;
 }
+
+function golfBetModal(){
+ const t=tById(M.tid);if(!t)return '';
+ ensureBank();
+ const curMe=me();
+ if(!curMe){
+  return `<div class="sheetbar"></div><h3>Identifícate primero</h3>
+  <div class="mu sm" style="margin-bottom:14px">Entra con tu perfil para apostar en el recorrido.</div>
+  <button class="btn pri blk" data-a="openWelcome">Ir a portada / Elegir perfil</button>
+  <button class="btn blk" style="margin-top:8px" data-a="closeM">Cancelar</button>`;
+ }
+ const bal=S.bank[curMe.id]||0;
+ const amtNum=Math.floor(Number(M.amt)||0);
+ const mult=M.targetTeamId?golfOutrightOdds(t,M.targetTeamId):0;
+ const premioPotencial=mult&&amtNum>0?Math.round(amtNum*mult):0;
+ return `<div class="sheetbar"></div><h3>⛳ Apostar al ganador</h3>
+ <div class="bal ok" style="margin:6px 0 12px">Apostando como <b>${esc(curMe.emoji+' '+curMe.name)}</b> (Saldo: <b>${bal} 🍺</b>)</div>
+ <div class="lbl">¿Quién hará menos golpes?</div>
+ ${t.teams.map(x=>`<button class="opt ${M.targetTeamId===x.id?'on':''}" data-a="golfBetTarget" data-id="${x.id}">
+  <div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(x.name)}</b><span class="odds">x${golfOutrightOdds(t,x.id)}</span></div>
+  <small>${esc(emojiNamesOf(x))}</small>
+ </button>`).join('')}
+ <div class="lbl">Cantidad a apostar</div>
+ <div class="chips" style="margin-bottom:8px">
+  ${[5,10,25,50].map(n=>`<button class="chip ${amtNum===n?'on':''}" data-a="betAmt" data-v="${n}">${n} 🍺</button>`).join('')}
+  <button class="chip ${amtNum===bal&&bal>0?'on':''}" data-a="betAmt" data-v="${bal}">All-in (${bal})</button>
+ </div>
+ <input type="number" inputmode="numeric" min="1" max="${bal}" data-i="golfBetCustomAmt" placeholder="Cantidad exacta" value="${M.amt!==''&&M.amt!=null?esc(M.amt):''}" style="font-size:18px;font-weight:800;text-align:center">
+ <div id="bet-preview">${premioPotencial&&amtNum<=bal?`<div class="bal nu" style="margin:8px 0 0">Si aciertas ganas <strong>${premioPotencial} 🍺</strong></div>`:''}</div>
+ <div id="bet-err">${amtNum>bal?`<div class="sm" style="color:var(--rd);margin-top:8px;font-weight:700">No tienes suficientes birras (máximo ${bal} 🍺)</div>`:''}</div>
+ <div class="btns" style="margin-top:14px">
+  <button class="btn" data-a="closeM">Cancelar</button>
+  <button id="bet-submit" class="btn pri" data-a="golfBetOk" ${M.targetTeamId&&amtNum>0&&amtNum<=bal?'':'disabled'}>Confirmar apuesta</button>
+ </div>`;
+}
+
 function betModal(){
  const t=tById(M.tid),m=t.matches.find(x=>x.id===M.mid),o=odds(t,m),A=tm(t,m.a),B=tm(t,m.b);
  const inM=new Set([...(A.pl||[]),...(B.pl||[])].map(p=>p.id));ensureBank();
@@ -863,13 +1300,20 @@ function vExtras(){
  <div class="card"><h4>Ajustes</h4>
  <div class="row" style="padding:6px 0"><span class="sp">Avisos sonoros (cronómetro y moneda)</span><label class="sw"><input type="checkbox" data-c="setSound" ${S.settings.sound?'checked':''}><i></i></label></div>
  <div class="row" style="padding:6px 0"><span class="sp">Mantener pantalla encendida</span><label class="sw"><input type="checkbox" data-c="setWake" ${S.settings.wake?'checked':''}><i></i></label></div></div>
- <div class="card"><h4>Backup y Nuevas Ediciones</h4><div class="mu sm" style="margin-bottom:10px">Sincronizado en tiempo real con Firebase. También puedes exportar una copia de seguridad.</div>
- <div class="btns"><button class="btn pri" data-a="export">${ic('copy',16)} Exportar y copiar</button><button class="btn" data-a="waExp" ${X.exp?'':'disabled'}>Enviar por WhatsApp</button></div>
+ <div class="card"><h4>Administración y Backup</h4>
+ ${isAdmin
+  ?`<div class="bal ok" style="margin:6px 0 10px">👑 Estás en <b>Modo Administrador</b></div>
+    <button class="btn blk" style="margin-bottom:8px" data-a="wAdminOff">Salir de Modo Administrador</button>`
+  :`<button class="btn gold blk" style="margin-bottom:10px" data-a="openAdmin">👑 Activar Modo Administrador</button>`}
+ <div class="btns"><button class="btn pri" data-a="export">${ic('copy',16)} Exportar copia</button><button class="btn" data-a="waExp" ${X.exp?'':'disabled'}>WhatsApp</button></div>
  ${X.exp?`<textarea readonly onclick="this.select()" style="margin-top:8px">${esc(X.exp)}</textarea>`:''}
- <div class="lbl">Importar</div><textarea data-i="imp" placeholder="Pega aquí el código CR…">${esc(X.imp)}</textarea><button class="btn blk" style="margin-top:8px" data-a="import">${ic('down',16)} Importar (reemplaza todo)</button>
- <div class="hr"></div>
- <button class="btn blk" style="margin-bottom:8px" data-a="newTrip">${ic('undo',16)} Nuevo viaje (mantener jugadores e historial)</button>
- <button class="btn red blk" data-a="wipe">${ic('trash',16)} Borrar absolutamente todo</button></div>
+ ${isAdmin?`
+  <div class="lbl">Importar copia de seguridad</div><textarea data-i="imp" placeholder="Pega aquí el código CR…">${esc(X.imp)}</textarea><button class="btn blk" style="margin-top:8px" data-a="import">${ic('down',16)} Importar (reemplaza todo)</button>
+  <div class="hr"></div>
+  <button class="btn blk" style="margin-bottom:8px" data-a="newTrip">${ic('undo',16)} Nuevo viaje (mantener jugadores e historial)</button>
+  <button class="btn red blk" data-a="wipe">${ic('trash',16)} Borrar absolutamente todo</button>
+ `:''}
+ </div>
  <div class="mu sm" style="text-align:center">Consejo: en Safari pulsa Compartir y «Añadir a pantalla de inicio» para usarla como app.</div>`;
 }
 
@@ -884,7 +1328,14 @@ function render(){
  app.scrollTop=sy;const nb=$('#bracket');if(nb){nb.style.scrollBehavior='auto';nb.scrollLeft=bx;nb.style.scrollBehavior='';}
  $('#nav').innerHTML=NAV.map(n=>`<button class="${S.ui.tab===n[0]?'on':''}" data-a="tab" data-id="${n[0]}">${ic(n[1],23)}${n[2]}</button>`).join('');
  const curMe=me(),ub=$('#user-btn');
- if(curMe){
+ if(isAdmin && curMe){
+  ensureBank();
+  ub.className='user-pill admin';
+  ub.textContent=`👑 ${curMe.name} · ${S.bank[curMe.id]}🍺`;
+ }else if(isAdmin){
+  ub.className='user-pill admin';
+  ub.textContent='👑 Admin';
+ }else if(curMe){
   ensureBank();
   ub.className='user-pill';
   ub.textContent=`${curMe.emoji} ${curMe.name} · ${S.bank[curMe.id]}🍺`;
@@ -897,7 +1348,16 @@ function render(){
 function renderModal(){
  const m=$('#modal');if(!M){m.className='';m.innerHTML='';return;}
  let h='';
- if(M.type==='player')h=playerModal();else if(M.type==='score')h=scoreModal();else if(M.type==='bet')h=betModal();else if(M.type==='hist')h=histModal();else if(M.type==='champ'){h=champHTML(tById(M.tid));}
+ if(M.type==='player')h=playerModal();
+ else if(M.type==='viewPlayer')h=viewPlayerModal();
+ else if(M.type==='selfEdit')h=selfEditModal();
+ else if(M.type==='gift')h=giftModal();
+ else if(M.type==='golfCard')h=golfCardModal();
+ else if(M.type==='golfBet')h=golfBetModal();
+ else if(M.type==='score')h=scoreModal();
+ else if(M.type==='bet')h=betModal();
+ else if(M.type==='hist')h=histModal();
+ else if(M.type==='champ')h=champHTML(tById(M.tid));
  const keep=m.querySelector('.sheet'),st=keep?keep.scrollTop:0;
  m.className='on'+(M.type==='champ'?' center':'');m.innerHTML=M.type==='champ'?`<div style="width:100%;max-height:100%;overflow-y:auto;padding:14px 0">${h}</div>`:`<div class="sheet">${h}</div>`;
  const sh=m.querySelector('.sheet');if(sh)sh.scrollTop=st;
@@ -910,8 +1370,21 @@ function openChamp(id){M={type:'champ',tid:id};renderModal();}
 const A={
  tab(d){S.ui.tab=d.id;save();render();$('#app').scrollTop=0;},
  closeM(){closeModal();},
- /* Acciones de Portada / Bienvenida */
+ /* Acciones de Portada / Bienvenida / Admin */
  openWelcome(){closeModal();W={mode:'list',pinTarget:null,pinVal:'',name:'',emoji:EMOJIS[ri(EMOJIS.length)],rating:3,pin:''};forceWelcome=true;renderWelcome();},
+ openAdmin(){closeModal();W={mode:'adminPin',pinTarget:null,pinVal:'',name:'',emoji:'👑',rating:3,pin:''};forceWelcome=true;renderWelcome();},
+ wOpenAdmin(){W.mode='adminPin';W.pinVal='';renderWelcome();},
+ wAdminConfirm(){
+  const code=(W.pinVal||'').replace(/\D/g,'');
+  if(code.length!==4){toast('La clave de Admin debe tener 4 números');return;}
+  if(S.adminPin){
+   if(S.adminPin!==code){toast('❌ Clave de Administrador incorrecta');W.pinVal='';renderWelcome();return;}
+  }else{
+   S.adminPin=code;save();
+  }
+  setAdmin(true);W.mode='list';render();toast('👑 Modo Administrador activado');
+ },
+ wAdminOff(){setAdmin(false);forceWelcome=false;render();toast('Modo Administrador desactivado');},
  wSelect(d){W.mode='pin';W.pinTarget=d.id;W.pinVal='';renderWelcome();},
  wBack(){W.mode='list';W.pinTarget=null;W.pinVal='';renderWelcome();},
  wPinConfirm(){
@@ -938,28 +1411,114 @@ const A={
   S.draft.teams=null;ensureBank();save();
   setMe(id);W.mode='list';render();toast('¡Bienvenido, '+name+'!');
  },
- wGuest(){setMe(null);guestMode=true;localStorage.setItem(LS_GUEST,'1');forceWelcome=false;render();},
+ wGuest(){setMe(null);setAdmin(false);guestMode=true;localStorage.setItem(LS_GUEST,'1');forceWelcome=false;render();},
  wCancel(){forceWelcome=false;render();},
 
- /* Acciones de Jugadores y Torneos */
- newP(){openModal({type:'player',d:{id:null,name:'',pin:'',emoji:EMOJIS[ri(EMOJIS.length)],rating:3}});},
- editP(d){const p=P(d.id);if(p)openModal({type:'player',d:{id:p.id,name:p.name,pin:p.pin||'',emoji:p.emoji,rating:p.rating}});},
+ /* Acciones de Jugadores (Protegidas) */
+ viewP(d){openModal({type:'viewPlayer',id:d.id});},
+ editSelfAvatar(){openModal({type:'selfEdit',sub:'avatar'});},
+ selfSetEmoji(d){const p=me();if(p){p.emoji=d.v;save();render();}},
+ editSelfPin(){openModal({type:'selfEdit',sub:'pin',val:''});},
+ selfSavePin(){const p=me();if(!p)return;const code=(M.val||'').replace(/\D/g,'');if(code.length!==4){toast('El PIN debe tener 4 números');return;}p.pin=code;save();closeModal();render();toast('PIN actualizado');},
+ newP(){openModal({type:'player',d:{id:null,name:'',pin:'',hasPin:false,emoji:EMOJIS[ri(EMOJIS.length)],rating:3}});},
+ editP(d){if(!isAdmin){openModal({type:'viewPlayer',id:d.id});return;}const p=P(d.id);if(p)openModal({type:'player',d:{id:p.id,name:p.name,pin:'',hasPin:!!p.pin,emoji:p.emoji,rating:p.rating}});},
+ pClearPin(){if(!isAdmin||!M.d.id)return;const p=P(M.d.id);if(p){p.pin=null;M.d.hasPin=false;save();renderModal();toast('PIN eliminado');}},
+ pAddBeer(d){if(!isAdmin||!M.d.id)return;ensureBank();S.bank[M.d.id]=(S.bank[M.d.id]||0)+ +d.v;save();renderModal();toast('+'+d.v+' 🍺 añadidos');},
  pEmoji(d){M.d.emoji=d.v;renderModal();},
  pRate(d){M.d.rating=+d.v;renderModal();},
  pSave(){const d=M.d,name=(d.name||'').trim();if(!name){toast('Ponle nombre al jugador');return;}
   const pinClean=(d.pin||'').replace(/\D/g,'');
   if(pinClean&&pinClean.length!==4){toast('El PIN debe tener 4 números o dejarse vacío');return;}
-  if(d.id){const p=P(d.id);p.name=name;p.emoji=d.emoji;p.rating=d.rating;p.pin=pinClean||null;}else{S.players.push({id:uid(),name,emoji:d.emoji,rating:d.rating,pin:pinClean||null,on:true});}
+  if(d.id){
+   if(!isAdmin)return;
+   const p=P(d.id);p.name=name;p.emoji=d.emoji;p.rating=d.rating;
+   if(pinClean)p.pin=pinClean;
+  }else{
+   S.players.push({id:uid(),name,emoji:d.emoji,rating:d.rating,pin:pinClean||null,on:true});
+  }
   S.draft.teams=null;ensureBank();save();closeModal();render();},
- pDel(){const p=P(M.d.id);if(!p||!confirm('¿Eliminar a '+p.name+'? Su historial se mantiene en los torneos pasados.'))return;if(meId===p.id)setMe(null);S.players=S.players.filter(x=>x.id!==p.id);S.draft.teams=null;save();closeModal();render();},
+ pDel(){if(!isAdmin)return;const p=P(M.d.id);if(!p||!confirm('¿Eliminar a '+p.name+'? Su historial se mantiene en los torneos pasados.'))return;if(meId===p.id)setMe(null);S.players=S.players.filter(x=>x.id!==p.id);S.draft.teams=null;save();closeModal();render();},
  cycleR(d){const p=P(d.id);p.rating=p.rating%5+1;S.draft.teams=null;save();render();toast(p.name+': '+LEVELS[p.rating].name);},
  allOn(){S.players.forEach(p=>p.on=true);S.draft.teams=null;save();render();},
  allOff(){S.players.forEach(p=>p.on=false);S.draft.teams=null;save();render();},
- demo(){[['Álvaro','🦁',5],['Marta','🦊',4],['Dani','🐺',3],['Lucía','🦄',3],['Pablo','🐻',2],['Sara','🐸',2],['Nacho','🐢',1],['Carla','😎',3]].forEach(a=>S.players.push({id:uid(),name:a[0],emoji:a[1],rating:a[2],pin:null,on:true}));ensureBank();save();render();},
- dSport(d){S.draft.sport=d.id;save();render();},
+ demo(){if(!isAdmin)return;[['Álvaro','🦁',5],['Marta','🦊',4],['Dani','🐺',3],['Lucía','🦄',3],['Pablo','🐻',2],['Sara','🐸',2],['Nacho','🐢',1],['Carla','😎',3]].forEach(a=>S.players.push({id:uid(),name:a[0],emoji:a[1],rating:a[2],pin:null,on:true}));ensureBank();save();render();},
+
+ /* Acciones de Golf */
+ golfOpenCard(d){openModal({type:'golfCard',tid:d.id});},
+ golfStroke(d){
+  const t=cur();if(!t)return;
+  if(t.status==='done'){toast('Recorrido cerrado. Pulsa «Reabrir» para corregir.');return;}
+  const holes=t.holes||9;
+  if(!t.scores)t.scores={};
+  if(!t.scores[d.tid])t.scores[d.tid]=Array(holes).fill(null);
+  const hIdx=+d.h,delta=+d.d;
+  const curVal=t.scores[d.tid][hIdx]||0;
+  const nextVal=Math.max(0,Math.min(20,curVal+delta));
+  t.scores[d.tid][hIdx]=nextVal===0?null:nextVal;
+  save();renderModal();render();
+ },
+ golfFinish(){
+  const t=cur();if(!t||t.mode!=='strokes')return;
+  const lb=golfLeaderboard(t);
+  if(!lb.length||lb[0].played===0){toast('Apunta al menos un hoyo antes de finalizar');return;}
+  if(!confirm(`¿Cerrar recorrido? Ganador actual: ${lb[0].name} (${lb[0].total} golpes)`))return;
+  finish(t,lb[0].id);
+ },
+ golfBetOpen(d){if(!S.players.length){toast('Añade jugadores primero');return;}openModal({type:'golfBet',tid:d.tid,targetTeamId:null,amt:10});},
+ golfBetTarget(d){M.targetTeamId=d.id;renderModal();},
+ golfBetOk(){
+  const curMe=me();if(!curMe)return;
+  const t=tById(M.tid);if(!t||!M.targetTeamId)return;
+  const mult=golfOutrightOdds(t,M.targetTeamId);
+  const amt=Math.floor(Number(M.amt)||0);
+  if(amt<=0||(S.bank[curMe.id]||0)<amt)return;
+  S.bank[curMe.id]-=amt;
+  S.bets.push({id:uid(),isOutright:true,tid:t.id,targetTeamId:M.targetTeamId,pid:curMe.id,amt,odds:mult,st:'open',win:0});
+  save();closeModal();render();toast('Apuesta hecha ('+amt+' 🍺)');
+ },
+
+ /* Acciones de Ventajas y Regalar Birras */
+ buyPerk(d){
+  const curMe=me();if(!curMe)return;
+  const pk=PERKS.find(x=>x.id===d.id);if(!pk)return;
+  ensureBank();
+  if((S.bank[curMe.id]||0)<pk.cost){toast('No tienes suficientes birras');return;}
+  if(!confirm(`¿Canjear «${pk.name}» por ${pk.cost} 🍺?`))return;
+  S.bank[curMe.id]-=pk.cost;
+  S.perksLog.push({id:uid(),pid:curMe.id,perkId:pk.id,name:pk.name,cost:pk.cost,ts:Date.now()});
+  play('moneda');save();render();toast(`⚡ ¡Ventaja activada: ${pk.name}!`);
+ },
+ giftOpen(d){
+  const curMe=me();if(!curMe){toast('Identifícate primero');return;}
+  const others=S.players.filter(p=>p.id!==curMe.id);
+  const defaultTo=(d&&d.id&&d.id!==curMe.id)?d.id:(others[0]?others[0].id:null);
+  openModal({type:'gift',toId:defaultTo,amt:10});
+ },
+ giftTo(d){M.toId=d.id;renderModal();},
+ giftAmt(d){M.amt=+d.v;renderModal();},
+ giftOk(){
+  const curMe=me();if(!curMe||!M.toId)return;
+  const dest=P(M.toId);if(!dest)return;
+  ensureBank();
+  const amt=Math.floor(Number(M.amt)||0);
+  if(amt<=0||(S.bank[curMe.id]||0)<amt)return;
+  S.bank[curMe.id]-=amt;
+  S.bank[dest.id]=(S.bank[dest.id]||0)+amt;
+  play('moneda');save();closeModal();render();
+  toast(`💸 Enviadas ${amt} 🍺 a ${dest.name}`);
+ },
+
+ /* Acciones de Torneos y Apuestas */
+ dSport(d){
+  S.draft.sport=d.id;
+  if(d.id==='golf'){S.draft.mode='strokes';S.draft.size=1;S.draft.custom=false;}
+  else if(S.draft.mode==='strokes'){S.draft.mode='ko';S.draft.size=2;}
+  S.draft.teams=null;save();render();
+ },
  dSize(d){if(d.v==='c'){S.draft.custom=true;S.draft.size=Math.max(2,S.draft.size);}else{S.draft.custom=false;S.draft.size=+d.v;}S.draft.teams=null;save();render();},
  dStep(d){S.draft.size=Math.max(1,Math.min(11,S.draft.size+ +d.v));S.draft.teams=null;save();render();},
  dMode(d){S.draft.mode=d.id;S.draft.teams=null;save();render();},
+ dHoles(d){S.draft.holes=+d.v;save();render();},
  dBal(d){S.draft.balance=d.id;S.draft.teams=null;save();render();},
  togA(d){const p=P(d.id);p.on=!p.on;S.draft.teams=null;save();render();},
  gen(){if(genTeams()){play('moneda');save();render();}},
@@ -971,7 +1530,7 @@ const A={
  backT(){S.ui.newT=false;S.ui.curId=null;save();render();},
  toList(){S.ui.curId=null;S.ui.newT=false;save();render();},
  open(d){S.ui.curId=d.id;S.ui.newT=false;S.ui.tab='torneo';S.ui.tview=null;if(M)closeModal();save();render();$('#app').scrollTop=0;},
- delT(d){const t=tById(d.id);if(!t||!confirm('¿Eliminar «'+t.name+'»? No se puede deshacer.'))return;dropBets(t.id);S.tournaments=S.tournaments.filter(x=>x.id!==t.id);S.ui.curId=null;save();render();toast('Torneo eliminado');},
+ delT(d){if(!isAdmin)return;const t=tById(d.id);if(!t||!confirm('¿Eliminar «'+t.name+'»? No se puede deshacer.'))return;dropBets(t.id);S.tournaments=S.tournaments.filter(x=>x.id!==t.id);S.ui.curId=null;save();render();toast('Torneo eliminado');},
  tv(d){S.ui.tview=d.id;save();render();},
  match(d){const t=cur(),m=t.matches.find(x=>x.id===d.id);if(!m||!m.a||!m.b){toast('Aún no se conocen los dos equipos');return;}openModal({type:'score',id:m.id,sa:m.done?m.sa:0,sb:m.done?m.sb:0,coin:null});},
  sc(d){M['s'+d.s]=Math.max(0,Math.min(99,M['s'+d.s]+ +d.d));renderModal();},
@@ -981,11 +1540,11 @@ const A={
  shareImg,shareWA,
  shot(){const m=$('#modal');m.classList.add('shot');toast('Haz la captura y toca para volver');setTimeout(()=>{const f=()=>{m.classList.remove('shot');document.removeEventListener('click',f,true);};document.addEventListener('click',f,true);},400);},
  hDetail(d){openModal({type:'hist',id:d.id});},
- hDel(d){const t=tById(d.id);if(!t||!confirm('¿Borrar «'+t.name+'» del historial?'))return;dropBets(t.id);S.tournaments=S.tournaments.filter(x=>x.id!==t.id);if(S.ui.curId===t.id)S.ui.curId=null;save();closeModal();render();},
+ hDel(d){if(!isAdmin)return;const t=tById(d.id);if(!t||!confirm('¿Borrar «'+t.name+'» del historial?'))return;dropBets(t.id);S.tournaments=S.tournaments.filter(x=>x.id!==t.id);if(S.ui.curId===t.id)S.ui.curId=null;save();closeModal();render();},
  betOpen(d){if(!S.players.length){toast('Añade jugadores primero');return;}openModal({type:'bet',tid:d.tid,mid:d.id,pid:null,side:null,amt:10});},
  betSide(d){M.side=d.v;renderModal();},betAmt(d){M.amt=+d.v;renderModal();},
  betOk(){const t=tById(M.tid),m=t.matches.find(x=>x.id===M.mid),o=odds(t,m),amt=Math.floor(Number(M.amt)||0);if(amt<=0||S.bank[M.pid]<amt)return;S.bank[M.pid]-=amt;S.bets.push({id:uid(),mid:m.id,tid:t.id,pid:M.pid,side:M.side,amt,odds:o[M.side],st:'open',win:0});save();closeModal();render();toast('Apuesta hecha ('+amt+' 🍺)');},
- bankReset(){if(!confirm('¿Reiniciar el banco a 100 para todos?'))return;S.bank={};S.bets=[];ensureBank();save();render();},
+ bankReset(){if(!isAdmin)return;if(!confirm('¿Reiniciar el banco a 100 para todos?'))return;S.bank={};S.bets=[];S.perksLog=[];ensureBank();save();render();},
  coin(){X.coin='spin';play('moneda');render();setTimeout(()=>{X.coin=Math.random()<.5?(X.a||'Cara'):(X.b||'Cruz');render();},900);},
  dice(){X.dice=1+ri(6);render();},
  pick(){const act=S.players.filter(p=>p.on);const p=act[ri(act.length)];X.pick=p.emoji+' '+p.name;render();},
@@ -994,9 +1553,9 @@ const A={
  tmReset(){TM.run=false;clearInterval(TM.iv);TM.left=TM.min*60;render();},
  async export(){X.exp=await encode();const ok=await copyText(X.exp);render();toast(ok?'Código copiado ('+X.exp.length+' caracteres)':'Copia el código manualmente');},
  waExp(){if(X.exp)window.open('https://wa.me/?text='+encodeURIComponent(X.exp),'_blank');},
- async import(){try{const o=await decode(X.imp);if(!confirm('Esto reemplazará TODOS los datos de este móvil. ¿Continuar?'))return;const d=def();S=Object.assign(d,o,{ui:Object.assign(d.ui,{tab:S.ui.tab}),settings:Object.assign(d.settings,o.settings||{}),draft:Object.assign(newDraft(),o.draft||{})});ensureBank();X.imp='';save();render();toast('Datos importados');}catch(e){toast('Código no válido');}},
- newTrip(){if(!confirm('¿Empezar un viaje nuevo? Se reinician las birras a 100 y se cierran torneos abiertos, pero se conservan tus amigos y el Salón de la Fama.'))return;S.tournaments=S.tournaments.filter(t=>t.status==='done');S.bank={};S.bets=[];S.pairs={};S.ui.curId=null;S.ui.newT=false;ensureBank();save();render();toast('¡Listo para el nuevo viaje!');},
- wipe(){if(!confirm('¿Borrar TODOS los datos (jugadores, historial…)?'))return;if(!confirm('Última oportunidad: esto no se puede deshacer.'))return;S=def();setMe(null);localStorage.removeItem(LS_GUEST);save();X.exp='';render();toast('Datos borrados');}
+ async import(){if(!isAdmin)return;try{const o=await decode(X.imp);if(!confirm('Esto reemplazará TODOS los datos de este móvil. ¿Continuar?'))return;const d=def();S=Object.assign(d,o,{ui:Object.assign(d.ui,{tab:S.ui.tab}),settings:Object.assign(d.settings,o.settings||{}),draft:Object.assign(newDraft(),o.draft||{})});ensureBank();X.imp='';save();render();toast('Datos importados');}catch(e){toast('Código no válido');}},
+ newTrip(){if(!isAdmin)return;if(!confirm('¿Empezar un viaje nuevo? Se reinician las birras a 100 y se cierran torneos abiertos, pero se conservan tus amigos y el Salón de la Fama.'))return;S.tournaments=S.tournaments.filter(t=>t.status==='done');S.bank={};S.bets=[];S.perksLog=[];S.pairs={};S.ui.curId=null;S.ui.newT=false;ensureBank();save();render();toast('¡Listo para el nuevo viaje!');},
+ wipe(){if(!isAdmin)return;if(!confirm('¿Borrar TODOS los datos (jugadores, historial…)?'))return;if(!confirm('Última oportunidad: esto no se puede deshacer.'))return;S=def();setMe(null);setAdmin(false);localStorage.removeItem(LS_GUEST);save();X.exp='';render();toast('Datos borrados');}
 };
 
 /* ===== Eventos ===== */
@@ -1009,6 +1568,7 @@ document.addEventListener('input',e=>{const el=e.target.closest('[data-i]');if(!
  if(i==='wPinInput')W.pinVal=v;
  else if(i==='wRegName')W.name=v;
  else if(i==='wRegPin')W.pin=v;
+ else if(i==='selfNewPin')M.val=v;
  else if(i==='pname')M.d.name=v;
  else if(i==='ppin')M.d.pin=v;
  else if(i==='pemoji'&&v.trim()){let ch;try{ch=[...new Intl.Segmenter('es',{granularity:'grapheme'}).segment(v.trim())].map(s=>s.segment)[0];}catch(x){ch=Array.from(v.trim())[0];}M.d.emoji=ch;renderModal();const inp=$('[data-i=pemoji]');if(inp)inp.value='';}
@@ -1021,6 +1581,22 @@ document.addEventListener('input',e=>{const el=e.target.closest('[data-i]');if(!
   if(prev)prev.innerHTML=(mult&&amtNum>0&&amtNum<=bal)?`<div class="bal nu" style="margin:8px 0 0">Si aciertas ganas <strong>${Math.round(amtNum*mult)} 🍺</strong></div>`:'';
   if(err)err.innerHTML=(amtNum>bal)?`<div class="sm" style="color:var(--rd);margin-top:8px;font-weight:700">No tienes suficientes birras (máximo ${bal} 🍺)</div>`:'';
   if(sub)sub.disabled=!(M.pid&&M.side&&amtNum>0&&amtNum<=bal);
+ }
+ else if(i==='golfBetCustomAmt'){
+  M.amt=v;
+  const t=tById(M.tid),curMe=me(),bal=curMe?(S.bank[curMe.id]||0):0,amtNum=Math.floor(Number(v)||0);
+  const mult=M.targetTeamId?golfOutrightOdds(t,M.targetTeamId):0;
+  const prev=$('#bet-preview'),err=$('#bet-err'),sub=$('#bet-submit');
+  if(prev)prev.innerHTML=(mult&&amtNum>0&&amtNum<=bal)?`<div class="bal nu" style="margin:8px 0 0">Si aciertas ganas <strong>${Math.round(amtNum*mult)} 🍺</strong></div>`:'';
+  if(err)err.innerHTML=(amtNum>bal)?`<div class="sm" style="color:var(--rd);margin-top:8px;font-weight:700">No tienes suficientes birras (máximo ${bal} 🍺)</div>`:'';
+  if(sub)sub.disabled=!(M.targetTeamId&&amtNum>0&&amtNum<=bal);
+ }
+ else if(i==='giftCustomAmt'){
+  M.amt=v;
+  const curMe=me(),bal=curMe?(S.bank[curMe.id]||0):0,amtNum=Math.floor(Number(v)||0);
+  const err=$('#gift-err'),sub=$('#gift-submit');
+  if(err)err.innerHTML=(amtNum>bal)?`<div class="sm" style="color:var(--rd);margin-top:8px;font-weight:700">No tienes suficientes birras (máximo ${bal} 🍺)</div>`:'';
+  if(sub)sub.disabled=!(M.toId&&amtNum>0&&amtNum<=bal);
  }
  else if(i==='dname'){S.draft.name=v;save();}
  else if(i==='tname'){const x=S.draft.teams.find(t=>t.id===el.dataset.id);if(x){x.name=v;save();}}
