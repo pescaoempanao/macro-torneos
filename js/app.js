@@ -119,6 +119,8 @@ const A={
  viewP(d){openModal({type:'viewPlayer',id:d.id});},
  editSelfAvatar(){openModal({type:'selfEdit',sub:'avatar'});},
  selfSetEmoji(d){const p=me();if(p){p.emoji=d.v;syncPlayer(p);render();}},
+ editSelfRating(){openModal({type:'selfEdit',sub:'rating'});},
+ selfSetRating(d){const p=me();if(p){p.rating=+d.v;S.draft.teams=null;syncPlayer(p);render();toast('Nivel actualizado: '+LEVELS[p.rating].name);}},
  editSelfPin(){openModal({type:'selfEdit',sub:'pin',val:''});},
  async selfSavePin(){
   const p=me();if(!p)return;
@@ -162,7 +164,11 @@ const A={
   syncPaths([['players',S.players]]);
   closeModal();render();
  },
- cycleR(d){const p=P(d.id);p.rating=p.rating%5+1;S.draft.teams=null;syncPlayer(p);render();toast(p.name+': '+LEVELS[p.rating].name);},
+ cycleR(d){
+  if(!isAdmin && meId!==d.id){toast('🔒 Solo puedes cambiar tu propio nivel o en Modo Admin');return;}
+  const p=P(d.id);if(!p)return;
+  p.rating=p.rating%5+1;S.draft.teams=null;syncPlayer(p);render();toast(p.name+': '+LEVELS[p.rating].name);
+ },
  allOn(){S.players.forEach(p=>p.on=true);S.draft.teams=null;syncPaths([['players',S.players]]);render();},
  allOff(){S.players.forEach(p=>p.on=false);S.draft.teams=null;syncPaths([['players',S.players]]);render();},
  demo(){
