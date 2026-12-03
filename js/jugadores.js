@@ -7,8 +7,8 @@ function vPlayers(){
   const clickAction=isAdmin?'editP':'viewP';
   const canEditLvl=isAdmin||(meId===p.id);
   const lvlBadge=canEditLvl
-   ? `<button class="lvl" style="--c:${L.c}" data-a="cycleR" data-id="${p.id}"><span>${L.icon}</span><b>${L.pts} pt${L.pts>1?'s':''}</b></button>`
-   : `<span class="lvl" style="--c:${L.c};cursor:default"><span>${L.icon}</span><b>${L.pts} pt${L.pts>1?'s':''}</b></span>`;
+   ? `<button class="lvl" style="--c:${L.c}" data-a="cycleR" data-id="${p.id}" title="Cambiar nivel"><span>${L.icon}</span><b>${L.pts} pt${L.pts>1?'s':''} ▾</b></button>`
+   : `<div class="lvl" style="--c:${L.c};opacity:.78;border-style:dashed;pointer-events:none"><span>${L.icon}</span><b>${L.pts} pt${L.pts>1?'s':''}</b></div>`;
   return `<div class="prow ${p.on?'':'off'}">
    <div class="av" data-a="${clickAction}" data-id="${p.id}">${esc(p.emoji)}</div>
    <div class="pi" data-a="${clickAction}" data-id="${p.id}">
@@ -19,7 +19,8 @@ function vPlayers(){
    <label class="sw"><input type="checkbox" data-c="avail" data-id="${p.id}" ${p.on?'checked':''}><i></i></label>
   </div>`;
  }).join('');
- return `<div class="card"><div class="row"><div class="sp"><h3 style="margin:0">Plantilla</h3><div class="mu sm">${act.length} disponibles de ${S.players.length}${isAdmin?' · 👑 Modo Admin':''}</div></div><button class="btn pri" data-a="newP">${ic('plus')} Jugador</button></div>${S.players.length?`<div class="btns" style="margin-top:12px"><button class="btn" data-a="allOn">Todos disponibles</button><button class="btn" data-a="allOff">Ninguno</button></div>`:''}</div>
+ return `<div class="card"><div class="row"><div class="sp"><h3 style="margin:0">Plantilla</h3><div class="mu sm">${act.length} disponibles de ${S.players.length}${isAdmin?' · 👑 Modo Admin':''}</div></div><button class="btn pri" data-a="newP">${ic('plus')} Jugador</button></div>
+  ${S.players.length?`<div class="btns" style="margin-top:12px"><button class="btn" data-a="allOn">Todos disponibles</button><button class="btn" data-a="allOff">Ninguno</button></div>`:''}</div>
   ${S.players.length?list+`<div class="mu sm" style="text-align:center;margin-top:8px">${isAdmin?'👑 Admin: toca cualquier jugador para editar, recargar cadenitas o eliminar':'Toca un jugador para ver sus stats · Solo puedes cambiar tu propio nivel'}</div>`:`<div class="empty">${ic('users',44)}Aún no hay jugadores.<br>Añade a tu pandilla y ponles nivel.${isAdmin?`<br><br><button class="btn" data-a="demo">Cargar 8 jugadores de ejemplo</button>`:''}</div>`}`;
 }
 
@@ -37,8 +38,8 @@ function viewPlayerModal(){
   <div class="row">
    <div class="av" style="width:58px;height:58px;font-size:32px">${esc(p.emoji)}</div>
    <div class="sp">
-    <h3 style="margin:0">${esc(p.name)}${isSelf?'<span class="tag">Tú</span>':''}</h3>
-    <div class="mu sm">${L.icon}${L.name} · XP: <b>${playerExperience(p.id).toFixed(1)}</b> · Saldo: <b>${S.bank[p.id]} ⛓️</b></div>
+    <h3 style="margin:0">${esc(p.name)} ${isSelf?'<span class="tag">Tú</span>':''}</h3>
+    <div class="mu sm">${L.icon} ${L.name} · XP: <b>${playerExperience(p.id).toFixed(1)}</b> · Saldo: <b>${S.bank[p.id]} ⛓️</b></div>
    </div>
   </div>
   <div class="stat-grid">
@@ -49,7 +50,8 @@ function viewPlayerModal(){
   <div class="bal nu" style="margin:8px 0">
    ${topVictim?`🎯 Víctima favorita: <b>${esc(topVictim.emoji+' '+topVictim.name)}</b> (${pl(topWins,'victoria','victorias')})`:'Aún no tiene victorias registradas frente a rivales'}
   </div>
-  ${featuredAchievementsHTML(p,isSelf)}${!isSelf && curMe?`<button class="btn gold blk" style="margin-top:8px" data-a="giftOpen" data-id="${p.id}">⛓️ Regalar cadenitas a ${esc(p.name)}</button>`:''}
+  ${featuredAchievementsHTML(p,isSelf)}
+  ${!isSelf && curMe?`<button class="btn gold blk" style="margin-top:8px" data-a="giftOpen" data-id="${p.id}">⛓️ Regalar cadenitas a ${esc(p.name)}</button>`:''}
   ${isSelf?`
    <div class="hr"></div>
    <div class="lbl" style="margin-top:4px">Tu perfil personal</div>
