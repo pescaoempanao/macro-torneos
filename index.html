@@ -62,7 +62,7 @@ h3,h4{margin:0 0 8px;font-weight:800;color:var(--tx)}h3{font-size:18px}h4{font-s
 #app{position:fixed;left:0;right:0;top:calc(var(--sat) + 52px);bottom:calc(var(--sab) + 60px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 24px}
 
 /* NAVEGACIÓN INFERIOR BLANCA */
-#nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:var(--sab);background:#ffffff;border-top:1px solid var(--ln);box-shadow:0 -3px 12px rgba(15,23,42,.04)}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(6,1fr);padding-bottom:var(--sab);background:#ffffff;border-top:1px solid var(--ln);box-shadow:0 -3px 12px rgba(15,23,42,.04)}
 #nav button{padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700;color:var(--mu);letter-spacing:.01em}
 #nav button svg{width:22px;height:22px}
 #nav button.on{color:var(--uefa-blue)}
@@ -230,6 +230,34 @@ h3,h4{margin:0 0 8px;font-weight:800;color:var(--tx)}h3{font-size:18px}h4{font-s
 .hole-btns{display:flex;gap:6px;justify-content:center}
 .hole-btns button{width:34px;height:30px;border-radius:8px;background:#fff;border:1px solid var(--ln);font-weight:800;font-size:18px}
 .hole-btns button:active{background:var(--uefa-blue);color:#fff}
+
+/* ===== Logros, títulos y crónicas ===== */
+.ach-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.ach-card{position:relative;overflow:hidden;border:1px solid var(--ln);border-radius:15px;padding:12px;background:var(--c1);min-height:106px}
+.ach-card:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--ach)}
+.ach-card .ach-rarity{font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--ach)}
+.ach-card .ach-name{font-weight:900;font-size:14px;margin:5px 0;color:var(--tx)}
+.ach-card .ach-desc{font-size:11px;color:var(--mu);line-height:1.4}
+.ach-card.common{--ach:#7893b7;background:linear-gradient(145deg,rgba(120,147,183,.13),var(--c1) 65%)}
+.ach-card.special{--ach:#ed8a32;background:linear-gradient(145deg,rgba(237,138,50,.15),var(--c1) 65%)}
+.ach-card.epic{--ach:#9b63d7;background:linear-gradient(145deg,rgba(155,99,215,.17),var(--c1) 65%)}
+.ach-card.legendary{--ach:#d35bb8;border:1px solid transparent;background:linear-gradient(var(--c1),var(--c1)) padding-box,conic-gradient(#ff5555,#ffb84d,#f5ed57,#5bd58b,#55b9ff,#a66bff,#ff5555) border-box}
+.ach-card.legendary:before{background:linear-gradient(180deg,#ff5555,#ffb84d,#f5ed57,#5bd58b,#55b9ff,#a66bff)}
+.ach-card.unlocked{box-shadow:0 4px 14px rgba(15,23,42,.07)}
+.ach-count{font-size:12px;color:var(--mu);font-weight:800}
+.ach-review{border:1px solid var(--ln);border-radius:14px;background:var(--c2);padding:11px;margin:8px 0}
+.ach-review b{font-size:13px}
+.ach-review p{font-size:12px;line-height:1.45;color:var(--mu);margin:4px 0 0}
+@media(max-width:420px){.ach-grid{grid-template-columns:1fr}}
+
+
+.ach-pick-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.ach-pick{display:block;position:relative}
+.ach-pick>input{position:absolute;top:14px;left:12px;width:18px;height:18px;z-index:2;accent-color:var(--uefa-blue)}
+.ach-pick .ach-card{display:block;padding:12px 12px 12px 40px;min-height:0}
+.ach-pick>input:checked+.ach-card{outline:2px solid var(--uefa-blue);outline-offset:1px}
+.ach-pick>input:disabled+.ach-card{opacity:.42}
+
 </style>
 </head>
 <body>
@@ -284,6 +312,7 @@ const LEVELS=[null,
  {n:5,icon:'👑',name:'Leyenda / Pro',pts:5,desc:'El abusón del grupo.',c:'#ca8a04'}];
 const SPORTS=[
  {id:'padel',name:'Pádel'},
+ {id:'pingpong',name:'Ping-pong'},
  {id:'tenis',name:'Tenis'},
  {id:'golf',name:'Golf'},
  {id:'futbol',name:'Fútbol'},
@@ -291,11 +320,18 @@ const SPORTS=[
  {id:'futbolin',name:'Futbolín'},
  {id:'otros',name:'Otros'}
 ];
-const isRacket=sp=>sp==='padel'||sp==='tenis';
+const isRacket=sp=>sp==='padel'||sp==='pingpong'||sp==='tenis';
+// Experiencia por torneo: Deportes Mayores = 1 XP; Juegos Menores = 0,5 XP.
+// Tenis se mantiene como Deporte Mayor al formar parte de los deportes de raqueta.
+const achievementSportWeight=sp=>['padel','tenis','futbol','basket','golf'].includes(sp)?1:0.5;
 const RACKET_FORMATS={
  bo3games:{n:'Juego corto · Al mejor de 3 juegos',setsToWin:2,shortMode:true,superTb:false,d:'Cada juego se cuenta 15/30/40/ventaja. Gana quien consiga 2 juegos (2-0 o 2-1).'},
- classic:{n:'Juego clásico · A ganar 2 sets',setsToWin:2,superTb:false,d:'Al mejor de 3 sets. Cada set se gana a 6 juegos con 2 de diferencia; 6-6 tie-break a 7 puntos (dif. 2).'}
+ classic:{n:'Juego clásico · A ganar 2 sets',setsToWin:2,superTb:false,d:'Al mejor de 3 sets. Cada set se gana a 6 juegos con 2 de diferencia; 6-6 tie-break a 7 puntos (dif. 2).'},
+ ppBest5:{n:'Ping-pong · Al mejor de 5 sets',setsToWin:3,pingpong:true,pointsToWin:11,d:'Sets a 11 puntos. Cada peloteo suma 1 punto. Con 10-10 hay que ganar por 2.'},
+ ppBest7:{n:'Ping-pong · Al mejor de 7 sets',setsToWin:4,pingpong:true,pointsToWin:11,d:'Sets a 11 puntos. Cada peloteo suma 1 punto. Con 10-10 hay que ganar por 2.'},
+ pp21:{n:'Ping-pong · A 21 puntos',setsToWin:1,pingpong:true,pointsToWin:21,d:'Un único juego a 21 puntos. Cada peloteo suma 1 punto y hay que ganar por 2.'}
 };
+const racketFormatsForSport=sp=>sp==='pingpong'?['ppBest5','ppBest7','pp21']:['bo3games','classic'];
 const PERKS=[
  {id:'redraw',icon:'🔄',name:'Re-sorteo de saque / campo',cost:30,desc:'Obliga a repetir el sorteo inicial de saque, campo o tee de salida.'},
  {id:'mulligan',icon:'🛡️',name:'Mulligan / Punto extra',cost:50,desc:'Repite un golpe malo en golf o fuerza punto de oro / bola extra.'},
@@ -362,16 +398,20 @@ async function verifyPin(stored,input){
 
 /* ===== Estado, Perfil Personal y Admin ===== */
 const newDraft=()=>({sport:'padel',name:'',size:2,custom:false,mode:'ko',racketFormat:'classic',goldenPoint:false,holes:9,customHoles:false,balance:'fair',teams:null,subs:[]});
-const def=()=>({v:3,adminPin:null,players:[],tournaments:[],draft:newDraft(),bank:{},bets:[],perksLog:[],pairs:{},settings:{sound:true,wake:false},ui:{tab:'torneo',tview:null,newT:false,curId:null}});
+const def=()=>({v:3,adminPin:null,players:[],tournaments:[],draft:newDraft(),bank:{},bets:[],perksLog:[],pairs:{},settings:{sound:true,wake:false},ui:{tab:'torneo',tview:null,newT:false,curId:null},weekendReports:[]});
 function migrate(o){
  if(!o)return def();
  if(o.history||o.current){const ts=(o.history||[]).slice();if(o.current&&!ts.find(t=>t.id===o.current.id))ts.push(o.current);o.tournaments=o.tournaments||ts;delete o.history;delete o.current;}
  o.adminPin=o.adminPin||null;
- o.players=o.players||[];o.tournaments=o.tournaments||[];o.bets=o.bets||[];o.perksLog=o.perksLog||[];o.bank=o.bank||{};o.pairs=o.pairs||{};
+ o.players=o.players||[];o.tournaments=o.tournaments||[];o.tournaments.forEach(t=>{t.achievements=t.achievements||[];t.matches=t.matches||[];});o.weekendReports=o.weekendReports||[];o.bets=o.bets||[];o.perksLog=o.perksLog||[];o.bank=o.bank||{};o.pairs=o.pairs||{};
  o.tournaments.forEach(t=>{
   if(!t.balance)t.balance='fair';
   t.teams=t.teams||[];t.matches=t.matches||[];t.groups=t.groups||[];t.scores=t.scores||{};
-  if(isRacket(t.sport)&&(!t.racketFormat||t.racketFormat==='onegame'))t.racketFormat='bo3games';
+  if(isRacket(t.sport)){
+   if(t.sport==='pingpong'){
+    if(!['ppBest5','ppBest7','pp21'].includes(t.racketFormat))t.racketFormat='ppBest5';
+   }else if(!['bo3games','classic'].includes(t.racketFormat)||t.racketFormat==='onegame')t.racketFormat='bo3games';
+  }
   if(isRacket(t.sport))t.goldenPoint=false;
   t.matches.forEach(m=>{
    if(m.sets&&!Array.isArray(m.sets))m.sets=Object.values(m.sets);
@@ -383,7 +423,10 @@ function migrate(o){
  return o;
 }
 let S=load();
-if(S.draft&&S.draft.racketFormat==='onegame')S.draft.racketFormat='bo3games';
+if(S.draft){
+ if(S.draft.sport==='pingpong'&&!['ppBest5','ppBest7','pp21'].includes(S.draft.racketFormat))S.draft.racketFormat='ppBest5';
+ if(S.draft.sport!=='pingpong'&&S.draft.racketFormat==='onegame')S.draft.racketFormat='bo3games';
+}
 let meId=localStorage.getItem(LS_ME)||null;
 let guestMode=localStorage.getItem(LS_GUEST)==='1';
 let isAdmin=localStorage.getItem(LS_ADMIN)==='1';
@@ -553,7 +596,13 @@ const mk=o=>Object.assign({id:uid(),stage:'g',grp:0,round:0,a:null,b:null,srcA:n
 function ensureBank(){S.players.forEach(p=>{if(S.bank[p.id]==null)S.bank[p.id]=100;});}
 
 /* ===== Motor de Pádel y Tenis (Sets, 15/30/40/AD y Tie-break) ===== */
-const racketFmt=t=>RACKET_FORMATS[(t&&t.racketFormat)||'classic']||RACKET_FORMATS.classic;
+const racketFmt=t=>{
+ const sp=t&&t.sport;
+ const allowed=racketFormatsForSport(sp);
+ const key=allowed.includes(t&&t.racketFormat)?t.racketFormat:allowed[0];
+ return RACKET_FORMATS[key]||RACKET_FORMATS.classic;
+};
+const isPingPong=t=>!!t&&t.sport==='pingpong'&&!!racketFmt(t).pingpong;
 function racketSetsWon(sets){
  let sa=0,sb=0;
  (sets||[]).forEach(s=>{if(s.a>s.b)sa++;else if(s.b>s.a)sb++;});
@@ -599,12 +648,17 @@ function cloneRS(rs){
 }
 function racketCheckMatch(t,rs){
  const fmt=racketFmt(t);
+ if(fmt.pingpong){
+  const {sa,sb}=racketSetsWon(rs.sets);
+  if(sa>=fmt.setsToWin||sb>=fmt.setsToWin){rs.finished=true;play('whistle');}
+  return;
+ }
  if(fmt.shortMode){
   if(rs.ga>=2||rs.gb>=2){rs.finished=true;play('whistle');}
   return;
  }
  const {sa,sb}=racketSetsWon(rs.sets);
- if(sa>=fmt.setsToWin||sb>=fmt.setsToWin){
+ if(sa>=fmt.setsToWin||sb>=fmt.sets){
   rs.finished=true;
   play('whistle');
  }else if(fmt.superTb&&sa===1&&sb===1){
@@ -631,6 +685,27 @@ function racketAddPoint(t,rs,side){
  if(M.hist.length>150)M.hist.shift();
  if(side==='a')rs.pa++;else rs.pb++;
  const fmt=racketFmt(t);
+
+ // PING-PONG: cada peloteo suma exactamente 1 punto; no hay 15/30/40.
+ if(fmt.pingpong){
+  const target=fmt.pointsToWin||11;
+  const winA=rs.pa>=target&&rs.pa-rs.pb>=2;
+  const winB=rs.pb>=target&&rs.pb-rs.pa>=2;
+  if(winA||winB){
+   rs.sets.push({a:rs.pa,b:rs.pb});
+   if(winA)rs.ga++;else rs.gb++;
+   rs.pa=0;rs.pb=0;
+   if(fmt.setsToWin===1){
+    rs.finished=true;
+    play('whistle');
+   }else{
+    racketCheckMatch(t,rs);
+    if(!rs.finished)toast('🏓 ¡Set ganado! '+rs.ga+'-'+rs.gb);
+   }
+  }
+  return;
+ }
+
  if(fmt.shortMode){
   const winA=rs.pa>=4&&rs.pa-rs.pb>=2;
   const winB=rs.pb>=4&&rs.pb-rs.pa>=2;
@@ -671,7 +746,7 @@ function racketAddPoint(t,rs,side){
  else if(winB){play('moneda');racketCompleteGame(t,rs,'b');}
 }
 function racketAddGameDirect(t,rs,side){
- if(rs.finished||rs.isTb||rs.isSuperTb)return;
+ if(rs.finished||rs.isTb||rs.isSuperTb||isPingPong(t))return;
  M.hist.push(cloneRS(rs));
  if(M.hist.length>150)M.hist.shift();
  play('moneda');
@@ -1073,7 +1148,7 @@ function after(t){
  if(champ&&t.status!=='done')finish(t,champ);
 }
 function finish(t,cid){
- t.status='done';t.champion=cid;t.finishedAt=Date.now();t.podium=podium(t);t.awards=awards(t);
+ t.status='done';t.champion=cid;t.finishedAt=Date.now();t.podium=podium(t);t.awards=awards(t);t.achievements=buildTournamentBadges(t);
  if(t.mode==='strokes')settleOutrightBets(t);
  const tIdx=S.tournaments.findIndex(x=>x.id===t.id);
  syncPaths([['tournaments/'+tIdx,t],['bets',S.bets]]);
@@ -1086,13 +1161,13 @@ function commitMatchResult(t,m,sa,sb,sets){
  const dep=t.matches.find(x=>x.srcA===m.id||x.srcB===m.id),oldW=winnerOf(m);
  const newW=sa>sb?m.a:sb>sa?m.b:null;
  if(dep&&dep.done&&oldW!==newW){toast('El siguiente partido ya se jugó: bórralo primero');return false;}
- m.sa=sa;m.sb=sb;m.sets=sets||null;m.live=null;m.done=true;
+ m.sa=sa;m.sb=sb;m.sets=sets||null;m.live=null;m.done=true;m.achievement=buildMatchBadge(t,m);
  if(m.stage==='k')propagate(t,m);
  settleBets(m);closeModal();after(t);
  const tIdx=S.tournaments.findIndex(x=>x.id===t.id);
  syncPaths([['tournaments/'+tIdx,t],['bets',S.bets]]);
  render();
- if(t.status!=='done')toast('Resultado guardado');
+ if(t.status!=='done')toast(m.achievement?'🏅 '+m.achievement.title+' · '+m.achievement.prize:'Resultado guardado');
  return true;
 }
 function saveScore(){
@@ -1201,7 +1276,7 @@ function vPlayers(){
    <div class="av" data-a="${clickAction}" data-id="${p.id}">${esc(p.emoji)}</div>
    <div class="pi" data-a="${clickAction}" data-id="${p.id}">
     <b>${esc(p.name)} ${p.pin?'🔒':''} ${meId===p.id?'<span class="tag">Tú</span>':''}</b>
-    <small>Torneos ganados ${s.tw} · PJ ${s.pj} · V ${s.w}</small>
+    <small>Torneos ganados ${s.tw} · PJ ${s.pj} · V ${s.w} · XP ${playerExperience(p.id).toFixed(1)}</small>
    </div>
    <button class="lvl" style="--c:${L.c}" data-a="cycleR" data-id="${p.id}"><span>${L.icon}</span><b>${L.pts} pt${L.pts>1?'s':''}</b></button>
    <label class="sw"><input type="checkbox" data-c="avail" data-id="${p.id}" ${p.on?'checked':''}><i></i></label>
@@ -1210,6 +1285,31 @@ function vPlayers(){
  return `<div class="card"><div class="row"><div class="sp"><h3 style="margin:0">Plantilla</h3><div class="mu sm">${act.length} disponibles de ${S.players.length}${isAdmin?' · 👑 Modo Admin':''}</div></div><button class="btn pri" data-a="newP">${ic('plus')} Jugador</button></div>
   ${S.players.length?`<div class="btns" style="margin-top:12px"><button class="btn" data-a="allOn">Todos disponibles</button><button class="btn" data-a="allOff">Ninguno</button></div>`:''}</div>
   ${S.players.length?list+`<div class="mu sm" style="text-align:center;margin-top:8px">${isAdmin?'👑 Admin: toca cualquier jugador para editar, recargar cadenitas o eliminar':'Toca cualquier jugador para ver sus estadísticas o enviarle cadenitas'}</div>`:`<div class="empty">${ic('users',44)}Aún no hay jugadores.<br>Añade a tu pandilla y ponles nivel.${isAdmin?`<br><br><button class="btn" data-a="demo">Cargar 8 jugadores de ejemplo</button>`:''}</div>`}`;
+}
+
+
+/* Logros vinculados a un jugador y selección de sus 3 insignias públicas */
+function playerAchievements(pid){
+ const out=[];
+ (S.tournaments||[]).forEach(t=>{
+  const group=tournamentAchievementsByPlayer(t).find(g=>g.player.id===pid);
+  (group?.items||[]).forEach(a=>out.push({key:a.key,tier:a.tier,title:a.title,prize:a.prize,kind:a.source==='Partido'?'Partido':'Torneo',desc:a.desc,tname:t.name,when:a.at||t.finishedAt||0}));
+ });
+ const rank={legendary:0,epic:1,special:2,common:3};
+ return out.sort((a,b)=>(rank[a.tier]??4)-(rank[b.tier]??4)||b.when-a.when);
+}
+function featuredAchievementsHTML(p,isSelf){
+ const all=playerAchievements(p.id);
+ const selected=(p.featuredAchievements||[]).filter(k=>all.some(a=>a.key===k)).slice(0,3);
+ const featured=selected.map(k=>all.find(a=>a.key===k)).filter(Boolean);
+ return `<div class="hr"></div>
+  <div class="row"><div class="sp"><div class="lbl" style="margin:0">🏅 Escaparate de logros</div><div class="mu sm">${featured.length}/3 insignias destacadas</div></div></div>
+  ${featured.length?`<div class="ach-grid" style="margin-top:10px">${featured.map(a=>achCard(a)).join('')}</div>`:`<div class="bal nu" style="margin:10px 0">${isSelf?'Elige hasta tres logros para presumir delante de tus rivales.':'Este jugador todavía no ha elegido sus insignias.'}</div>`}
+  ${isSelf?`<div class="lbl">Tus tres insignias públicas</div>
+   ${all.length?`<div class="ach-pick-list">${all.map(a=>`<label class="ach-pick"><input type="checkbox" data-c="featuredAch" data-id="${esc(a.key)}" ${selected.includes(a.key)?'checked':''} ${!selected.includes(a.key)&&selected.length>=3?'disabled':''}><span class="ach-card ${a.tier} unlocked"><span class="ach-rarity">${esc(a.tier||'Común')} · ${esc(a.kind)}</span><span class="ach-name">${esc(a.title)}</span>${a.prize?`<span class="ach-name" style="font-size:12px">🎁 ${esc(a.prize)}</span>`:''}<span class="ach-desc">${esc(a.desc||'')} · ${esc(a.tname)}</span></span></label>`).join('')}</div>`:`<div class="empty">Cuando consigas logros, podrás escoger aquí tus tres favoritos.</div>`}
+  `:''}
+  <div class="lbl" style="margin-top:14px">Todos los logros conseguidos · ${all.length}</div>
+  ${all.length?`<div class="ach-grid">${all.map(a=>achCard(a)).join('')}</div>`:`<div class="empty">Todavía no ha desbloqueado ningún logro.</div>`}`;
 }
 
 /* Ficha pública de estadísticas */
@@ -1228,7 +1328,7 @@ function viewPlayerModal(){
    <div class="av" style="width:58px;height:58px;font-size:32px">${esc(p.emoji)}</div>
    <div class="sp">
     <h3 style="margin:0">${esc(p.name)} ${isSelf?'<span class="tag">Tú</span>':''}</h3>
-    <div class="mu sm">${L.icon} ${L.name} · Saldo: <b>${S.bank[p.id]} ⛓️</b></div>
+    <div class="mu sm">${L.icon} ${L.name} · XP: <b>${playerExperience(p.id).toFixed(1)}</b> · Saldo: <b>${S.bank[p.id]} ⛓️</b></div>
    </div>
   </div>
   <div class="stat-grid">
@@ -1239,6 +1339,7 @@ function viewPlayerModal(){
   <div class="bal nu" style="margin:8px 0">
    ${topVictim?`🎯 Víctima favorita: <b>${esc(topVictim.emoji+' '+topVictim.name)}</b> (${pl(topWins,'victoria','victorias')})`:'Aún no tiene victorias registradas frente a rivales'}
   </div>
+  ${featuredAchievementsHTML(p,isSelf)}
   ${!isSelf && curMe?`<button class="btn gold blk" style="margin-top:8px" data-a="giftOpen" data-id="${p.id}">⛓️ Regalar cadenitas a ${esc(p.name)}</button>`:''}
   ${isSelf?`
    <div class="hr"></div>
@@ -1337,8 +1438,8 @@ function vWizard(){
   <div class="lbl">Modo de competición</div>
   ${allowedModes.map(k=>`<button class="opt ${d.mode===k?'on':''}" data-a="dMode" data-id="${k}"><b>${MODES[k].n}</b><small>${MODES[k].d}</small></button>`).join('')}
   ${isRacketSport?`
-   <div class="lbl">Formato de sets (${d.sport==='padel'?'Pádel':'Tenis'})</div>
-   ${Object.keys(RACKET_FORMATS).map(k=>`<button class="opt ${rkFmt===k?'on':''}" data-a="dRacketFmt" data-id="${k}"><b>${RACKET_FORMATS[k].n}</b><small>${RACKET_FORMATS[k].d}</small></button>`).join('')}
+   <div class="lbl">Formato de sets (${d.sport==='padel'?'Pádel':d.sport==='pingpong'?'Ping-pong':'Tenis'})</div>
+   ${racketFormatsForSport(d.sport).map(k=>`<button class="opt ${rkFmt===k?'on':''}" data-a="dRacketFmt" data-id="${k}"><b>${RACKET_FORMATS[k].n}</b><small>${RACKET_FORMATS[k].d}</small></button>`).join('')}
   `:''}
   ${isGolfSport?`
    <div class="lbl">Número de hoyos (elige o pon los que quieras)</div>
@@ -1380,7 +1481,7 @@ function vList(){
    }
    const d=t.matches.filter(m=>m.done).length,tot=t.matches.length;
    const rkTxt=isRacket(t.sport)?' · '+racketFmt(t).n:'';
-   return `<div class="card" data-a="open" data-id="${t.id}"><div class="row"><div class="sp"><h3 style="margin:0">${isRacket(t.sport)?'🎾 ':''}${esc(t.name)}</h3><div class="mu sm">${esc(t.sportName||'')} · ${MODES[t.mode].n}${rkTxt} · ${t.teams.length} equipos de ${t.size}${showR(t)?'':' · Aleatorio'}</div></div><span class="tag">${d}/${tot}</span></div><div class="prog"><i style="width:${tot?d/tot*100:0}%"></i></div></div>`;
+   return `<div class="card" data-a="open" data-id="${t.id}"><div class="row"><div class="sp"><h3 style="margin:0">${isRacket(t.sport)?(t.sport==='pingpong'?'🏓 ':'🎾 '):''}${esc(t.name)}</h3><div class="mu sm">${esc(t.sportName||'')} · ${MODES[t.mode].n}${rkTxt} · ${t.teams.length} equipos de ${t.size}${showR(t)?'':' · Aleatorio'}</div></div><span class="tag">${d}/${tot}</span></div><div class="prog"><i style="width:${tot?d/tot*100:0}%"></i></div></div>`;
   }).join(''):`<div class="empty">${ic('trophy',44)}No hay torneos ni recorridos en curso.<br>Crea uno nuevo; puedes llevar varios a la vez.</div>`}
   ${dn?`<div class="mu sm" style="text-align:center">Los terminados están en Historial.</div>`:''}`;
 }
@@ -1397,7 +1498,7 @@ function vLive(){
  const dn=isGolf?golfLeaderboard(t).filter(r=>r.complete).length:t.matches.filter(m=>m.done).length;
  const tot=isGolf?t.teams.length:t.matches.length;
  const rkMeta=isRk?` · ${racketFmt(t).n}`:'';
- let h=`<button class="back" data-a="toList">${ic('back')} Torneos</button><div class="card"><div class="row"><div class="sp"><h3 style="margin:0">${isGolf?'⛳ ':isRk?'🎾 ':''}${esc(t.name)}</h3><div class="mu sm">${esc(t.sportName||'')} · ${MODES[t.mode].n}${isGolf?' ('+(t.holes||9)+' hoyos)':rkMeta}</div></div><button class="btn sm2" data-a="newT">${ic('plus',16)} Nuevo</button></div><div class="prog"><i style="width:${tot?dn/tot*100:0}%"></i></div><div class="mu sm" style="margin-top:6px">${isGolf?`${dn}/${tot} tarjetas completadas · Gana quien menos golpes haga`:`${dn}/${tot} partidos${t.mode==='mixed'&&t.phase==='groups'?' · fase de grupos':''}${t.mode==='mixed'&&t.phase==='playoff'?' · fase final':''}`}</div></div>`;
+ let h=`<button class="back" data-a="toList">${ic('back')} Torneos</button><div class="card"><div class="row"><div class="sp"><h3 style="margin:0">${isGolf?'⛳ ':isRk?(t.sport==='pingpong'?'🏓 ':'🎾 '):''}${esc(t.name)}</h3><div class="mu sm">${esc(t.sportName||'')} · ${MODES[t.mode].n}${isGolf?' ('+(t.holes||9)+' hoyos)':rkMeta}</div></div><button class="btn sm2" data-a="newT">${ic('plus',16)} Nuevo</button></div><div class="prog"><i style="width:${tot?dn/tot*100:0}%"></i></div><div class="mu sm" style="margin-top:6px">${isGolf?`${dn}/${tot} tarjetas completadas · Gana quien menos golpes haga`:`${dn}/${tot} partidos${t.mode==='mixed'&&t.phase==='groups'?' · fase de grupos':''}${t.mode==='mixed'&&t.phase==='playoff'?' · fase final':''}`}</div></div>`;
  if(t.status==='done'){const x=tm(t,t.champion);h+=`<div class="card mv"><div class="row"><div style="color:#facc15">${ic('trophy',32)}</div><div class="sp"><b>${isGolf?'Ganador del recorrido':'Campeones'}: ${esc(x.name)}</b><div class="mu sm">${esc(namesOf(x))}</div></div></div><div class="btns" style="margin-top:12px"><button class="btn cyan" data-a="champ" data-id="${t.id}">Ver tarjeta</button>${isAdmin?`<button class="btn" style="background:rgba(255,255,255,.15);color:#fff;border:0" data-a="reopen">${ic('undo',16)} Reabrir</button>`:''}</div></div>`;}
  h+=`<div class="stab">${views.map(v=>`<button class="${S.ui.tview===v[0]?'on':''}" data-a="tv" data-id="${v[0]}">${v[1]}</button>`).join('')}</div>`;
  const v=S.ui.tview;
@@ -1505,7 +1606,7 @@ function gamesHTML(t){
   }else if(rk&&m.live){
    center=`<span class="live-tag">EN VIVO</span><span class="gs-sub">${esc(formatLiveMini(t,m.live))}</span>`;
   }
-  return `<div class="gm ${m.done?'':'pend'}" data-a="match" data-id="${m.id}"><div class="gt">${esc(tn(t,m.a))}</div><div class="gs ${m.done?'':'v'}">${center}</div><div class="gt r">${esc(tn(t,m.b))}</div></div>`;
+  return `<div class="gm ${m.done?'':'pend'}" data-a="match" data-id="${m.id}"><div class="gt">${esc(tn(t,m.a))}</div><div class="gs ${m.done?'':'v'}">${center}</div><div class="gt r">${esc(tn(t,m.b))}</div></div>${m.done?achMatchReview(t,m):''}`;
  }).join('')).join('');
 }
 function bracketHTML(t){
@@ -1563,9 +1664,65 @@ function scoreModal(){
 }
 
 /* ===== Modal de Marcador de Pádel y Tenis (15/30/40/AD + Tie-Break + Sets) ===== */
+function pingPongScoreModal(t,m,A,B,fmt,rs){
+ const setWins=racketSetsWon(rs.sets), currentA=rs.pa,currentB=rs.pb;
+ const totalCols=Math.max(1,fmt.setsToWin);
+ const status=rs.finished
+  ? `<div class="tb-badge fin">🏆 Partido completado · Gana <b>${esc(setWins.sa>=fmt.setsToWin?A.name:B.name)}</b></div>`
+  : `<div class="tb-badge ${currentA>=10&&currentB>=10?'deuce':'tb'}">🏓 ${fmt.pointsToWin===21?'A 21 puntos':'Set a 11 puntos'} · ${currentA===10&&currentB===10?'10-10: ventaja de 2':'Cada peloteo = 1 punto'}</div>`;
+ const setCells=(side)=>Array.from({length:totalCols},(_,i)=>{
+  const set=rs.sets[i];
+  if(set)return `<td class="r-set">${set[side]}</td>`;
+  if(!rs.finished&&i===rs.sets.length)return `<td class="r-set cur">${side==='a'?currentA:currentB}</td>`;
+  return `<td class="r-set" style="opacity:.35">-</td>`;
+ }).join('');
+ const bestLabel=fmt.pointsToWin===21?'A 21 puntos':`Al mejor de ${fmt.setsToWin===3?5:7} sets · sets a 11`;
+ const body=`
+  <div class="racket-board">
+   <table class="rk-tb">
+    <thead><tr><th class="tl">Jugador / Pareja</th><th>Sets</th>${Array.from({length:totalCols},(_,i)=>`<th>S${i+1}</th>`).join('')}<th>Pts</th></tr></thead>
+    <tbody>
+     <tr><td class="tnm">${esc(A.name)}<small>${esc(namesOf(A))}</small></td><td class="r-sets-tot">${setWins.sa}</td>${setCells('a')}<td class="r-pt">${rs.finished?'—':currentA}</td></tr>
+     <tr><td class="tnm">${esc(B.name)}<small>${esc(namesOf(B))}</small></td><td class="r-sets-tot">${setWins.sb}</td>${setCells('b')}<td class="r-pt">${rs.finished?'—':currentB}</td></tr>
+    </tbody>
+   </table>
+  </div>
+  ${status}
+  <div class="rk-pad">
+   <div class="rk-side">
+    <div class="rn">${esc(A.name)}</div>
+    <div class="pt-big">${rs.finished?setWins.sa:currentA}</div>
+    <button class="pt-btn" data-a="rkPt" data-s="a" ${rs.finished?'disabled':''}>+ Punto</button>
+   </div>
+   <div class="rk-side">
+    <div class="rn">${esc(B.name)}</div>
+    <div class="pt-big">${rs.finished?setWins.sb:currentB}</div>
+    <button class="pt-btn" data-a="rkPt" data-s="b" ${rs.finished?'disabled':''}>+ Punto</button>
+   </div>
+  </div>
+  <div class="btns" style="margin-bottom:8px">
+   <button class="btn sm2" data-a="rkUndo" ${M.hist.length?'':'disabled'}>${ic('undo',15)} Deshacer punto</button>
+   <button class="btn sm2" data-a="rkReset">Reiniciar marcador</button>
+  </div>
+  ${M.coin?`<div class="bal ok" style="margin:6px 0">Saca: ${esc(M.coin)}</div>`:''}
+  <div class="btns" style="margin-top:8px">
+   <button class="btn" data-a="coinDraw">${ic('coin')} Sorteo saque</button>
+   ${rs.finished?`<button class="btn pri" data-a="saveRacketScore">Guardar resultado</button>`:`<button class="btn cyan" data-a="saveRacketLive">Guardar en curso</button>`}
+  </div>`;
+ return `<div class="sheetbar"></div>
+  <div class="row" style="margin-bottom:10px">
+   <div class="sp"><h3 style="margin:0">🏓 ${esc(mLabel(t,m))}</h3><div class="mu sm">${esc(fmt.n)} · ${bestLabel}</div></div>
+   <span class="tag">${esc(t.sportName)}</span>
+  </div>
+  ${body}
+  <button class="btn blk" style="margin-top:8px" data-a="closeM">Cerrar</button>
+  ${m.done||m.live?`<button class="btn red blk" style="margin-top:8px" data-a="clearScore">Borrar resultado</button>`:''}`;
+}
+
 function racketScoreModal(){
  const t=cur(),m=t.matches.find(x=>x.id===M.id),A=tm(t,m.a),B=tm(t,m.b);
  const fmt=racketFmt(t),rs=M.rs;
+ if(fmt.pingpong)return pingPongScoreModal(t,m,A,B,fmt,rs);
  const {sa,sb}=racketSetsWon(rs.sets);
  const [la,lb]=ptLabels(rs.pa,rs.pb,rs.isTb,rs.isSuperTb,false);
  const maxCols=fmt.shortMode?0:3;
@@ -1731,9 +1888,38 @@ function racketScoreModal(){
   ${m.done||m.live?`<button class="btn red blk" style="margin-top:8px" data-a="clearScore">Borrar resultado</button>`:''}`;
 }
 
+function tournamentAchievementsByPlayer(t){
+ const records=[];
+ (t.matches||[]).forEach((m,mi)=>{if(m.done&&m.achievement)records.push({a:m.achievement,key:`${t.id}:m:${m.id||mi}`,source:'Partido'});});
+ (t.achievements||[]).forEach((a,ai)=>records.push({a,key:`${t.id}:t:${ai}`,source:'Torneo'}));
+ const grouped=new Map(),rank={legendary:0,epic:1,special:2,common:3};
+ records.forEach(({a,key,source})=>{
+  const team=(t.teams||[]).find(x=>x.id===a.unit);if(!team)return;
+  (team.pl||[]).forEach(player=>{
+   if(!player||!player.id)return;
+   if(!grouped.has(player.id))grouped.set(player.id,{player,items:[]});
+   const g=grouped.get(player.id);
+   if(!g.items.some(x=>x.key===key))g.items.push(Object.assign({},a,{key,source,tname:t.name}));
+  });
+ });
+ // Tope global por persona y torneo: se conservan primero los de mayor rareza.
+ // En caso de empate, prevalecen los desbloqueados más recientemente.
+ return [...grouped.values()].map(g=>{
+  g.items.sort((a,b)=>(rank[a.tier]??4)-(rank[b.tier]??4)||(Number(b.at)||0)-(Number(a.at)||0));
+  g.items=g.items.slice(0,3);
+  return g;
+ }).filter(g=>g.items.length).sort((a,b)=>a.player.name.localeCompare(b.player.name,'es'));
+}
+function tournamentAchievementCards(t){
+ const groups=tournamentAchievementsByPlayer(t);
+ if(!groups.length)return '';
+ return `<div class="card" style="margin-top:12px"><div class="lbl" style="margin-top:0">🏅 Logros desbloqueados en este torneo</div>${groups.map(g=>`<div style="margin-top:12px"><div class="row" style="margin-bottom:7px"><b class="sp">${esc(g.player.emoji||'')} ${esc(g.player.name)}</b><span class="tag">${g.items.length} logro(s)</span></div><div class="ach-grid">${g.items.map(a=>achCard(Object.assign({},a,{kind:a.source+' · '+(a.kind||'Reconocimiento')}))).join('')}</div></div>`).join('<div class="hr"></div>')}</div>`;
+}
+
 function champHTML(t){
  const x=tm(t,t.champion);if(!x)return '';
  return `<div class="champ"><div class="trophy">${ic('trophy',84)}</div><div class="ct">CAMPEONES</div><div class="cn">${esc(x.name)}</div><div class="cp">${(x.pl||[]).map(p=>`<div>${esc(p.emoji)} ${esc(p.name)}</div>`).join('')}</div>${showR(t)?`<div class="cl">Nivel medio ${x.avg.toFixed(1)}</div>`:'<div style="height:10px"></div>'}${(t.awards||[]).filter(a=>a.team===t.champion).map(a=>`<span class="aw">${esc(a.t)}</span>`).join('')}<div class="cs" style="margin-top:12px">${esc(t.name)} · ${fecha(t.finishedAt||Date.now())}</div></div>
+  ${tournamentAchievementCards(t)}
   <div class="cb"><button class="btn cyan" data-a="shareImg">${ic('share',16)} Compartir</button><button class="btn" style="background:#16a34a;border:0;color:#fff" data-a="shareWA">WhatsApp</button><button class="btn" data-a="shot">${ic('cam',16)} Modo captura</button><button class="btn" data-a="closeM">Cerrar</button></div>`;
 }
 function vHist(){
@@ -1753,7 +1939,7 @@ function histModal(){
   ${(t.awards||[]).length?`<div class="lbl">Medallas</div>${t.awards.map(a=>`<div class="rk"><div class="sp"><b>${esc(a.t)}</b> · ${esc(tn(t,a.team))}<div class="mu sm">${esc(a.x)}</div></div></div>`).join('')}`:''}
   ${t.mode==='strokes'
    ?`<div class="lbl">Clasificación final</div>${golfLeaderboard(t).map((r,i)=>`<div class="rk"><div class="n">${i+1}</div><b class="sp">${esc(r.name)}</b><span class="tag">${r.total} golpes</span></div>`).join('')}`
-   :`<div class="lbl">Resultados</div>${ms.map(m=>`<div class="gm"><div class="gt">${esc(tn(t,m.a))}</div><div class="gs">${m.sa} - ${m.sb}${rk&&m.sets?`<span class="gs-sub">${esc(formatSetsStr(m.sets))}</span>`:''}</div><div class="gt r">${esc(tn(t,m.b))}</div></div>`).join('')}`
+   :`<div class="lbl">Resultados</div>${ms.map(m=>`<div class="gm"><div class="gt">${esc(tn(t,m.a))}</div><div class="gs">${m.sa} - ${m.sb}${rk&&m.sets?`<span class="gs-sub">${esc(formatSetsStr(m.sets))}</span>`:''}</div><div class="gt r">${esc(tn(t,m.b))}</div></div>${achMatchReview(t,m)}`).join('')}`
   }
   <div class="btns" style="margin-top:12px"><button class="btn gold" data-a="champ" data-id="${t.id}">Tarjeta</button><button class="btn" data-a="open" data-id="${t.id}">Abrir</button></div>
   <div class="btns" style="margin-top:8px">${isAdmin?`<button class="btn red" data-a="hDel" data-id="${t.id}">${ic('trash',16)} Borrar</button>`:'<div></div>'}<button class="btn" data-a="closeM">Cerrar</button></div>`;
@@ -1954,6 +2140,137 @@ function vExtras(){
   <div class="mu sm" style="text-align:center">Consejo: en Safari pulsa Compartir y «Añadir a pantalla de inicio» para usarla como app.</div>`;
 }
 
+
+/* ===== EXPERIENCIA DE TRAYECTORIA =====
+   La XP se calcula a partir de torneos terminados, por lo que también
+   reconstruye correctamente la trayectoria con el historial existente.
+   Común 0 · Especial 3 · Épico 8 · Legendario 15.
+*/
+const ACH_XP_THRESHOLDS={common:0,special:3,epic:8,legendary:15};
+function playerExperience(pid,extraTournament=null){
+ let xp=0;
+ (S.tournaments||[]).forEach(t=>{
+  if(t.status!=='done'||!t.finishedAt)return;
+  const played=(t.teams||[]).some(team=>(team.pl||[]).some(p=>p.id===pid));
+  if(played)xp+=achievementSportWeight(t.sport);
+ });
+ if(extraTournament&&extraTournament.status==='done'&&extraTournament.finishedAt&&!S.tournaments.some(t=>t.id===extraTournament.id)){
+  const played=(extraTournament.teams||[]).some(team=>(team.pl||[]).some(p=>p.id===pid));
+  if(played)xp+=achievementSportWeight(extraTournament.sport);
+ }
+ return Math.round(xp*10)/10;
+}
+function teamExperience(t,teamId,includeCurrent=false){
+ const team=tm(t,teamId);
+ if(!team||!team.pl||!team.pl.length)return 0;
+ return Math.min(...team.pl.map(p=>playerExperience(p.id,includeCurrent?t:null)));
+}
+function achievementTierUnlocked(t,teamId,tier,includeCurrent=false){
+ return teamExperience(t,teamId,includeCurrent)>=ACH_XP_THRESHOLDS[tier];
+}
+
+/* ===== SISTEMA DE LOGROS Y REVIEWS ===== */
+const ACH_RARITIES=[
+ {id:'common',name:'Común',count:30,color:'Gris / azul'},
+ {id:'special',name:'Especial',count:30,color:'Naranja'},
+ {id:'epic',name:'Épico',count:30,color:'Morado'},
+ {id:'legendary',name:'Legendario',count:5,color:'Arcoíris'}
+];
+const ACH_TITLES={
+ common:['El currante','La roca','El reloj suizo','El seguro de vida','El constante','El resistente','El especialista','El cumplidor','El competitivo','El veterano','El paciente','El luchador','El fiable','El incansable','El estratega','El trabajador','El superviviente','El aplicado','El regular','El todoterreno','El compañero ideal','El guerrero','El disciplinado','El oportunista','El de sangre fría','El muro','El optimista','El tapado','El serio candidato','El que nunca falla'],
+ special:['El matagigantes','La revelación','El verdugo','El francotirador','El cazador','El cirujano','El domador','El especialista en finales','El rompepronósticos','El rey del desempate','El aspirante','El dueño de la pista','El salvapartidos','El as bajo la manga','El estratega maestro','El golpe de autoridad','El muro infranqueable','El conquistador','El depredador','El líder silencioso','El ejecutor','El que da la campanada','El señor de las remontadas','El rival incómodo','El especialista en presión','El dominador','El imparable','El martillo','El hombre del momento','El rival a batir'],
+ epic:['El ave fénix','La apisonadora','El intocable','El invicto','El rey de la remontada','El titán','El señor del torneo','El verdugo de favoritos','El superviviente definitivo','El muro de hormigón','El depredador de finales','El dueño del destino','El campeón imposible','El as de ases','El estratega supremo','El corazón de acero','El conquistador absoluto','El fenómeno','El huracán','El coloso','El maestro de maestros','El elegido','El gigante silencioso','El rey de reyes','El ciclón','El implacable','El auténtico campeón','El dominador absoluto','El jugador franquicia','La leyenda emergente'],
+ legendary:['La leyenda del finde','La gesta imposible','El elegido','El invencible absoluto','El nombre que queda en la historia']
+};
+const ACH_PRIZES={
+ common:['Premio a la constancia','Premio al esfuerzo','Premio al juego limpio','Premio al compañerismo','Premio a la regularidad','Premio al oficio','Premio a la resistencia','Premio a la paciencia','Premio a la concentración','Premio al compromiso','Premio al trabajo en equipo','Premio a la deportividad','Premio al pundonor','Premio a la fiabilidad','Premio al espíritu competitivo','Premio a la adaptación','Premio a la perseverancia','Premio a la sangre fría','Premio al equilibrio','Premio a la entrega','Premio al talento silencioso','Premio al progreso','Premio a la veteranía','Premio a la inteligencia','Premio a la consistencia','Premio al sacrificio','Premio a la actitud','Premio al mérito','Premio al participante','Premio al buen rollo'],
+ special:['Premio a la sorpresa del torneo','Premio al mejor estreno','Premio al golpe de autoridad','Premio a la remontada','Premio al mejor final','Premio al matagigantes','Premio a la mejor estrategia','Premio al momento decisivo','Premio al mayor progreso','Premio a la actuación revelación','Premio al mejor desempate','Premio al rival más duro','Premio a la regularidad premium','Premio a la mejor defensa','Premio al ataque más eficaz','Premio al mejor compañero','Premio al espíritu ganador','Premio a la sangre fría','Premio al factor sorpresa','Premio al esfuerzo extra','Premio al dominio inesperado','Premio al mejor regreso','Premio al punto de inflexión','Premio al competidor total','Premio al mejor rendimiento','Premio al mejor duelo','Premio a la resiliencia','Premio al más decisivo','Premio al juego inteligente','Premio a la gran campanada'],
+ epic:['Premio al torneo perfecto','Premio a la remontada épica','Premio al dominio absoluto','Premio al invicto','Premio a la final legendaria','Premio a la gesta del torneo','Premio al campeón de campeones','Premio al matagigantes definitivo','Premio al rendimiento extraordinario','Premio a la hazaña imposible','Premio al muro impenetrable','Premio al desenlace histórico','Premio al golpe maestro','Premio a la resistencia titánica','Premio al duelo del año','Premio a la actuación monumental','Premio al espíritu indomable','Premio al triunfo heroico','Premio al dominio incontestable','Premio al superviviente','Premio al rey de la presión','Premio al talento excepcional','Premio a la final de infarto','Premio a la gesta colectiva','Premio al jugador total','Premio al equipo perfecto','Premio a la temporada de ensueño','Premio a la hazaña irrepetible','Premio al campeón indiscutible','Premio al momento eterno'],
+ legendary:['Premio a la leyenda del finde','Premio a la hazaña irrepetible','Premio al dominio legendario','Premio a la remontada imposible','Premio al campeón inmortal']
+};
+const achScope=t=>{
+ if(t.mode==='strokes'||t.sport==='golf')return 'individual';
+ const sizes=(t.teams||[]).map(x=>(x.pl||[]).length),mx=Math.max(1,...sizes);
+ return mx===1?'individual':mx===2?'parejas':'equipos';
+};
+const achUnitName=(t,id)=>{
+ const x=(t.teams||[]).find(z=>z.id===id);
+ return x?(x.pl||[]).map(p=>(p.emoji||'')+' '+p.name).join(' & ')||x.name:'Participante';
+};
+function achMetrics(t,id){
+ const ms=(t.matches||[]).filter(m=>m.done&&(m.a===id||m.b===id));
+ let wins=0,losses=0,forPts=0,against=0,close=0,largest=0;
+ ms.forEach(m=>{
+  const side=m.a===id,own=Number(side?m.sa:m.sb)||0,opp=Number(side?m.sb:m.sa)||0;
+  forPts+=own;against+=opp;largest=Math.max(largest,Math.abs(own-opp));
+  if(own>opp){wins++;if(own-opp===1)close++;}else if(own<opp)losses++;
+ });
+ return {played:ms.length,wins,losses,forPts,against,close,largest,rate:ms.length?wins/ms.length:0};
+}
+function achPick(list,seed){return list[Math.abs(seed)%list.length];}
+function buildMatchBadge(t,m){
+ const wid=winnerOf(m);if(!wid||m.a===m.b)return null;
+ const x=achMetrics(t,wid),margin=Math.abs((Number(m.sa)||0)-(Number(m.sb)||0));
+ // En un partido se usa la XP acumulada antes de cerrar el torneo actual.
+ const eligible=['legendary','epic','special','common'].find(tier=>achievementTierUnlocked(t,wid,tier,false))||'common';
+ const seed=x.wins*7+margin*3+(Number(m.sa)||0)+(Number(m.sb)||0);
+ const title=achPick(ACH_TITLES[eligible],seed),prize=achPick(ACH_PRIZES[eligible],seed*3+5);
+ const unitName=achUnitName(t,wid),scope=achScope(t);
+ const desc=margin===0?'Victoria en un duelo igualadísimo.':margin===1?'Victoria por la mínima: nervios de acero.':margin>=5?'Victoria contundente. Hoy no se aceptan preguntas.':'Victoria trabajada y bien merecida.';
+ return {tier:eligible,title,prize,kind:'Partido',unit:wid,unitName,scope,desc,at:Date.now(),score:`${m.sa}-${m.sb}`};
+}
+function buildTournamentBadges(t){
+ const out=[],scope=achScope(t);
+ (t.teams||[]).forEach((team,i)=>{
+  let met=achMetrics(t,team.id);
+  if(t.mode==='strokes'){
+   const lb=golfLeaderboard(t),pos=lb.findIndex(x=>x.id===team.id),r=lb[pos];
+   met={played:r&&r.played?r.played:0,wins:pos===0?1:0,losses:0,rate:pos===0?1:0,forPts:r?r.total:0,against:0,close:0,largest:0};
+  }
+  if(!met.played)return;
+  // El torneo recién terminado ya suma XP para desbloquear este reconocimiento.
+  const eligible=['legendary','epic','special','common'].find(tier=>achievementTierUnlocked(t,team.id,tier,true))||'common';
+  const seed=met.wins*5+met.played*3+met.forPts+i*7;
+  const context={unit:team.id,unitName:achUnitName(t,team.id),scope,desc:`${met.wins} victoria(s) en ${met.played} enfrentamiento(s).`,at:Date.now()};
+  out.push(Object.assign({tier:eligible,title:achPick(ACH_TITLES[eligible],seed),prize:achPick(ACH_PRIZES[eligible],seed*3+9),kind:'Título y premio'},context));
+ });
+ return out;
+}
+function achCard(a,extra=''){
+ return `<div class="ach-card ${a.tier||'common'} unlocked ${extra}"><div class="ach-rarity">${a.tier==='legendary'?'✦ ':''}${esc(a.tier||'Común')}</div><div class="ach-name">${esc(a.title||'Reconocimiento')}</div>${a.prize?`<div class="ach-name" style="font-size:12px;margin-top:0">🎁 ${esc(a.prize)}</div>`:''}<div class="ach-desc">${esc(a.kind||'Logro')} · ${esc(a.unitName||'')} · ${esc(a.desc||'')}</div></div>`;
+}
+function achMatchReview(t,m){
+ const a=m.achievement;if(!a)return '';
+ const tone={common:'Buen trabajo: se ha competido y se ha sumado historia.',special:'Actuación destacada. El rival ya está buscando la revancha.',epic:'Nivelazo. De esos partidos que se recuerdan en la sobremesa.',legendary:'Se acaba de escribir una página de leyenda rural.'}[a.tier];
+ return `<div class="ach-review"><div class="row"><b class="sp">🏅 ${esc(a.unitName)} · ${esc(a.title)}</b><span class="tag">${esc(a.tier)}</span></div><p>${esc(tone)} ${esc(a.prize||'')}</p></div>`;
+}
+function achTournamentReview(t){
+ const arr=t.achievements||[];if(!arr.length)return '';
+ return `<div class="lbl">🎖️ Reconocimientos del torneo</div><div class="ach-grid">${arr.map(a=>achCard(a)).join('')}</div>`;
+}
+function achWeekendReview(){
+ const reports=S.weekendReports||[],last=reports[reports.length-1]||null;
+ const since=last?(last.closedAt||0):Date.now()-7*86400000;
+ const recent=S.tournaments.filter(t=>t.status==='done'&&(t.finishedAt||t.createdAt||0)>since);
+ const chosen=last?S.tournaments.filter(t=>(last.tids||[]).includes(t.id)):recent;
+ const badges=chosen.flatMap(t=>(t.matches||[]).filter(m=>m.done&&m.achievement).map(m=>Object.assign({tname:t.name},m.achievement)).concat((t.achievements||[]).map(a=>Object.assign({tname:t.name},a))));
+ const legendary=badges.filter(a=>a.tier==='legendary');
+ const champions=chosen.map(t=>{const x=tm(t,t.champion);return x?`${x.name} (${t.name})`:null;}).filter(Boolean);
+ const lines=badges.slice().sort((a,b)=>({legendary:0,epic:1,special:2,common:3}[a.tier]-({legendary:0,epic:1,special:2,common:3}[b.tier]))).slice(0,6);
+ const title=last?'ÚLTIMO FINDE CERRADO':'VISTA PREVIA · ÚLTIMOS 7 DÍAS';
+ return `<div class="card mv"><div class="row"><div class="sp"><div class="mu sm" style="font-weight:800">${title}</div><h3 style="color:#fff;margin:3px 0">${chosen.length} competición(es) cerrada(s)</h3><div class="mu sm">${badges.length} reconocimientos · ${legendary.length} legendarios</div>${last?`<div class="mu sm">Cerrado el ${fecha(last.closedAt)}</div>`:''}</div><div style="font-size:34px">🏆</div></div><div class="hr" style="background:rgba(255,255,255,.2)"></div><b>Campeones:</b><div class="mu sm">${champions.map(esc).join(' · ')||'Sin campeones registrados'}</div>${isAdmin?`<button class="btn cyan blk" style="margin-top:12px" data-a="closeWeekend">🔒 Cerrar finde y guardar crónica</button>`:''}</div>${lines.length?`<div class="lbl">Momentazos del finde</div><div class="ach-grid">${lines.map(a=>achCard(a)).join('')}</div>`:'<div class="empty">Todavía no hay reconocimientos para este finde.</div>'}`;
+}
+function closeWeekend(){
+ if(!isAdmin){toast('Solo Admin puede cerrar el finde');return;}
+ const since=(S.weekendReports||[]).slice(-1)[0]?.closedAt||0;
+ const tids=S.tournaments.filter(t=>t.status==='done'&&(t.finishedAt||t.createdAt||0)>since).map(t=>t.id);
+ if(!tids.length){toast('No hay torneos nuevos terminados desde el último cierre');return;}
+ S.weekendReports=S.weekendReports||[];
+ S.weekendReports.push({id:uid(),closedAt:Date.now(),tids});
+ syncPaths([['weekendReports',S.weekendReports]]);
+ render();toast('🏆 Crónica del finde guardada');
+}
+
 /* ===== Render ===== */
 const NAV=[['players','users','Jugadores'],['torneo','trophy','Torneos'],['historial','award','Historial'],['apuestas','dice','Apuestas'],['extras','sliders','Extras']];
 const MAP={players:vPlayers,torneo:vTorneo,historial:vHist,apuestas:vApuestas,extras:vExtras};
@@ -2008,6 +2325,8 @@ function openChamp(id){M={type:'champ',tid:id};renderModal();}
 const A={
  tab(d){S.ui.tab=d.id;saveLocal();render();$('#app').scrollTop=0;},
  closeM(){closeModal();},
+ achTier(d){S.ui.achTier=d.v;saveLocal();render();},
+ closeWeekend(){closeWeekend();},
 
  /* Acciones de Portada / Bienvenida / Admin */
  openWelcome(){closeModal();W={mode:'list',pinTarget:null,pinVal:'',name:'',emoji:EMOJIS[ri(EMOJIS.length)],rating:3,pin:''};forceWelcome=true;renderWelcome();},
@@ -2200,12 +2519,13 @@ const A={
   S.draft.sport=d.id;
   if(d.id==='golf'){S.draft.mode='strokes';S.draft.size=1;S.draft.custom=false;}
   else if(S.draft.mode==='strokes'){S.draft.mode='ko';S.draft.size=2;}
+  if(isRacket(d.id))S.draft.racketFormat=d.id==='pingpong'?'ppBest5':'classic';
   S.draft.teams=null;saveLocal();render();
  },
  dSize(d){if(d.v==='c'){S.draft.custom=true;S.draft.size=Math.max(2,S.draft.size);}else{S.draft.custom=false;S.draft.size=+d.v;}S.draft.teams=null;saveLocal();render();},
  dStep(d){S.draft.size=Math.max(1,Math.min(11,S.draft.size+ +d.v));S.draft.teams=null;saveLocal();render();},
  dMode(d){S.draft.mode=d.id;S.draft.teams=null;saveLocal();render();},
- dRacketFmt(d){if(RACKET_FORMATS[d.id]){S.draft.racketFormat=d.id;S.draft.teams=null;saveLocal();render();}},
+ dRacketFmt(d){if(racketFormatsForSport(S.draft.sport).includes(d.id)){S.draft.racketFormat=d.id;S.draft.teams=null;saveLocal();render();}},
  dHoles(d){
   if(d.v==='c'){S.draft.customHoles=true;S.draft.holes=Math.max(1,S.draft.holes||9);}
   else{S.draft.customHoles=false;S.draft.holes=+d.v;}
@@ -2268,6 +2588,16 @@ const A={
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const f=A[el.dataset.a];if(f){e.preventDefault();f(el.dataset,e);}});
 document.addEventListener('change',e=>{const el=e.target.closest('[data-c]');if(!el)return;const c=el.dataset.c;
  if(c==='avail'){const p=P(el.dataset.id);p.on=el.checked;S.draft.teams=null;syncPlayer(p);render();}
+ else if(c==='featuredAch'){
+  const p=me();if(!p||!M||M.type!=='viewPlayer'||M.id!==p.id){el.checked=false;toast('Solo puedes editar tus propias insignias');return;}
+  p.featuredAchievements=Array.isArray(p.featuredAchievements)?p.featuredAchievements:[];
+  const key=el.dataset.id;
+  if(el.checked){
+   if(p.featuredAchievements.length>=3){el.checked=false;toast('Puedes destacar como máximo 3 logros');return;}
+   if(!p.featuredAchievements.includes(key))p.featuredAchievements.push(key);
+  }else p.featuredAchievements=p.featuredAchievements.filter(x=>x!==key);
+  syncPlayer(p);renderModal();
+ }
  else if(c==='setSound'){S.settings.sound=el.checked;saveLocal();if(el.checked)play('moneda');}
  else if(c==='setWake'){S.settings.wake=el.checked;saveLocal();wake(el.checked);}});
 document.addEventListener('input',e=>{const el=e.target.closest('[data-i]');if(!el)return;const i=el.dataset.i,v=el.value;
