@@ -32,7 +32,7 @@ textarea{min-height:90px;resize:none;font-size:13px}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
 h3,h4{margin:0 0 8px;font-weight:800;color:var(--tx)}h3{font-size:18px}h4{font-size:15px}
 .ic{flex:none;vertical-align:-4px}
-.big,.sc,.gs,.tmd,.tb,.pm,.odds,.ar{font-variant-numeric:tabular-nums}
+.big,.sc,.gs,.tmd,.tb,.pm,.odds,.ar,.pt-big,.rk-tb{font-variant-numeric:tabular-nums}
 
 /* PANTALLA DE BIENVENIDA / PORTADA */
 #welcome{position:fixed;inset:0;z-index:50;background:linear-gradient(160deg,#00106b 0%,#0026bd 55%,#001489 100%);color:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--sat) + 22px) 16px calc(28px + var(--sab));display:none}
@@ -121,7 +121,9 @@ h3,h4{margin:0 0 8px;font-weight:800;color:var(--tx)}h3{font-size:18px}h4{font-s
 .bal.ok{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}.bal.bad{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}.bal.nu{background:#f1f5f9;color:var(--mu)}
 .tw{overflow-x:auto}.tb{width:100%;border-collapse:collapse;font-size:12px}.tb th{color:var(--mu);font-weight:700;padding:5px 3px;text-align:center}.tb td{padding:9px 3px;text-align:center;border-top:1px solid var(--ln)}.tb td.t{text-align:left;font-weight:700;max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tb td.p{font-weight:900;color:var(--uefa-blue)}.tb tr.q td:first-child{box-shadow:inset 3px 0 var(--uefa-blue)}.tb tr.q td.t{color:var(--uefa-blue)}
 .gm{display:flex;align-items:center;gap:8px;padding:12px 10px;background:var(--c1);border:1px solid var(--ln);border-radius:14px;margin-bottom:6px}
-.gm.pend{border-left:4px solid var(--uefa-blue)}.gm .gt{flex:1;font-weight:700;font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gm .gt.r{text-align:right}.gm .gs{min-width:64px;text-align:center;font-weight:900;font-size:18px;color:var(--uefa-blue)}.gm .gs.v{font-size:12px;color:var(--mu);font-weight:700}
+.gm.pend{border-left:4px solid var(--uefa-blue)}.gm .gt{flex:1;font-weight:700;font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gm .gt.r{text-align:right}.gm .gs{min-width:74px;text-align:center;font-weight:900;font-size:18px;color:var(--uefa-blue);line-height:1.15}.gm .gs.v{font-size:12px;color:var(--mu);font-weight:700}
+.gs-sub{display:block;font-size:10px;font-weight:700;color:var(--mu);margin-top:2px;white-space:nowrap}
+.live-tag{display:inline-block;font-size:9px;font-weight:800;color:#065f46;background:#d1fae5;padding:1px 6px;border-radius:999px;margin-bottom:2px}
 
 /* CUADRO BLANCO Y GRIS CLARO IGUAL QUE LA WEB OFICIAL DE LA CHAMPIONS */
 .bk{overflow-x:auto;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;border-radius:16px;background:#eef2f8;border:1px solid var(--ln);padding:14px}
@@ -129,10 +131,13 @@ h3,h4{margin:0 0 8px;font-weight:800;color:var(--tx)}h3{font-size:18px}h4{font-s
 .rh{position:absolute;top:0;text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#475569;font-weight:800;padding-left:2px}
 .mc{position:absolute;background:#ffffff;border:1px solid #d5deed;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 6px rgba(15,23,42,.05)}
 .mc.play{border-color:var(--uefa-blue);box-shadow:0 3px 10px rgba(0,20,137,.12)}.mc.fin{border:1.5px solid var(--uefa-blue)}
-.tr{flex:1;display:flex;align-items:center;gap:6px;padding:0 10px;min-height:0}.tr+.tr{border-top:1px solid #f1f5f9}.tr .tn{flex:1;min-width:0}
+.tr{flex:1;display:flex;align-items:center;gap:5px;padding:0 9px;min-height:0}.tr+.tr{border-top:1px solid #f1f5f9}.tr .tn{flex:1;min-width:0}
 .tn b{display:block;font-size:12px;font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tn i{display:block;font-style:normal;font-size:10px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ar{font-size:10px;font-weight:800;color:var(--uefa-blue);background:#e0e7ff;padding:1px 6px;border-radius:5px;flex:none}
-.sc{font-weight:900;font-size:16px;min-width:18px;text-align:right;color:#0f172a}.tr.w .tn b,.tr.w .sc{color:var(--uefa-blue);font-weight:900}.tr.l{opacity:.5}.tr.tbd .tn b{color:#94a3b8;font-weight:500}
+.ar{font-size:10px;font-weight:800;color:var(--uefa-blue);background:#e0e7ff;padding:1px 5px;border-radius:5px;flex:none}
+.set-mini{display:inline-flex;gap:3px;font-size:10px;font-weight:700;color:#64748b;flex:none}
+.set-mini span{background:#f1f5f9;padding:1px 4px;border-radius:4px;min-width:15px;text-align:center}
+.tr.w .set-mini span{background:#e0e7ff;color:var(--uefa-blue)}
+.sc{font-weight:900;font-size:16px;min-width:16px;text-align:right;color:#0f172a}.tr.w .tn b,.tr.w .sc{color:var(--uefa-blue);font-weight:900}.tr.l{opacity:.5}.tr.tbd .tn b{color:#94a3b8;font-weight:500}
 .trophy-col{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#ffffff;border:1.5px solid #cbd5e1;border-radius:14px;padding:12px;text-align:center;box-shadow:0 4px 12px rgba(15,23,42,.06)}
 
 .sb{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;margin:8px 0 14px}
@@ -140,6 +145,41 @@ h3,h4{margin:0 0 8px;font-weight:800;color:var(--tx)}h3{font-size:18px}h4{font-s
 .big{font-size:64px;font-weight:900;line-height:1;margin:6px 0;color:var(--uefa-blue)}
 .pm{display:flex;gap:8px;justify-content:center}.pm button{width:60px;height:54px;border-radius:14px;font-size:30px;font-weight:700;background:#fff;border:1.5px solid var(--ln);color:var(--tx)}.pm button:active{background:var(--uefa-blue);color:#fff}
 .vs{font-weight:900;color:var(--mu);font-size:13px}
+
+/* MARCADOR DE PÁDEL Y TENIS (SETS + 15/30/40 + TIE-BREAK) */
+.racket-board{background:linear-gradient(155deg,#00106b 0%,#001ea8 60%,#001489 100%);color:#fff;border-radius:16px;padding:12px;margin:8px 0 12px;box-shadow:0 6px 18px rgba(0,20,137,.18)}
+.rk-tb{width:100%;border-collapse:collapse;font-size:13px}
+.rk-tb th{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.65);padding:3px 4px;text-align:center}
+.rk-tb th.tl{text-align:left}
+.rk-tb td{padding:7px 4px;text-align:center;border-top:1px solid rgba(255,255,255,.12);font-weight:800}
+.rk-tb td.tnm{text-align:left;max-width:135px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.rk-tb td.tnm small{display:block;font-size:10px;font-weight:500;color:rgba(255,255,255,.72);overflow:hidden;text-overflow:ellipsis}
+.rk-tb td.r-set{font-size:15px;color:#fff;opacity:.88}
+.rk-tb td.r-set.cur{background:rgba(255,255,255,.12);border-radius:6px;opacity:1}
+.rk-tb td.r-pt{font-size:20px;font-weight:900;color:var(--cyan);min-width:44px;background:rgba(0,229,255,.12);border-radius:8px}
+.rk-tb td.r-sets-tot{font-size:16px;font-weight:900;color:#facc15}
+.tb-badge{text-align:center;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:800;margin-bottom:10px}
+.tb-badge.tb{background:#fef3c7;color:#92400e;border:1px solid #fde68a}
+.tb-badge.gp{background:#fef08a;color:#713f12;border:1px solid #facc15}
+.tb-badge.deuce{background:#e0e7ff;color:var(--uefa-blue);border:1px solid #c7d2fe}
+.tb-badge.fin{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
+.rk-pad{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.rk-side{background:#f8fafc;border:1.5px solid var(--ln);border-radius:16px;padding:10px 8px;text-align:center}
+.rk-side .rn{font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-side .pt-big{font-size:44px;font-weight:900;line-height:1.05;color:var(--uefa-blue);margin:4px 0 8px}
+.rk-side .pt-btn{width:100%;padding:12px 8px;border-radius:12px;background:var(--uefa-blue);color:#fff;font-weight:800;font-size:14px;box-shadow:0 3px 8px rgba(0,20,137,.2)}
+.rk-side .pt-btn:active{transform:scale(.97)}
+.rk-side .gm-btn{width:100%;margin-top:6px;padding:7px 6px;border-radius:10px;background:#fff;border:1px solid var(--ln);font-weight:700;font-size:12px;color:var(--tx)}
+.mset-card{background:#f8fafc;border:1.5px solid var(--ln);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.mset-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.mset-row{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.mset-ctl{display:flex;align-items:center;justify-content:center;gap:8px}
+.mset-ctl button{width:38px;height:36px;border-radius:10px;background:#fff;border:1.5px solid var(--ln);font-size:20px;font-weight:800}
+.mset-ctl button:active{background:var(--uefa-blue);color:#fff}
+.mset-ctl b{font-size:24px;font-weight:900;color:var(--uefa-blue);min-width:26px;text-align:center}
+.mset-tb{margin-top:8px;padding-top:8px;border-top:1px dashed var(--ln-strong);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;color:#92400e}
+.mset-tb .mset-ctl button{width:30px;height:28px;font-size:15px}
+.mset-tb .mset-ctl b{font-size:16px;color:#92400e;min-width:20px}
 
 .champ{width:calc(100% - 28px);max-width:420px;margin:0 auto;padding:26px 18px;text-align:center;border-radius:26px;background:linear-gradient(160deg,#00106b 0%,#0026bd 50%,#001489 100%);color:#fff;border:2px solid var(--cyan);box-shadow:0 15px 35px rgba(0,0,0,.35);animation:pop .5s cubic-bezier(.2,1.3,.4,1)}
 @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
@@ -200,7 +240,7 @@ h3,h4{margin:0 0 8px;font-weight:800;color:var(--tx)}h3{font-size:18px}h4{font-s
 <!-- APP PRINCIPAL -->
 <div id="hd">
  <div id="logo">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55-.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55-.47.98-.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
   <b>COPA RURAL</b>
  </div>
  <div style="display:flex;align-items:center;gap:7px">
@@ -251,6 +291,11 @@ const SPORTS=[
  {id:'futbolin',name:'Futbolín'},
  {id:'otros',name:'Otros'}
 ];
+const isRacket=sp=>sp==='padel'||sp==='tenis';
+const RACKET_FORMATS={
+ bo3games:{n:'Juego corto · Al mejor de 3 juegos',setsToWin:2,shortMode:true,superTb:false,d:'Cada juego se cuenta 15/30/40/ventaja. Gana quien consiga 2 juegos (2-0 o 2-1).'},
+ classic:{n:'Juego clásico · A ganar 2 sets',setsToWin:2,superTb:false,d:'Al mejor de 3 sets. Cada set se gana a 6 juegos con 2 de diferencia; 6-6 tie-break a 7 puntos (dif. 2).'}
+};
 const PERKS=[
  {id:'redraw',icon:'🔄',name:'Re-sorteo de saque / campo',cost:30,desc:'Obliga a repetir el sorteo inicial de saque, campo o tee de salida.'},
  {id:'mulligan',icon:'🛡️',name:'Mulligan / Punto extra',cost:50,desc:'Repite un golpe malo en golf o fuerza punto de oro / bola extra.'},
@@ -267,7 +312,7 @@ const NAMES=['Los Pelotazos FC','Real Sociedad del Chorizo','Atlético de la Sie
 const GL='ABCD';
 const IC={
  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
- trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55-.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+ trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55-.47.98-.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
  award:'<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>',
  dice:'<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01" stroke-width="3"/>',
  sliders:'<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>',
@@ -312,22 +357,33 @@ async function verifyPin(stored,input){
   const hashed=await hashPin(clean);
   return stored===hashed;
  }
- // Compatibilidad con PINs antiguos en texto plano (se migran al entrar)
  return stored===clean;
 }
 
 /* ===== Estado, Perfil Personal y Admin ===== */
-const newDraft=()=>({sport:'padel',name:'',size:2,custom:false,mode:'ko',holes:9,customHoles:false,balance:'fair',teams:null,subs:[]});
+const newDraft=()=>({sport:'padel',name:'',size:2,custom:false,mode:'ko',racketFormat:'classic',goldenPoint:false,holes:9,customHoles:false,balance:'fair',teams:null,subs:[]});
 const def=()=>({v:3,adminPin:null,players:[],tournaments:[],draft:newDraft(),bank:{},bets:[],perksLog:[],pairs:{},settings:{sound:true,wake:false},ui:{tab:'torneo',tview:null,newT:false,curId:null}});
 function migrate(o){
  if(!o)return def();
  if(o.history||o.current){const ts=(o.history||[]).slice();if(o.current&&!ts.find(t=>t.id===o.current.id))ts.push(o.current);o.tournaments=o.tournaments||ts;delete o.history;delete o.current;}
  o.adminPin=o.adminPin||null;
  o.players=o.players||[];o.tournaments=o.tournaments||[];o.bets=o.bets||[];o.perksLog=o.perksLog||[];o.bank=o.bank||{};o.pairs=o.pairs||{};
- o.tournaments.forEach(t=>{if(!t.balance)t.balance='fair';t.teams=t.teams||[];t.matches=t.matches||[];t.groups=t.groups||[];t.scores=t.scores||{};});
+ o.tournaments.forEach(t=>{
+  if(!t.balance)t.balance='fair';
+  t.teams=t.teams||[];t.matches=t.matches||[];t.groups=t.groups||[];t.scores=t.scores||{};
+  if(isRacket(t.sport)&&(!t.racketFormat||t.racketFormat==='onegame'))t.racketFormat='bo3games';
+  if(isRacket(t.sport))t.goldenPoint=false;
+  t.matches.forEach(m=>{
+   if(m.sets&&!Array.isArray(m.sets))m.sets=Object.values(m.sets);
+   if(m.live){
+    m.live.sets=m.live.sets?(Array.isArray(m.live.sets)?m.live.sets:Object.values(m.live.sets)):[];
+   }
+  });
+ });
  return o;
 }
 let S=load();
+if(S.draft&&S.draft.racketFormat==='onegame')S.draft.racketFormat='bo3games';
 let meId=localStorage.getItem(LS_ME)||null;
 let guestMode=localStorage.getItem(LS_GUEST)==='1';
 let isAdmin=localStorage.getItem(LS_ADMIN)==='1';
@@ -438,7 +494,6 @@ function initFirebase(){
   rRef().on('value',snap=>{
    firebaseReady=true;
    const val=snap.val();
-   // No sobreescribir Firebase automáticamente con estado vacío si no hay datos locales reales
    if(!val){
     if(S.players.length||S.tournaments.length||S.adminPin)syncAllShared();
     else render();
@@ -466,7 +521,7 @@ const cur=()=>S.tournaments.find(t=>t.id===S.ui.curId)||null;
 const live=()=>S.tournaments.filter(t=>t.status!=='done');
 const done=()=>S.tournaments.filter(t=>t.status==='done');
 
-let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2400);}
+let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600);}
 
 /* ===== Audio ===== */
 let AC=null;
@@ -494,8 +549,185 @@ const showR=t=>t.balance!=='random';
 const lvPill=r=>`<em class="lv" style="--c:${LEVELS[r].c}">${r}</em>`;
 const winnerOf=m=>m.done?(m.sa>m.sb?m.a:m.sb>m.sa?m.b:null):null;
 const loserOf=m=>{const w=winnerOf(m);return w?(w===m.a?m.b:m.a):null;};
-const mk=o=>Object.assign({id:uid(),stage:'g',grp:0,round:0,a:null,b:null,srcA:null,srcB:null,sa:null,sb:null,done:false},o);
+const mk=o=>Object.assign({id:uid(),stage:'g',grp:0,round:0,a:null,b:null,srcA:null,srcB:null,sa:null,sb:null,sets:null,live:null,done:false},o);
 function ensureBank(){S.players.forEach(p=>{if(S.bank[p.id]==null)S.bank[p.id]=100;});}
+
+/* ===== Motor de Pádel y Tenis (Sets, 15/30/40/AD y Tie-break) ===== */
+const racketFmt=t=>RACKET_FORMATS[(t&&t.racketFormat)||'classic']||RACKET_FORMATS.classic;
+function racketSetsWon(sets){
+ let sa=0,sb=0;
+ (sets||[]).forEach(s=>{if(s.a>s.b)sa++;else if(s.b>s.a)sb++;});
+ return {sa,sb};
+}
+function formatSetsStr(sets){
+ if(!sets||!sets.length)return '';
+ if(sets.every(s=>s.shortGame)){
+  const a=sets.filter(s=>s.a>s.b).length,b=sets.filter(s=>s.b>s.a).length;
+  return `${a}-${b} juegos`;
+ }
+ return sets.map(s=>{
+  if(s.superTb)return `[${s.a}-${s.b}]`;
+  if(s.tbA!=null&&s.tbB!=null)return `${s.a}-${s.b}(${s.tbA}-${s.tbB})`;
+  return `${s.a}-${s.b}`;
+ }).join(' · ');
+}
+function ptLabels(pa,pb,isTb,isSuperTb,golden){
+ if(isTb||isSuperTb)return [String(pa),String(pb)];
+ const mp=['0','15','30','40'];
+ if(pa<3||pb<3)return [mp[Math.min(pa,3)],mp[Math.min(pb,3)]];
+ if(golden||pa===pb)return ['40','40'];
+ return pa>pb?['AD','40']:['40','AD'];
+}
+function formatLiveMini(t,rs){
+ if(!rs)return '';
+ const prev=(rs.sets||[]).map(s=>s.superTb?`[${s.a}-${s.b}]`:`${s.a}-${s.b}`);
+ const [la,lb]=ptLabels(rs.pa||0,rs.pb||0,rs.isTb,rs.isSuperTb,false);
+ if(rs.finished)return prev.join(' · ');
+ if(racketFmt(t).shortMode){return `${rs.ga||0}-${rs.gb||0} juegos (${la}-${lb})`;}
+ if(rs.isSuperTb)return [...prev,`STB ${la}-${lb}`].join(' · ');
+ return [...prev,`${rs.ga||0}-${rs.gb||0} (${la}-${lb})`].join(' · ');
+}
+function newRacketLive(){
+ return {sets:[],ga:0,gb:0,pa:0,pb:0,isTb:false,isSuperTb:false,finished:false};
+}
+function cloneRS(rs){
+ return {
+  sets:(rs.sets||[]).map(s=>Object.assign({},s)),
+  ga:rs.ga||0,gb:rs.gb||0,pa:rs.pa||0,pb:rs.pb||0,
+  isTb:!!rs.isTb,isSuperTb:!!rs.isSuperTb,finished:!!rs.finished
+ };
+}
+function racketCheckMatch(t,rs){
+ const fmt=racketFmt(t);
+ if(fmt.shortMode){
+  if(rs.ga>=2||rs.gb>=2){rs.finished=true;play('whistle');}
+  return;
+ }
+ const {sa,sb}=racketSetsWon(rs.sets);
+ if(sa>=fmt.setsToWin||sb>=fmt.setsToWin){
+  rs.finished=true;
+  play('whistle');
+ }else if(fmt.superTb&&sa===1&&sb===1){
+  rs.isSuperTb=true;rs.ga=0;rs.gb=0;rs.pa=0;rs.pb=0;rs.isTb=false;
+  toast('🔥 Empate a 1 set · ¡Super Tie-break a 10 pts (dif. 2)!');
+ }
+}
+function racketCompleteGame(t,rs,side){
+ rs.pa=0;rs.pb=0;
+ if(side==='a')rs.ga++;else rs.gb++;
+ if((rs.ga>=6&&rs.ga-rs.gb>=2)||(rs.gb>=6&&rs.gb-rs.ga>=2)){
+  rs.sets.push({a:rs.ga,b:rs.gb});
+  rs.ga=0;rs.gb=0;rs.isTb=false;
+  racketCheckMatch(t,rs);
+  if(!rs.finished)toast('🎾 ¡Set cerrado!');
+ }else if(rs.ga===6&&rs.gb===6){
+  rs.isTb=true;
+  toast('🔥 Empate 6-6 · ¡Tie-break a 7 puntos (dif. 2)!');
+ }
+}
+function racketAddPoint(t,rs,side){
+ if(rs.finished)return;
+ M.hist.push(cloneRS(rs));
+ if(M.hist.length>150)M.hist.shift();
+ if(side==='a')rs.pa++;else rs.pb++;
+ const fmt=racketFmt(t);
+ if(fmt.shortMode){
+  const winA=rs.pa>=4&&rs.pa-rs.pb>=2;
+  const winB=rs.pb>=4&&rs.pb-rs.pa>=2;
+  if(winA||winB){
+   if(winA)rs.ga++;else rs.gb++;
+   rs.sets.push({a:winA?1:0,b:winB?1:0,shortGame:true});
+   rs.pa=0;rs.pb=0;
+   racketCheckMatch(t,rs);
+   if(!rs.finished)toast('🎾 ¡Juego ganado! Marcador '+rs.ga+'-'+rs.gb);
+  }
+  return;
+ }
+ if(rs.isSuperTb){
+  if((rs.pa>=10&&rs.pa-rs.pb>=2)||(rs.pb>=10&&rs.pb-rs.pa>=2)){
+   rs.sets.push({a:rs.pa,b:rs.pb,superTb:true});
+   rs.pa=0;rs.pb=0;rs.isSuperTb=false;rs.finished=true;
+   play('whistle');
+  }
+  return;
+ }
+ if(rs.isTb){
+  if(rs.pa>=7&&rs.pa-rs.pb>=2){
+   rs.sets.push({a:7,b:6,tbA:rs.pa,tbB:rs.pb});
+   rs.ga=0;rs.gb=0;rs.pa=0;rs.pb=0;rs.isTb=false;
+   play('moneda');
+   racketCheckMatch(t,rs);
+  }else if(rs.pb>=7&&rs.pb-rs.pa>=2){
+   rs.sets.push({a:6,b:7,tbA:rs.pa,tbB:rs.pb});
+   rs.ga=0;rs.gb=0;rs.pa=0;rs.pb=0;rs.isTb=false;
+   play('moneda');
+   racketCheckMatch(t,rs);
+  }
+  return;
+ }
+ const winA=rs.pa>=4&&rs.pa-rs.pb>=2;
+ const winB=rs.pb>=4&&rs.pb-rs.pa>=2;
+ if(winA){play('moneda');racketCompleteGame(t,rs,'a');}
+ else if(winB){play('moneda');racketCompleteGame(t,rs,'b');}
+}
+function racketAddGameDirect(t,rs,side){
+ if(rs.finished||rs.isTb||rs.isSuperTb)return;
+ M.hist.push(cloneRS(rs));
+ if(M.hist.length>150)M.hist.shift();
+ play('moneda');
+ racketCompleteGame(t,rs,side);
+}
+function initManualSets(t,existingSets){
+ const fmt=racketFmt(t),maxS=3;
+ const out=[];
+ for(let i=0;i<maxS;i++){
+  const ex=(existingSets&&existingSets[i])||null;
+  if(ex){
+   out.push({a:ex.a||0,b:ex.b||0,tbA:ex.tbA!=null?ex.tbA:7,tbB:ex.tbB!=null?ex.tbB:5,superTb:!!ex.superTb});
+  }else{
+   out.push({a:0,b:0,tbA:7,tbB:5,superTb:(fmt.superTb&&i===2)});
+  }
+ }
+ return out;
+}
+function isValidClassicSet(a,b){
+ return (a===6&&b>=0&&b<=4)||(b===6&&a>=0&&a<=4)||(a===7&&b===5)||(b===7&&a===5)||(a===7&&b===6)||(b===7&&a===6);
+}
+function validateManualSets(t,manSets){
+ const fmt=racketFmt(t);
+ const played=[];
+ let sa=0,sb=0;
+ for(let i=0;i<manSets.length;i++){
+  if(sa>=fmt.setsToWin||sb>=fmt.setsToWin)break;
+  const s=manSets[i];
+  const isStb=fmt.superTb&&i===2;
+  if(s.a===0&&s.b===0)return {ok:false,msg:`Completa el marcador del ${isStb?'Super Tie-break':'Set '+(i+1)}`};
+  if(isStb){
+   const mx=Math.max(s.a,s.b),mn=Math.min(s.a,s.b);
+   if(mx<10||mx-mn<2)return {ok:false,msg:'El Super Tie-break se gana llegando a 10 pts con diferencia mínima de 2'};
+   played.push({a:s.a,b:s.b,superTb:true});
+   if(s.a>s.b)sa++;else sb++;
+  }else{
+   if(!isValidClassicSet(s.a,s.b)){
+    return {ok:false,msg:`Set ${i+1} no válido (${s.a}-${s.b}): se gana a 6 con dif. de 2 (ej. 6-4), 7-5 o 7-6 con tie-break`};
+   }
+   const obj={a:s.a,b:s.b};
+   if((s.a===7&&s.b===6)||(s.a===6&&s.b===7)){
+    const ta=Number(s.tbA)||0,tb=Number(s.tbB)||0;
+    const winA=s.a>s.b;
+    if(winA&&(ta<7||ta-tb<2))return {ok:false,msg:`Tie-break del Set ${i+1} no válido: el ganador (7-6) debe tener al menos 7 pts y dif. de 2`};
+    if(!winA&&(tb<7||tb-ta<2))return {ok:false,msg:`Tie-break del Set ${i+1} no válido: el ganador (6-7) debe tener al menos 7 pts y dif. de 2`};
+    obj.tbA=ta;obj.tbB=tb;
+   }
+   played.push(obj);
+   if(s.a>s.b)sa++;else sb++;
+  }
+ }
+ if(sa<fmt.setsToWin&&sb<fmt.setsToWin){
+  return {ok:false,msg:`Falta completar sets (se gana con ${pl(fmt.setsToWin,'set','sets')})`};
+ }
+ return {ok:true,sets:played,sa,sb};
+}
 
 /* ===== Lógica específica de Golf / Ranking por Golpes (Compatible con Firebase) ===== */
 function getHoleScores(t,tid){
@@ -531,7 +763,6 @@ function golfLeaderboard(t){
   if(a.played===0&&b.played===0)return a.name.localeCompare(b.name,'es');
   if(a.played===0)return 1;
   if(b.played===0)return -1;
-  // Priorizar tarjetas completadas frente a incompletas
   if(a.complete!==b.complete)return a.complete?-1:1;
   if(a.played===b.played)return a.total-b.total;
   return (a.total/a.played)-(b.total/b.played);
@@ -622,7 +853,7 @@ function renderWelcome(){
  el.className='on';
  el.innerHTML=`<div class="w-wrap">
   <div class="w-hero">
-   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55-.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55-.47.98-.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
    <h1>COPA RURAL</h1>
    <p>Torneos, golf y apuestas del grupo</p>
   </div>
@@ -721,17 +952,19 @@ function awards(t){
   }
   return out;
  }
- const out=[],st=teamStats(t),ch=t.champion,avgs=t.teams.map(x=>x.avg),mn=Math.min(...avgs),mx=Math.max(...avgs);
+ const out=[],st=teamStats(t),ch=t.champion,avgs=t.teams.map(x=>x.avg),mn=Math.min(...avgs),mx=Math.max(...avgs),rk=isRacket(t.sport);
  if(st.length>1){
-  const muro=st.slice().sort((a,b)=>a.gc/a.pj-b.gc/b.pj||a.gc-b.gc)[0];out.push({t:'El Muro',team:muro.id,x:'Menos goles encajados por partido'});
-  const pich=st.slice().sort((a,b)=>b.gf/b.pj-a.gf/a.pj||b.gf-a.gf)[0];out.push({t:'Máquina de puntos',team:pich.id,x:'Más anotación por partido'});
+  const muro=st.slice().sort((a,b)=>a.gc/a.pj-b.gc/b.pj||a.gc-b.gc)[0];out.push({t:'El Muro',team:muro.id,x:rk?'Menos sets cedidos por partido':'Menos goles encajados por partido'});
+  const pich=st.slice().sort((a,b)=>b.gf/b.pj-a.gf/a.pj||b.gf-a.gf)[0];out.push({t:rk?'Dominadores de la pista':'Máquina de puntos',team:pich.id,x:rk?'Más sets ganados por partido':'Más anotación por partido'});
   const cuch=st.filter(x=>x.w===0&&x.pj>=2).sort((a,b)=>b.l-a.l||a.gf-b.gf)[0];if(cuch&&cuch.id!==ch)out.push({t:'Cuchara de Madera',team:cuch.id,x:'Sin una sola victoria'});
  }
  const chs=st.find(x=>x.id===ch);
  if(showR(t)&&chs&&mx>mn&&tm(t,ch).avg===mn)out.unshift({t:'La Cenicienta',team:ch,x:'Ganó el equipo con menos rating'});
  if(chs&&chs.pj>=2&&chs.l===0)out.push({t:'Invictos',team:ch,x:'Campeones sin perder'});
- const big=t.matches.filter(m=>m.done).sort((a,b)=>Math.abs(b.sa-b.sb)-Math.abs(a.sa-a.sb))[0];
- if(big&&Math.abs(big.sa-big.sb)>=3)out.push({t:'Paliza del torneo',team:winnerOf(big),x:big.sa+'-'+big.sb+' a '+tn(t,loserOf(big))});
+ if(!rk){
+  const big=t.matches.filter(m=>m.done).sort((a,b)=>Math.abs(b.sa-b.sb)-Math.abs(a.sa-a.sb))[0];
+  if(big&&Math.abs(big.sa-big.sb)>=3)out.push({t:'Paliza del torneo',team:winnerOf(big),x:big.sa+'-'+big.sb+' a '+tn(t,loserOf(big))});
+ }
  return out;
 }
 function playerStats(){
@@ -802,20 +1035,34 @@ function dropBets(tid){
 function startTournament(){
  const d=S.draft;if(!d.teams)return;
  const sp=SPORTS.find(s=>s.id===d.sport)||SPORTS[6];
+ const mode=sp.id==='golf'?'strokes':(d.mode==='strokes'?'ko':d.mode);
  const teams=d.teams.map(x=>JSON.parse(JSON.stringify(x)));
  const holesCount=Math.max(1,Math.min(36,Math.floor(Number(d.holes)||9)));
- const t={id:uid(),name:(d.name||'').trim()||sp.name,sport:sp.id,sportName:sp.name,mode:d.mode,holes:holesCount,balance:d.balance,size:d.size,teams,matches:[],groups:[],scores:{},phase:'main',status:'live',createdAt:Date.now(),champion:null,prelim:false};
+ const t={
+  id:uid(),
+  name:(d.name||'').trim()||sp.name,
+  sport:sp.id,
+  sportName:sp.name,
+  mode,
+  racketFormat:isRacket(sp.id)?(d.racketFormat||'classic'):null,
+  goldenPoint:false,
+  holes:holesCount,
+  balance:d.balance,
+  size:d.size,
+  teams,matches:[],groups:[],scores:{},
+  phase:'main',status:'live',createdAt:Date.now(),champion:null,prelim:false
+ };
  const ids=shuffle(teams.map(x=>x.id));
- if(d.mode==='strokes'){
+ if(mode==='strokes'){
   teams.forEach(x=>{t.scores[x.id]={};});
   S.ui.tview='leaderboard';
- }else if(d.mode==='ko'){const r=buildKO(ids);t.matches=r.ms;t.prelim=r.prelim;S.ui.tview='bracket';}
- else if(d.mode==='league'){t.groups=[ids];t.matches=rr(ids,0);S.ui.tview='table';}
+ }else if(mode==='ko'){const r=buildKO(ids);t.matches=r.ms;t.prelim=r.prelim;S.ui.tview='bracket';}
+ else if(mode==='league'){t.groups=[ids];t.matches=rr(ids,0);S.ui.tview='table';}
  else{const g=ids.length<6?1:ids.length<12?2:4;t.groups=Array.from({length:g},()=>[]);ids.forEach((id,i)=>t.groups[i%g].push(id));t.groups.forEach((gr,gi)=>t.matches.push(...rr(gr,gi)));t.phase='groups';S.ui.tview='table';}
  teams.forEach(x=>{for(let i=0;i<x.pl.length;i++)for(let j=i+1;j<x.pl.length;j++){const k=pk(x.pl[i].id,x.pl[j].id);S.pairs[k]=(S.pairs[k]||0)+1;}});
  S.tournaments.push(t);S.ui.curId=t.id;S.ui.newT=false;S.draft.teams=null;S.draft.subs=[];
  syncPaths([['tournaments/'+(S.tournaments.length-1),t],['pairs',S.pairs]]);
- render();toast(d.mode==='strokes'?'Recorrido de golf iniciado':'Torneo creado');
+ render();toast(mode==='strokes'?'Recorrido de golf iniciado':'Torneo creado');
 }
 function propagate(t,m){const w=winnerOf(m),dep=t.matches.find(x=>x.srcA===m.id||x.srcB===m.id);if(dep){if(dep.srcA===m.id)dep.a=w;else dep.b=w;}}
 function after(t){
@@ -832,20 +1079,51 @@ function finish(t,cid){
  syncPaths([['tournaments/'+tIdx,t],['bets',S.bets]]);
  setTimeout(()=>openChamp(t.id),300);
 }
-function saveScore(){
- const t=cur(),m=t.matches.find(x=>x.id===M.id);
- if(t.status==='done'){toast('Torneo cerrado. Pulsa «Reabrir» para corregir.');return;}
- if(m.stage==='g'&&t.phase==='playoff'){toast('La fase de grupos ya está cerrada');return;}
- if(m.stage==='k'&&M.sa===M.sb){toast('En eliminatorias no vale empate');return;}
+function commitMatchResult(t,m,sa,sb,sets){
+ if(t.status==='done'){toast('Torneo cerrado. Pulsa «Reabrir» para corregir.');return false;}
+ if(m.stage==='g'&&t.phase==='playoff'){toast('La fase de grupos ya está cerrada');return false;}
+ if(m.stage==='k'&&sa===sb){toast('En eliminatorias no vale empate');return false;}
  const dep=t.matches.find(x=>x.srcA===m.id||x.srcB===m.id),oldW=winnerOf(m);
- const newW=M.sa>M.sb?m.a:M.sb>M.sa?m.b:null;
- if(dep&&dep.done&&oldW!==newW){toast('El siguiente partido ya se jugó: bórralo primero');return;}
- m.sa=M.sa;m.sb=M.sb;m.done=true;if(m.stage==='k')propagate(t,m);
+ const newW=sa>sb?m.a:sb>sa?m.b:null;
+ if(dep&&dep.done&&oldW!==newW){toast('El siguiente partido ya se jugó: bórralo primero');return false;}
+ m.sa=sa;m.sb=sb;m.sets=sets||null;m.live=null;m.done=true;
+ if(m.stage==='k')propagate(t,m);
  settleBets(m);closeModal();after(t);
  const tIdx=S.tournaments.findIndex(x=>x.id===t.id);
  syncPaths([['tournaments/'+tIdx,t],['bets',S.bets]]);
  render();
  if(t.status!=='done')toast('Resultado guardado');
+ return true;
+}
+function saveScore(){
+ const t=cur(),m=t.matches.find(x=>x.id===M.id);
+ commitMatchResult(t,m,M.sa,M.sb,null);
+}
+function saveRacketScore(){
+ const t=cur(),m=t.matches.find(x=>x.id===M.id);
+ if(M.tab==='manual'){
+  const v=validateManualSets(t,M.manSets);
+  if(!v.ok){toast(v.msg);return;}
+  commitMatchResult(t,m,v.sa,v.sb,v.sets);
+  return;
+ }
+ const rs=M.rs;
+ if(!rs.finished){
+  toast('El partido aún no ha terminado. Usa «Guardar en curso» o la pestaña «Poner sets manual».');
+  return;
+ }
+ const {sa,sb}=racketSetsWon(rs.sets);
+ commitMatchResult(t,m,sa,sb,rs.sets.map(s=>Object.assign({},s)));
+}
+function saveRacketLive(){
+ const t=cur(),m=t.matches.find(x=>x.id===M.id);
+ if(t.status==='done'){toast('Torneo cerrado');return;}
+ if(m.done){toast('Este partido ya está finalizado');return;}
+ m.live=cloneRS(M.rs);
+ const tIdx=S.tournaments.findIndex(x=>x.id===t.id);
+ syncPaths([['tournaments/'+tIdx,t]]);
+ closeModal();render();
+ toast('Marcador en vivo guardado');
 }
 function clearScore(){
  const t=cur(),m=t.matches.find(x=>x.id===M.id);
@@ -853,7 +1131,7 @@ function clearScore(){
  if(m.stage==='g'&&t.phase==='playoff'){toast('La fase de grupos ya está cerrada');return;}
  const dep=t.matches.find(x=>x.srcA===m.id||x.srcB===m.id);
  if(dep&&dep.done){toast('El siguiente partido ya se jugó: bórralo primero');return;}
- m.done=false;m.sa=null;m.sb=null;if(m.stage==='k')propagate(t,m);settleBets(m);closeModal();
+ m.done=false;m.sa=null;m.sb=null;m.sets=null;m.live=null;if(m.stage==='k')propagate(t,m);settleBets(m);closeModal();
  const tIdx=S.tournaments.findIndex(x=>x.id===t.id);
  syncPaths([['tournaments/'+tIdx,t],['bets',S.bets]]);
  render();toast('Resultado borrado');
@@ -1037,9 +1315,17 @@ function giftModal(){
 }
 
 function vWizard(){
- const d=S.draft,act=S.players.filter(p=>p.on),size=d.size,nT=Math.floor(act.length/size),subs=act.length-nT*size;
+ const d=S.draft;
+ if(d.sport==='golf'&&d.mode!=='strokes')d.mode='strokes';
+ if(d.sport!=='golf'&&d.mode==='strokes')d.mode='ko';
+ const act=S.players.filter(p=>p.on),size=d.size,nT=Math.floor(act.length/size),subs=act.length-nT*size;
  const needT=d.mode==='mixed'?4:2,fair=d.balance!=='random';
  const hVal=d.holes||9;
+ const isGolfSport=d.sport==='golf';
+ const isRacketSport=isRacket(d.sport);
+ const allowedModes=isGolfSport?['strokes']:['ko','league','mixed'];
+ const rkFmt=d.racketFormat||'classic';
+
  let h=`<div class="card">${S.tournaments.length?`<button class="back" data-a="backT">${ic('back')} Torneos</button>`:''}<h3>Nuevo torneo / recorrido</h3>
   <div class="lbl" style="margin-top:6px">Deporte</div><div class="chips">${SPORTS.map(s=>`<button class="chip ${d.sport===s.id?'on':''}" data-a="dSport" data-id="${s.id}">${s.name}</button>`).join('')}</div>
   <div class="lbl">Nombre (opcional)</div><input data-i="dname" placeholder="Ej: Vuelta al Campo / Copa del Domingo" maxlength="30" value="${esc(d.name)}">
@@ -1048,8 +1334,13 @@ function vWizard(){
   <div class="lbl">Reparto</div>
   <button class="opt ${fair?'on':''}" data-a="dBal" data-id="fair"><b>Igualado por nivel</b><small>Equilibra los grupos/parejas con el nivel de cada jugador.</small></button>
   <button class="opt ${fair?'':'on'}" data-a="dBal" data-id="random"><b>Aleatorio total</b><small>Sorteo puro, sin mirar el nivel.</small></button>
-  <div class="lbl">Modo de competición</div>${Object.keys(MODES).map(k=>`<button class="opt ${d.mode===k?'on':''}" data-a="dMode" data-id="${k}"><b>${MODES[k].n}</b><small>${MODES[k].d}</small></button>`).join('')}
-  ${d.mode==='strokes'?`
+  <div class="lbl">Modo de competición</div>
+  ${allowedModes.map(k=>`<button class="opt ${d.mode===k?'on':''}" data-a="dMode" data-id="${k}"><b>${MODES[k].n}</b><small>${MODES[k].d}</small></button>`).join('')}
+  ${isRacketSport?`
+   <div class="lbl">Formato de sets (${d.sport==='padel'?'Pádel':'Tenis'})</div>
+   ${Object.keys(RACKET_FORMATS).map(k=>`<button class="opt ${rkFmt===k?'on':''}" data-a="dRacketFmt" data-id="${k}"><b>${RACKET_FORMATS[k].n}</b><small>${RACKET_FORMATS[k].d}</small></button>`).join('')}
+  `:''}
+  ${isGolfSport?`
    <div class="lbl">Número de hoyos (elige o pon los que quieras)</div>
    <div class="chips">
     ${[6,9,12,18].map(n=>`<button class="chip ${!d.customHoles&&hVal===n?'on':''}" data-a="dHoles" data-v="${n}">${n} hoyos</button>`).join('')}
@@ -1088,7 +1379,8 @@ function vList(){
     return `<div class="card" data-a="open" data-id="${t.id}"><div class="row"><div class="sp"><h3 style="margin:0">⛳ ${esc(t.name)}</h3><div class="mu sm">${esc(t.sportName||'Golf')} · ${t.holes||9} hoyos · ${t.teams.length} ${t.size===1?'jugadores':'parejas'}</div></div><span class="tag">${leader&&leader.played>0?'Líder: '+esc(leader.name)+' ('+leader.total+')':'En juego'}</span></div></div>`;
    }
    const d=t.matches.filter(m=>m.done).length,tot=t.matches.length;
-   return `<div class="card" data-a="open" data-id="${t.id}"><div class="row"><div class="sp"><h3 style="margin:0">${esc(t.name)}</h3><div class="mu sm">${esc(t.sportName||'')} · ${MODES[t.mode].n} · ${t.teams.length} equipos de ${t.size}${showR(t)?'':' · Aleatorio'}</div></div><span class="tag">${d}/${tot}</span></div><div class="prog"><i style="width:${tot?d/tot*100:0}%"></i></div></div>`;
+   const rkTxt=isRacket(t.sport)?' · '+racketFmt(t).n:'';
+   return `<div class="card" data-a="open" data-id="${t.id}"><div class="row"><div class="sp"><h3 style="margin:0">${isRacket(t.sport)?'🎾 ':''}${esc(t.name)}</h3><div class="mu sm">${esc(t.sportName||'')} · ${MODES[t.mode].n}${rkTxt} · ${t.teams.length} equipos de ${t.size}${showR(t)?'':' · Aleatorio'}</div></div><span class="tag">${d}/${tot}</span></div><div class="prog"><i style="width:${tot?d/tot*100:0}%"></i></div></div>`;
   }).join(''):`<div class="empty">${ic('trophy',44)}No hay torneos ni recorridos en curso.<br>Crea uno nuevo; puedes llevar varios a la vez.</div>`}
   ${dn?`<div class="mu sm" style="text-align:center">Los terminados están en Historial.</div>`:''}`;
 }
@@ -1101,9 +1393,11 @@ function viewsFor(t){
 function vLive(){
  const t=cur(),views=viewsFor(t);if(!views.find(v=>v[0]===S.ui.tview))S.ui.tview=views[0][0];
  const isGolf=t.mode==='strokes';
+ const isRk=isRacket(t.sport);
  const dn=isGolf?golfLeaderboard(t).filter(r=>r.complete).length:t.matches.filter(m=>m.done).length;
  const tot=isGolf?t.teams.length:t.matches.length;
- let h=`<button class="back" data-a="toList">${ic('back')} Torneos</button><div class="card"><div class="row"><div class="sp"><h3 style="margin:0">${isGolf?'⛳ ':''}${esc(t.name)}</h3><div class="mu sm">${esc(t.sportName||'')} · ${MODES[t.mode].n}${isGolf?' ('+(t.holes||9)+' hoyos)':''}</div></div><button class="btn sm2" data-a="newT">${ic('plus',16)} Nuevo</button></div><div class="prog"><i style="width:${tot?dn/tot*100:0}%"></i></div><div class="mu sm" style="margin-top:6px">${isGolf?`${dn}/${tot} tarjetas completadas · Gana quien menos golpes haga`:`${dn}/${tot} partidos${t.mode==='mixed'&&t.phase==='groups'?' · fase de grupos':''}${t.mode==='mixed'&&t.phase==='playoff'?' · fase final':''}`}</div></div>`;
+ const rkMeta=isRk?` · ${racketFmt(t).n}`:'';
+ let h=`<button class="back" data-a="toList">${ic('back')} Torneos</button><div class="card"><div class="row"><div class="sp"><h3 style="margin:0">${isGolf?'⛳ ':isRk?'🎾 ':''}${esc(t.name)}</h3><div class="mu sm">${esc(t.sportName||'')} · ${MODES[t.mode].n}${isGolf?' ('+(t.holes||9)+' hoyos)':rkMeta}</div></div><button class="btn sm2" data-a="newT">${ic('plus',16)} Nuevo</button></div><div class="prog"><i style="width:${tot?dn/tot*100:0}%"></i></div><div class="mu sm" style="margin-top:6px">${isGolf?`${dn}/${tot} tarjetas completadas · Gana quien menos golpes haga`:`${dn}/${tot} partidos${t.mode==='mixed'&&t.phase==='groups'?' · fase de grupos':''}${t.mode==='mixed'&&t.phase==='playoff'?' · fase final':''}`}</div></div>`;
  if(t.status==='done'){const x=tm(t,t.champion);h+=`<div class="card mv"><div class="row"><div style="color:#facc15">${ic('trophy',32)}</div><div class="sp"><b>${isGolf?'Ganador del recorrido':'Campeones'}: ${esc(x.name)}</b><div class="mu sm">${esc(namesOf(x))}</div></div></div><div class="btns" style="margin-top:12px"><button class="btn cyan" data-a="champ" data-id="${t.id}">Ver tarjeta</button>${isAdmin?`<button class="btn" style="background:rgba(255,255,255,.15);color:#fff;border:0" data-a="reopen">${ic('undo',16)} Reabrir</button>`:''}</div></div>`;}
  h+=`<div class="stab">${views.map(v=>`<button class="${S.ui.tview===v[0]?'on':''}" data-a="tv" data-id="${v[0]}">${v[1]}</button>`).join('')}</div>`;
  const v=S.ui.tview;
@@ -1195,29 +1489,54 @@ function golfCardModal(){
 function teamsHTML(t){return t.teams.map(x=>`<div class="team"><div class="row"><b class="sp">${esc(x.name)}</b>${showR(t)?`<span class="ar">${x.avg.toFixed(1)}</span>`:''}</div><div class="mem">${(x.pl||[]).map(p=>`<span>${esc(p.emoji)}&nbsp;${esc(p.name)}${showR(t)?lvPill(p.rating):''}</span>`).join('')}</div></div>`).join('');}
 function tableHTML(t){
  const q=t.mode==='mixed'?(t.groups.length>1?2:(t.teams.length>=5?4:2)):0;
+ const rk=isRacket(t.sport);
  return t.groups.map((g,gi)=>{const st=standings(t,gi);
-  return `<div class="card"><h4>${t.groups.length>1?'Grupo '+GL[gi]:'Clasificación en vivo'}</h4><div class="tw"><table class="tb"><thead><tr><th>#</th><th style="text-align:left">Equipo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th><th>DG</th><th>Pts</th></tr></thead><tbody>${st.map((r,i)=>`<tr class="${i<q?'q':''}"><td>${i+1}</td><td class="t">${esc(tn(t,r.id))}</td><td>${r.pj}</td><td>${r.pg}</td><td>${r.pe}</td><td>${r.pp}</td><td>${r.gf}</td><td>${r.gc}</td><td>${r.dif>0?'+':''}${r.dif}</td><td class="p">${r.pts}</td></tr>`).join('')}</tbody></table></div>${q?`<div class="mu sm" style="margin-top:6px">Pasan a la fase final los ${q} primeros${t.groups.length>1?' de cada grupo':''}</div>`:''}</div>`;}).join('');
+  return `<div class="card"><h4>${t.groups.length>1?'Grupo '+GL[gi]:'Clasificación en vivo'}</h4><div class="tw"><table class="tb"><thead><tr><th>#</th><th style="text-align:left">Equipo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>${rk?'SF':'GF'}</th><th>${rk?'SC':'GC'}</th><th>${rk?'DS':'DG'}</th><th>Pts</th></tr></thead><tbody>${st.map((r,i)=>`<tr class="${i<q?'q':''}"><td>${i+1}</td><td class="t">${esc(tn(t,r.id))}</td><td>${r.pj}</td><td>${r.pg}</td><td>${r.pe}</td><td>${r.pp}</td><td>${r.gf}</td><td>${r.gc}</td><td>${r.dif>0?'+':''}${r.dif}</td><td class="p">${r.pts}</td></tr>`).join('')}</tbody></table></div>${q?`<div class="mu sm" style="margin-top:6px">Pasan a la fase final los ${q} primeros${t.groups.length>1?' de cada grupo':''}</div>`:''}</div>`;}).join('');
 }
 function gamesHTML(t){
  const gm=t.matches.filter(m=>m.stage==='g');if(!gm.length)return '<div class="empty">Sin partidos de liga</div>';
  const rounds=[...new Set(gm.map(m=>m.round))].sort((a,b)=>a-b);
- return rounds.map(r=>`<div class="lbl">Jornada ${r+1}</div>`+gm.filter(m=>m.round===r).map(m=>`<div class="gm ${m.done?'':'pend'}" data-a="match" data-id="${m.id}"><div class="gt">${esc(tn(t,m.a))}</div><div class="gs ${m.done?'':'v'}">${m.done?m.sa+' - '+m.sb:'vs'}</div><div class="gt r">${esc(tn(t,m.b))}</div></div>`).join('')).join('');
+ const rk=isRacket(t.sport);
+ return rounds.map(r=>`<div class="lbl">Jornada ${r+1}</div>`+gm.filter(m=>m.round===r).map(m=>{
+  let center='vs';
+  if(m.done){
+   const sStr=rk&&m.sets?`<span class="gs-sub">${esc(formatSetsStr(m.sets))}</span>`:'';
+   center=`${m.sa} - ${m.sb}${sStr}`;
+  }else if(rk&&m.live){
+   center=`<span class="live-tag">EN VIVO</span><span class="gs-sub">${esc(formatLiveMini(t,m.live))}</span>`;
+  }
+  return `<div class="gm ${m.done?'':'pend'}" data-a="match" data-id="${m.id}"><div class="gt">${esc(tn(t,m.a))}</div><div class="gs ${m.done?'':'v'}">${center}</div><div class="gt r">${esc(tn(t,m.b))}</div></div>`;
+ }).join('')).join('');
 }
 function bracketHTML(t){
  const ko=t.matches.filter(m=>m.stage==='k');
  if(!ko.length)return `<div class="empty">${ic('trophy',44)}El cuadro se genera al terminar la fase de grupos.</div>`;
  const byId={};ko.forEach(m=>{byId[m.id]=m;});
- const final=ko.reduce((a,b)=>b.round>a.round?b:a),W=196,H=100,GX=44,GY=14,TOP=30,pos={};let leaf=0;
+ const rk=isRacket(t.sport);
+ const final=ko.reduce((a,b)=>b.round>a.round?b:a),W=rk?218:196,H=100,GX=44,GY=14,TOP=30,pos={};let leaf=0;
  (function lay(m){const kids=[m.srcA,m.srcB].filter(Boolean).map(id=>byId[id]);if(!kids.length){pos[m.id]=leaf++*(H+GY);}else{kids.forEach(lay);pos[m.id]=kids.reduce((s,k)=>s+pos[k.id],0)/kids.length;}})(final);
- const R=final.round+1,wd=(R+1)*(W+GX)-GX,ht=TOP+Math.max(leaf*(H+GY),180),sr=showR(t);
- const row=(id,score,win,lose,src)=>{const x=id&&tm(t,id);if(!x)return `<div class="tr tbd"><span class="tn"><b>${src?'Ganador previo…':'¿?'}</b></span></div>`;return `<div class="tr ${win?'w':''} ${lose?'l':''}"><span class="tn"><b>${esc(x.name)}</b><i>${esc(namesOf(x))}</i></span>${sr?`<span class="ar">${x.avg.toFixed(1)}</span>`:''}<span class="sc">${score==null?'':score}</span></div>`;};
+ const R=final.round+1,ht=TOP+Math.max(leaf*(H+GY),180),sr=showR(t);
+ const row=(m,side,id,score,win,lose,src)=>{
+  const x=id&&tm(t,id);
+  if(!x)return `<div class="tr tbd"><span class="tn"><b>${src?'Ganador previo…':'¿?'}</b></span></div>`;
+  let setMini='';
+  if(rk&&m.done&&m.sets&&m.sets.length){
+   setMini=`<span class="set-mini">${m.sets.map(s=>`<span>${side==='a'?s.a:s.b}</span>`).join('')}</span>`;
+  }else if(rk&&!m.done&&m.live){
+   const gVal=side==='a'?(m.live.ga||0):(m.live.gb||0);
+   const [la,lb]=ptLabels(m.live.pa||0,m.live.pb||0,m.live.isTb,m.live.isSuperTb,t.goldenPoint);
+   const pVal=side==='a'?la:lb;
+   setMini=`<span class="set-mini">${(m.live.sets||[]).map(s=>`<span>${side==='a'?s.a:s.b}</span>`).join('')}<span>${gVal}</span><span style="background:#e0e7ff;color:#001489">${pVal}</span></span>`;
+  }
+  return `<div class="tr ${win?'w':''} ${lose?'l':''}"><span class="tn"><b>${esc(x.name)}</b><i>${esc(namesOf(x))}</i></span>${setMini}${sr&&!setMini?`<span class="ar">${x.avg.toFixed(1)}</span>`:''}<span class="sc">${score==null?'':score}</span></div>`;
+ };
  let lines='',cards='',heads='';
  for(let r=0;r<R;r++)heads+=`<div class="rh" style="left:${r*(W+GX)}px;width:${W}px">${esc(koName(t,r))}</div>`;
  heads+=`<div class="rh" style="left:${R*(W+GX)}px;width:155px;color:#001489">CAMPEÓN</div>`;
  ko.forEach(m=>{
   const x=m.round*(W+GX),y=TOP+pos[m.id],w=winnerOf(m),ready=m.a&&m.b;
   [m.srcA,m.srcB].filter(Boolean).forEach(id=>{const k=byId[id],x1=k.round*(W+GX)+W,y1=TOP+pos[k.id]+H/2,y2=y+H/2,xm=x1+GX/2;lines+=`<path d="M${x1} ${y1}H${xm}V${y2}H${x}" fill="none" stroke="${k.done?'#001489':'#b8c4d9'}" stroke-width="2"/>`;});
-  cards+=`<div class="mc ${ready&&!m.done?'play':''} ${m===final?'fin':''}" data-a="match" data-id="${m.id}" style="left:${x}px;top:${y}px;width:${W}px;height:${H}px">${row(m.a,m.sa,m.done&&w===m.a,m.done&&w===m.b,m.srcA)}${row(m.b,m.sb,m.done&&w===m.b,m.done&&w===m.a,m.srcB)}</div>`;
+  cards+=`<div class="mc ${ready&&!m.done?'play':''} ${m===final?'fin':''}" data-a="match" data-id="${m.id}" style="left:${x}px;top:${y}px;width:${W}px;height:${H}px">${row(m,'a',m.a,m.sa,m.done&&w===m.a,m.done&&w===m.b,m.srcA)}${row(m,'b',m.b,m.sb,m.done&&w===m.b,m.done&&w===m.a,m.srcB)}</div>`;
  });
  const fx=(R-1)*(W+GX)+W,fy=TOP+pos[final.id]+H/2,tx=R*(W+GX);
  lines+=`<path d="M${fx} ${fy}H${tx}" fill="none" stroke="${final.done?'#001489':'#b8c4d9'}" stroke-width="2"/>`;
@@ -1230,6 +1549,8 @@ function vTorneo(){
  if(cur())return vLive();
  return vList();
 }
+
+/* ===== Modal de Marcador Estándar (Fútbol, Basket, Futbolín, Otros) ===== */
 function scoreModal(){
  const t=cur(),m=t.matches.find(x=>x.id===M.id),A=tm(t,m.a),B=tm(t,m.b),o=odds(t,m),sr=showR(t);
  const side=(x,k,v)=>`<div class="side"><div class="n">${esc(x.name)}</div><div class="pl">${esc(namesOf(x))}</div><div class="big">${v}</div><div class="pm"><button data-a="sc" data-s="${k}" data-d="-1">−</button><button data-a="sc" data-s="${k}" data-d="1">+</button></div>${sr?`<div class="mu sm" style="margin-top:8px">Media ${x.avg.toFixed(1)} · <span class="odds">x${k==='a'?o.a:o.b}</span></div>`:''}</div>`;
@@ -1240,6 +1561,176 @@ function scoreModal(){
   <button class="btn blk" style="margin-top:8px" data-a="closeM">Cancelar</button>
   ${m.done?`<button class="btn red blk" style="margin-top:8px" data-a="clearScore">Borrar resultado</button>`:''}`;
 }
+
+/* ===== Modal de Marcador de Pádel y Tenis (15/30/40/AD + Tie-Break + Sets) ===== */
+function racketScoreModal(){
+ const t=cur(),m=t.matches.find(x=>x.id===M.id),A=tm(t,m.a),B=tm(t,m.b);
+ const fmt=racketFmt(t),rs=M.rs;
+ const {sa,sb}=racketSetsWon(rs.sets);
+ const [la,lb]=ptLabels(rs.pa,rs.pb,rs.isTb,rs.isSuperTb,false);
+ const maxCols=fmt.shortMode?0:3;
+
+ let statusBadge='';
+ if(rs.finished){
+  const wTeam=sa>sb?A:B;
+  statusBadge=`<div class="tb-badge fin">🏆 Partido completado · Gana <b>${esc(wTeam.name)}</b> (${sa}-${sb})</div>`;
+ }else if(fmt.shortMode){
+  statusBadge=`<div class="tb-badge tb">🎾 JUEGO CORTO · Gana la primera pareja que consiga 2 juegos</div>`;
+ }else if(rs.isSuperTb){
+  statusBadge=`<div class="tb-badge tb">🔥 SUPER TIE-BREAK · A 10 puntos (diferencia de 2)</div>`;
+ }else if(rs.isTb){
+  statusBadge=`<div class="tb-badge tb">🔥 TIE-BREAK (6-6) · A 7 puntos (diferencia de 2)</div>`;
+ }else if(rs.pa>=3&&rs.pb>=3&&rs.pa===rs.pb){
+  statusBadge=`<div class="tb-badge deuce">⚖️ IGUALES (40 - 40) · Hace falta ventaja (AD) + punto</div>`;
+ }
+
+ let setColsHead='',setColsA='',setColsB='';
+ for(let i=0;i<maxCols;i++){
+  const doneSet=rs.sets[i];
+  const isCur=!rs.finished&&i===rs.sets.length;
+  const colLbl=(fmt.superTb&&i===2)?'STB':'S'+(i+1);
+  setColsHead+=`<th>${colLbl}</th>`;
+  if(doneSet){
+   const subA=doneSet.tbA!=null?`<sup style="font-size:9px;opacity:.8">${doneSet.tbA}</sup>`:'';
+   const subB=doneSet.tbB!=null?`<sup style="font-size:9px;opacity:.8">${doneSet.tbB}</sup>`:'';
+   setColsA+=`<td class="r-set">${doneSet.a}${subA}</td>`;
+   setColsB+=`<td class="r-set">${doneSet.b}${subB}</td>`;
+  }else if(isCur){
+   setColsA+=`<td class="r-set cur">${rs.isSuperTb?'-':rs.ga}</td>`;
+   setColsB+=`<td class="r-set cur">${rs.isSuperTb?'-':rs.gb}</td>`;
+  }else{
+   setColsA+=`<td class="r-set" style="opacity:.35">-</td>`;
+   setColsB+=`<td class="r-set" style="opacity:.35">-</td>`;
+  }
+ }
+
+ let body='';
+ if(M.tab==='live'||fmt.shortMode){
+  body=`
+   <div class="racket-board">
+    <table class="rk-tb">
+     <thead><tr><th class="tl">Pareja / Jugador</th><th>${fmt.shortMode?'Juegos':'Sets'}</th>${setColsHead}<th>${rs.isTb||rs.isSuperTb?'TB':'Pts'}</th></tr></thead>
+     <tbody>
+      <tr>
+       <td class="tnm">${esc(A.name)}<small>${esc(namesOf(A))}</small></td>
+       <td class="r-sets-tot">${fmt.shortMode?rs.ga:sa}</td>
+       ${setColsA}
+       <td class="r-pt">${rs.finished?'—':la}</td>
+      </tr>
+      <tr>
+       <td class="tnm">${esc(B.name)}<small>${esc(namesOf(B))}</small></td>
+       <td class="r-sets-tot">${fmt.shortMode?rs.gb:sb}</td>
+       ${setColsB}
+       <td class="r-pt">${rs.finished?'—':lb}</td>
+      </tr>
+     </tbody>
+    </table>
+   </div>
+   ${statusBadge}
+   <div class="rk-pad">
+    <div class="rk-side">
+     <div class="rn">${esc(A.name)}</div>
+     <div class="pt-big">${rs.finished?sa:la}</div>
+     <button class="pt-btn" data-a="rkPt" data-s="a" ${rs.finished?'disabled':''}>+ Punto</button>
+     ${!rs.finished&&!rs.isTb&&!rs.isSuperTb&&!fmt.shortMode?`<button class="gm-btn" data-a="rkGm" data-s="a">+1 Juego directo</button>`:''}
+    </div>
+    <div class="rk-side">
+     <div class="rn">${esc(B.name)}</div>
+     <div class="pt-big">${rs.finished?sb:lb}</div>
+     <button class="pt-btn" data-a="rkPt" data-s="b" ${rs.finished?'disabled':''}>+ Punto</button>
+     ${!rs.finished&&!rs.isTb&&!rs.isSuperTb&&!fmt.shortMode?`<button class="gm-btn" data-a="rkGm" data-s="b">+1 Juego directo</button>`:''}
+    </div>
+   </div>
+   <div class="btns" style="margin-bottom:8px">
+    <button class="btn sm2" data-a="rkUndo" ${M.hist.length?'':'disabled'}>${ic('undo',15)} Deshacer punto</button>
+    <button class="btn sm2" data-a="rkReset">Reiniciar marcador</button>
+   </div>
+   ${M.coin?`<div class="bal ok" style="margin:6px 0">Saca / elige campo: ${esc(M.coin)}</div>`:''}
+   <div class="btns" style="margin-top:8px">
+    <button class="btn" data-a="coinDraw">${ic('coin')} Sorteo saque</button>
+    ${rs.finished
+     ?`<button class="btn pri" data-a="saveRacketScore">Guardar resultado</button>`
+     :`<button class="btn cyan" data-a="saveRacketLive">Guardar en curso</button>`}
+   </div>`;
+ }else{
+  let curSa=0,curSb=0,cards='';
+  for(let i=0;i<M.manSets.length;i++){
+   const s=M.manSets[i];
+   const isStb=fmt.superTb&&i===2;
+   const disabledByPrev=(curSa>=fmt.setsToWin||curSb>=fmt.setsToWin);
+   const showTb=!isStb&&((s.a===7&&s.b===6)||(s.a===6&&s.b===7));
+   if(!disabledByPrev){
+    if(isStb){if(Math.max(s.a,s.b)>=10&&Math.abs(s.a-s.b)>=2){if(s.a>s.b)curSa++;else curSb++;}}
+    else if(isValidClassicSet(s.a,s.b)){if(s.a>s.b)curSa++;else curSb++;}
+   }
+   cards+=`<div class="mset-card" style="${disabledByPrev?'opacity:.42':''}">
+    <div class="mset-head">
+     <b style="font-size:13px">${isStb?'🔥 Super Tie-break (a 10 pts)':'Set '+(i+1)}</b>
+     <span class="mu sm">${isStb?'Diferencia de 2':'6 juegos (dif. 2) · 7-5 · 7-6 TB'}</span>
+    </div>
+    <div class="mset-row">
+     <div style="text-align:center">
+      <div class="mu sm" style="font-weight:700;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(A.name)}</div>
+      <div class="mset-ctl">
+       <button data-a="rkMan" data-idx="${i}" data-f="a" data-d="-1" ${disabledByPrev?'disabled':''}>−</button>
+       <b>${s.a}</b>
+       <button data-a="rkMan" data-idx="${i}" data-f="a" data-d="1" ${disabledByPrev?'disabled':''}>+</button>
+      </div>
+     </div>
+     <div class="vs">–</div>
+     <div style="text-align:center">
+      <div class="mu sm" style="font-weight:700;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(B.name)}</div>
+      <div class="mset-ctl">
+       <button data-a="rkMan" data-idx="${i}" data-f="b" data-d="-1" ${disabledByPrev?'disabled':''}>−</button>
+       <b>${s.b}</b>
+       <button data-a="rkMan" data-idx="${i}" data-f="b" data-d="1" ${disabledByPrev?'disabled':''}>+</button>
+      </div>
+     </div>
+    </div>
+    ${showTb?`<div class="mset-tb">
+     <span>🔥 Tie-break:</span>
+     <div class="mset-ctl">
+      <button data-a="rkMan" data-idx="${i}" data-f="tbA" data-d="-1">−</button>
+      <b>${s.tbA}</b>
+      <button data-a="rkMan" data-idx="${i}" data-f="tbA" data-d="1">+</button>
+     </div>
+     <span>–</span>
+     <div class="mset-ctl">
+      <button data-a="rkMan" data-idx="${i}" data-f="tbB" data-d="-1">−</button>
+      <b>${s.tbB}</b>
+      <button data-a="rkMan" data-idx="${i}" data-f="tbB" data-d="1">+</button>
+     </div>
+    </div>`:''}
+   </div>`;
+  }
+  body=`
+   <div class="mu sm" style="margin-bottom:8px">Introduce directamente los juegos de cada set. Si acaba 7-6 o 6-7 podrás ajustar los puntos del tie-break.</div>
+   ${cards}
+   <div class="bal nu" style="margin:8px 0">Sets totales: <b>${esc(A.name)} ${curSa} – ${curSb} ${esc(B.name)}</b></div>
+   ${M.coin?`<div class="bal ok" style="margin:6px 0">Saca / elige campo: ${esc(M.coin)}</div>`:''}
+   <div class="btns" style="margin-top:8px">
+    <button class="btn" data-a="coinDraw">${ic('coin')} Sorteo saque</button>
+    <button class="btn pri" data-a="saveRacketScore">Guardar resultado</button>
+   </div>`;
+ }
+
+ return `<div class="sheetbar"></div>
+  <div class="row" style="margin-bottom:10px">
+   <div class="sp">
+    <h3 style="margin:0">🎾 ${esc(mLabel(t,m))}</h3>
+    <div class="mu sm">${esc(fmt.n)} · Puntuación 15/30/40/AD</div>
+   </div>
+   <span class="tag">${esc(t.sportName)}</span>
+  </div>
+  <div class="stab">
+   <button class="${M.tab==='live'?'on':''}" data-a="rkTab" data-id="live">Marcador en vivo</button>
+   ${!fmt.shortMode?`<button class="${M.tab==='manual'?'on':''}" data-a="rkTab" data-id="manual">Poner sets manual</button>`:''}
+  </div>
+  ${body}
+  <button class="btn blk" style="margin-top:8px" data-a="closeM">Cerrar</button>
+  ${m.done||m.live?`<button class="btn red blk" style="margin-top:8px" data-a="clearScore">Borrar resultado</button>`:''}`;
+}
+
 function champHTML(t){
  const x=tm(t,t.champion);if(!x)return '';
  return `<div class="champ"><div class="trophy">${ic('trophy',84)}</div><div class="ct">CAMPEONES</div><div class="cn">${esc(x.name)}</div><div class="cp">${(x.pl||[]).map(p=>`<div>${esc(p.emoji)} ${esc(p.name)}</div>`).join('')}</div>${showR(t)?`<div class="cl">Nivel medio ${x.avg.toFixed(1)}</div>`:'<div style="height:10px"></div>'}${(t.awards||[]).filter(a=>a.team===t.champion).map(a=>`<span class="aw">${esc(a.t)}</span>`).join('')}<div class="cs" style="margin-top:12px">${esc(t.name)} · ${fecha(t.finishedAt||Date.now())}</div></div>
@@ -1256,12 +1747,13 @@ function histModal(){
  const t=tById(M.id);if(!t)return '';
  const pd=t.podium||podium(t),names=ids=>(ids||[]).map(i=>esc(tn(t,i))).join(', ');
  const ms=t.matches.filter(m=>m.done).sort((a,b)=>(a.stage===b.stage?0:a.stage==='g'?-1:1)||a.round-b.round);
- return `<div class="sheetbar"></div><h3>${esc(t.name)}</h3><div class="mu sm">${esc(t.sportName||'')} · ${MODES[t.mode].n} · ${fecha(t.finishedAt||t.createdAt)}</div>
+ const rk=isRacket(t.sport);
+ return `<div class="sheetbar"></div><h3>${esc(t.name)}</h3><div class="mu sm">${esc(t.sportName||'')} · ${MODES[t.mode].n}${rk?' · '+racketFmt(t).n:''} · ${fecha(t.finishedAt||t.createdAt)}</div>
   <div class="card" style="margin-top:10px"><div class="row"><span class="md m1">1</span><b>${names(pd.gold)}</b></div><div class="row" style="margin-top:8px"><span class="md m2">2</span><span>${names(pd.silver)||'-'}</span></div><div class="row" style="margin-top:8px"><span class="md m3">3</span><span>${names(pd.bronze)||'-'}</span></div></div>
   ${(t.awards||[]).length?`<div class="lbl">Medallas</div>${t.awards.map(a=>`<div class="rk"><div class="sp"><b>${esc(a.t)}</b> · ${esc(tn(t,a.team))}<div class="mu sm">${esc(a.x)}</div></div></div>`).join('')}`:''}
   ${t.mode==='strokes'
    ?`<div class="lbl">Clasificación final</div>${golfLeaderboard(t).map((r,i)=>`<div class="rk"><div class="n">${i+1}</div><b class="sp">${esc(r.name)}</b><span class="tag">${r.total} golpes</span></div>`).join('')}`
-   :`<div class="lbl">Resultados</div>${ms.map(m=>`<div class="gm"><div class="gt">${esc(tn(t,m.a))}</div><div class="gs">${m.sa} - ${m.sb}</div><div class="gt r">${esc(tn(t,m.b))}</div></div>`).join('')}`
+   :`<div class="lbl">Resultados</div>${ms.map(m=>`<div class="gm"><div class="gt">${esc(tn(t,m.a))}</div><div class="gs">${m.sa} - ${m.sb}${rk&&m.sets?`<span class="gs-sub">${esc(formatSetsStr(m.sets))}</span>`:''}</div><div class="gt r">${esc(tn(t,m.b))}</div></div>`).join('')}`
   }
   <div class="btns" style="margin-top:12px"><button class="btn gold" data-a="champ" data-id="${t.id}">Tarjeta</button><button class="btn" data-a="open" data-id="${t.id}">Abrir</button></div>
   <div class="btns" style="margin-top:8px">${isAdmin?`<button class="btn red" data-a="hDel" data-id="${t.id}">${ic('trash',16)} Borrar</button>`:'<div></div>'}<button class="btn" data-a="closeM">Cerrar</button></div>`;
@@ -1499,6 +1991,7 @@ function renderModal(){
  else if(M.type==='gift')h=giftModal();
  else if(M.type==='golfCard')h=golfCardModal();
  else if(M.type==='golfBet')h=golfBetModal();
+ else if(M.type==='racketScore')h=racketScoreModal();
  else if(M.type==='score')h=scoreModal();
  else if(M.type==='bet')h=betModal();
  else if(M.type==='hist')h=histModal();
@@ -1712,6 +2205,7 @@ const A={
  dSize(d){if(d.v==='c'){S.draft.custom=true;S.draft.size=Math.max(2,S.draft.size);}else{S.draft.custom=false;S.draft.size=+d.v;}S.draft.teams=null;saveLocal();render();},
  dStep(d){S.draft.size=Math.max(1,Math.min(11,S.draft.size+ +d.v));S.draft.teams=null;saveLocal();render();},
  dMode(d){S.draft.mode=d.id;S.draft.teams=null;saveLocal();render();},
+ dRacketFmt(d){if(RACKET_FORMATS[d.id]){S.draft.racketFormat=d.id;S.draft.teams=null;saveLocal();render();}},
  dHoles(d){
   if(d.v==='c'){S.draft.customHoles=true;S.draft.holes=Math.max(1,S.draft.holes||9);}
   else{S.draft.customHoles=false;S.draft.holes=+d.v;}
@@ -1731,9 +2225,14 @@ const A={
  open(d){S.ui.curId=d.id;S.ui.newT=false;S.ui.tab='torneo';S.ui.tview=null;if(M)closeModal();saveLocal();render();$('#app').scrollTop=0;},
  delT(d){if(!isAdmin)return;const t=tById(d.id);if(!t||!confirm('¿Eliminar «'+t.name+'»? No se puede deshacer.'))return;dropBets(t.id);S.tournaments=S.tournaments.filter(x=>x.id!==t.id);S.ui.curId=null;syncPaths([['tournaments',S.tournaments],['bets',S.bets]]);render();toast('Torneo eliminado');},
  tv(d){S.ui.tview=d.id;saveLocal();render();},
- match(d){const t=cur(),m=t.matches.find(x=>x.id===d.id);if(!m||!m.a||!m.b){toast('Aún no se conocen los dos equipos');return;}openModal({type:'score',id:m.id,sa:m.done?m.sa:0,sb:m.done?m.sb:0,coin:null});},
+ match(d){const t=cur(),m=t.matches.find(x=>x.id===d.id);if(!m||!m.a||!m.b){toast('Aún no se conocen los dos equipos');return;}if(isRacket(t.sport)){if(m.done){toast('Este partido ya está finalizado');return;}openModal({type:'racketScore',id:m.id,tab:'live',rs:m.live?cloneRS(m.live):newRacketLive(),hist:[],coin:null});}else openModal({type:'score',id:m.id,sa:m.done?m.sa:0,sb:m.done?m.sb:0,coin:null});},
  sc(d){M['s'+d.s]=Math.max(0,Math.min(99,M['s'+d.s]+ +d.d));renderModal();},
  coinDraw(){const t=cur(),m=t.matches.find(x=>x.id===M.id);M.coin=tn(t,Math.random()<.5?m.a:m.b);play('moneda');renderModal();},
+ rkPt(d){if(!M||M.type!=='racketScore')return;const t=cur();racketAddPoint(t,M.rs,d.s);renderModal();},
+ rkGm(d){if(!M||M.type!=='racketScore')return;const t=cur();racketAddGameDirect(t,M.rs,d.s);renderModal();},
+ rkUndo(){if(!M||!M.hist.length)return;M.rs=cloneRS(M.hist.pop());renderModal();},
+ rkReset(){if(!M||!confirm('¿Reiniciar el marcador de este partido?'))return;M.rs=newRacketLive();M.hist=[];renderModal();},
+ saveRacketLive,saveRacketScore,
  saveScore,clearScore,reopen,
  champ(d){M={type:'champ',tid:d.id};renderModal();},
  shareImg,shareWA,
