@@ -111,12 +111,12 @@ async function verifyPin(stored,input){
 
 /* ===== Estado, Perfil Personal y Admin ===== */
 const newDraft=()=>({sport:'padel',name:'',size:2,custom:false,mode:'ko',racketFormat:'classic',goldenPoint:false,holes:9,customHoles:false,balance:'fair',teams:null,subs:[]});
-const def=()=>({v:3,adminPin:null,players:[],tournaments:[],draft:newDraft(),bank:{},bets:[],perksLog:[],pairs:{},settings:{sound:true,wake:false},ui:{tab:'torneo',tview:null,newT:false,curId:null},weekendReports:[]});
+const def=()=>({v:3,adminPin:null,players:[],tournaments:[],draft:newDraft(),bank:{},bets:[],perksLog:[],rewardsLog:[],pairs:{},settings:{sound:true,wake:false},ui:{tab:'torneo',tview:null,newT:false,curId:null},weekendReports:[]});
 function migrate(o){
  if(!o)return def();
  if(o.history||o.current){const ts=(o.history||[]).slice();if(o.current&&!ts.find(t=>t.id===o.current.id))ts.push(o.current);o.tournaments=o.tournaments||ts;delete o.history;delete o.current;}
  o.adminPin=o.adminPin||null;
- o.players=o.players||[];o.tournaments=o.tournaments||[];o.tournaments.forEach(t=>{t.achievements=t.achievements||[];t.matches=t.matches||[];});o.weekendReports=o.weekendReports||[];o.bets=o.bets||[];o.perksLog=o.perksLog||[];o.bank=o.bank||{};o.pairs=o.pairs||{};
+ o.players=o.players||[];o.tournaments=o.tournaments||[];o.tournaments.forEach(t=>{t.achievements=t.achievements||[];t.matches=t.matches||[];});o.weekendReports=o.weekendReports||[];o.bets=o.bets||[];o.perksLog=o.perksLog||[];o.rewardsLog=o.rewardsLog||[];o.bank=o.bank||{};o.pairs=o.pairs||{};
  o.tournaments.forEach(t=>{
   if(!t.balance)t.balance='fair';
   t.teams=t.teams||[];t.matches=t.matches||[];t.groups=t.groups||[];t.scores=t.scores||{};
@@ -128,6 +128,7 @@ function migrate(o){
   if(isRacket(t.sport))t.goldenPoint=false;
   t.matches.forEach(m=>{
    if(m.sets&&!Array.isArray(m.sets))m.sets=Object.values(m.sets);
+   if(m.achievements&&!Array.isArray(m.achievements))m.achievements=Object.values(m.achievements);
    if(m.live){
     m.live.sets=m.live.sets?(Array.isArray(m.live.sets)?m.live.sets:Object.values(m.live.sets)):[];
    }
@@ -207,7 +208,7 @@ function syncTournament(t){
 function syncAllShared(){
  saveLocal();
  if(db&&!isRemoteUpdate){
-  const shared={adminPin:S.adminPin,players:S.players,tournaments:S.tournaments,bank:S.bank,bets:S.bets,perksLog:S.perksLog,pairs:S.pairs,updatedAt:Date.now()};
+  const shared={adminPin:S.adminPin,players:S.players,tournaments:S.tournaments,bank:S.bank,bets:S.bets,perksLog:S.perksLog,rewardsLog:S.rewardsLog,pairs:S.pairs,updatedAt:Date.now()};
   rRef().set(shared).catch(()=>{});
  }
 }
@@ -249,7 +250,7 @@ function initFirebase(){
    }
    isRemoteUpdate=true;
    const m=migrate(val);
-   S.adminPin=m.adminPin;S.players=m.players;S.tournaments=m.tournaments;S.bank=m.bank;S.bets=m.bets;S.perksLog=m.perksLog;S.pairs=m.pairs;
+   S.adminPin=m.adminPin;S.players=m.players;S.tournaments=m.tournaments;S.bank=m.bank;S.bets=m.bets;S.perksLog=m.perksLog;S.rewardsLog=m.rewardsLog;S.pairs=m.pairs;
    if(S.ui.curId&&!S.tournaments.find(t=>t.id===S.ui.curId))S.ui.curId=null;
    saveLocal();
    if(isUserTyping()){
@@ -547,10 +548,14 @@ function golfLeaderboard(t){
  });
 }
 function golfOutrightOdds(t,tid){
- const sumAvg=t.teams.reduce((acc,x)=>acc+x.avg,0);
- const x=tm(t,tid);
- if(!x||!x.avg)return 2.0;
- return Math.round(Math.max(1.3,Math.min(8.0,(sumAvg/x.avg)*0.75))*100)/100;
+ const ps=playerStats();
+ const strengths=t.teams.map(x=>({id:x.id,str:teamStrength(x,ps)}));
+ const sumStr=strengths.reduce((acc,s)=>acc+s.str,0);
+ const curS=strengths.find(s=>s.id===tid);
+ if(!curS||!sumStr)return 2.00;
+ const prob=Math.max(0.20,Math.min(0.80,curS.str/sumStr));
+ const raw=(1/prob)*0.94;
+ return Math.round(Math.max(1.25,Math.min(4.50,raw))*100)/100;
 }
 function settleOutrightBets(t){
  S.bets.filter(b=>b.tid===t.id&&b.isOutright&&b.st!=='open').forEach(unsettle);
@@ -639,7 +644,7 @@ function renderWelcome(){
  </div>`;
 }
 
-/* ===== Estadísticas y Apuestas (Helpers compartidos) ===== */
+/* ===== Estadísticas, Cuotas Realistas y Recompensas ===== */
 function playerStats(){
  const st={},g=id=>st[id]||(st[id]={pj:0,w:0,tw:0,vs:{}});
  S.tournaments.forEach(t=>{
@@ -676,7 +681,42 @@ function playerStats(){
  });
  return st;
 }
-function odds(t,m){const A=tm(t,m.a).avg,B=tm(t,m.b).avg,c=v=>Math.round(Math.max(1.2,Math.min(4,v))*100)/100;return {a:c((A+B)/A),b:c((A+B)/B)};}
+function teamStrength(team,ps){
+ const pls=(team&&team.pl)||[];
+ if(!pls.length)return 2.5;
+ const scores=pls.map(pl=>{
+  const p=P(pl.id);
+  const rating=p?p.rating:(pl.rating||3);
+  const s=ps[pl.id]||{pj:0,w:0,tw:0};
+  const winRate=s.pj>0?(s.w/s.pj):0.5;
+  const histScore=1+winRate*3.2+Math.min(0.8,s.tw*0.2);
+  return rating*0.7+histScore*0.3;
+ });
+ return scores.reduce((a,b)=>a+b,0)/scores.length;
+}
+function odds(t,m){
+ const ps=playerStats();
+ const sA=teamStrength(tm(t,m.a),ps);
+ const sB=teamStrength(tm(t,m.b),ps);
+ const pA=Math.pow(sA,1.8)/(Math.pow(sA,1.8)+Math.pow(sB,1.8));
+ const pB=1-pA;
+ const toOdd=p=>{
+  const raw=(1/Math.max(0.21,Math.min(0.80,p)))*0.95;
+  return Math.round(Math.max(1.20,Math.min(4.50,raw))*100)/100;
+ };
+ return {a:toOdd(pA),b:toOdd(pB)};
+}
+function grantTeamChains(t,teamId,amount,reason){
+ const team=tm(t,teamId);
+ if(!team||!amount)return;
+ ensureBank();
+ (team.pl||[]).forEach(p=>{
+  syncBankDelta(p.id,amount);
+  S.rewardsLog=S.rewardsLog||[];
+  S.rewardsLog.push({id:uid(),pid:p.id,amt:amount,reason,tname:t.name,ts:Date.now()});
+ });
+ if(S.rewardsLog.length>40)S.rewardsLog=S.rewardsLog.slice(-40);
+}
 function unsettle(b){
  if(b.st==='won')syncBankDelta(b.pid,-(b.win||0));
  else if(b.st==='void')syncBankDelta(b.pid,-(b.amt||0));

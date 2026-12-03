@@ -53,7 +53,7 @@ function buildKO(ids){
 function rr(ids,grp){const arr=ids.slice();if(arr.length%2)arr.push(null);const n=arr.length,res=[];for(let r=0;r<n-1;r++){for(let i=0;i<n/2;i++){const a=arr[i],b=arr[n-1-i];if(a&&b)res.push(mk({stage:'g',grp,round:r,a,b}));}arr.splice(1,0,arr.pop());}return res;}
 function standings(t,g){
  const ids=t.groups[g],rows={};ids.forEach(id=>{rows[id]={id,pj:0,pg:0,pe:0,pp:0,gf:0,gc:0,pts:0};});
- t.matches.filter(m=>m.stage==='g'&&m.grp===g&&m.done).forEach(m=>{const A=rows[m.a],B=rows[m.b];A.pj++;B.pj++;A.gf+=m.sa;A.gc+=m.sb;B.gf+=m.sb;B.gc+=m.sa;if(m.sa>m.sb){A.pg++;B.pp++;A.pts+=3;}else if(m.sb>m.sa){B.pg++;A.pp++;B.pts+=3;}else{A.pe++;B.pe++;A.pts++;B.pts++;}});
+ t.matches.filter(m=>m.stage==='g'&&m.grp===g&&m.done).forEach(m=>{const A=rows[m.a],B=rows[m.b];A.pj++;B.pj++;A.gf+=m.sa;A.gc+=m.sb;B.gf+=m.sb;B.gc+=m.sa;if(m.sa>m.sb){A.pg++;B.pp++;A.pts+=3;}else if(m.sb>m.sa){B.pg++;A.pp++;A.pts+=3;}else{A.pe++;B.pe++;A.pts++;B.pts++;}});
  return Object.values(rows).map(r=>Object.assign(r,{dif:r.gf-r.gc})).sort((x,y)=>y.pts-x.pts||y.dif-x.dif||y.gf-x.gf||tn(t,x.id).localeCompare(tn(t,y.id)));
 }
 function makePlayoff(t){
@@ -109,10 +109,19 @@ function after(t){
  if(champ&&t.status!=='done')finish(t,champ);
 }
 function finish(t,cid){
- t.status='done';t.champion=cid;t.finishedAt=Date.now();t.podium=podium(t);t.awards=awards(t);t.achievements=buildTournamentBadges(t);
+ t.status='done';t.champion=cid;t.finishedAt=Date.now();t.podium=podium(t);t.awards=awards(t);
+ if(!t.champRewardPaid&&cid){
+  grantTeamChains(t,cid,20,'🏆 Campeón del torneo');
+  t.champRewardPaid=true;
+ }
+ const tBadges=buildTournamentBadges(t);
+ t.achievements=tBadges;
+ tBadges.forEach(a=>{
+  if(a.chains>0)grantTeamChains(t,a.unit,a.chains,`🏅 Logro: ${a.title}`);
+ });
  if(t.mode==='strokes')settleOutrightBets(t);
  const tIdx=S.tournaments.findIndex(x=>x.id===t.id);
- syncPaths([['tournaments/'+tIdx,t],['bets',S.bets]]);
+ syncPaths([['tournaments/'+tIdx,t],['bets',S.bets],['rewardsLog',S.rewardsLog]]);
  setTimeout(()=>openChamp(t.id),300);
 }
 function commitMatchResult(t,m,sa,sb,sets){
@@ -122,13 +131,34 @@ function commitMatchResult(t,m,sa,sb,sets){
  const dep=t.matches.find(x=>x.srcA===m.id||x.srcB===m.id),oldW=winnerOf(m);
  const newW=sa>sb?m.a:sb>sa?m.b:null;
  if(dep&&dep.done&&oldW!==newW){toast('El siguiente partido ya se jugó: bórralo primero');return false;}
- m.sa=sa;m.sb=sb;m.sets=sets||null;m.live=null;m.done=true;m.achievement=buildMatchBadge(t,m);
+ if(m.winRewardPaidTo&&m.winRewardPaidTo!==newW){
+  grantTeamChains(t,m.winRewardPaidTo,-10,'↩️ Ajuste resultado');
+  m.winRewardPaidTo=null;
+ }
+ matchAchList(m).forEach(oldA=>{
+  if(oldA.chains>0)grantTeamChains(t,oldA.unit,-oldA.chains,'↩️ Ajuste logro');
+ });
+ m.sa=sa;m.sb=sb;m.sets=sets||null;m.live=null;m.done=true;
+ const newAchs=buildMatchAchievements(t,m);
+ m.achievements=newAchs;
+ m.achievement=newAchs[0]||null;
+ if(newW&&m.winRewardPaidTo!==newW){
+  grantTeamChains(t,newW,10,'⚔️ Victoria en partido');
+  m.winRewardPaidTo=newW;
+ }
+ newAchs.forEach(a=>{
+  if(a.chains>0)grantTeamChains(t,a.unit,a.chains,`🏅 Logro: ${a.title}`);
+ });
  if(m.stage==='k')propagate(t,m);
  settleBets(m);closeModal();after(t);
  const tIdx=S.tournaments.findIndex(x=>x.id===t.id);
- syncPaths([['tournaments/'+tIdx,t],['bets',S.bets]]);
+ syncPaths([['tournaments/'+tIdx,t],['bets',S.bets],['rewardsLog',S.rewardsLog]]);
  render();
- if(t.status!=='done')toast(m.achievement?'🏅 '+m.achievement.title+' · '+m.achievement.prize:'Resultado guardado');
+ if(t.status!=='done'){
+  const firstAch=newAchs[0];
+  const bonusTxt=newW?' (+10 ⛓️ por ganar)':'';
+  toast(firstAch?`🏅 ${firstAch.title} (+${firstAch.chains} ⛓️)${bonusTxt}`:'Resultado guardado'+bonusTxt);
+ }
  return true;
 }
 function saveScore(){const t=cur(),m=t.matches.find(x=>x.id===M.id);commitMatchResult(t,m,M.sa,M.sb,null);}
@@ -164,18 +194,32 @@ function clearScore(){
  if(m.stage==='g'&&t.phase==='playoff'){toast('La fase de grupos ya está cerrada');return;}
  const dep=t.matches.find(x=>x.srcA===m.id||x.srcB===m.id);
  if(dep&&dep.done){toast('El siguiente partido ya se jugó: bórralo primero');return;}
- m.done=false;m.sa=null;m.sb=null;m.sets=null;m.live=null;if(m.stage==='k')propagate(t,m);settleBets(m);closeModal();
+ if(m.winRewardPaidTo){
+  grantTeamChains(t,m.winRewardPaidTo,-10,'↩️ Resultado borrado');
+  m.winRewardPaidTo=null;
+ }
+ matchAchList(m).forEach(oldA=>{
+  if(oldA.chains>0)grantTeamChains(t,oldA.unit,-oldA.chains,'↩️ Resultado borrado');
+ });
+ m.done=false;m.sa=null;m.sb=null;m.sets=null;m.live=null;m.achievement=null;m.achievements=null;if(m.stage==='k')propagate(t,m);settleBets(m);closeModal();
  const tIdx=S.tournaments.findIndex(x=>x.id===t.id);
- syncPaths([['tournaments/'+tIdx,t],['bets',S.bets]]);
+ syncPaths([['tournaments/'+tIdx,t],['bets',S.bets],['rewardsLog',S.rewardsLog]]);
  render();toast('Resultado borrado');
 }
 function reopen(){
  const t=cur();if(!t||t.status!=='done')return;
- t.status='live';t.champion=null;t.podium=null;t.awards=null;
+ if(t.champRewardPaid&&t.champion){
+  grantTeamChains(t,t.champion,-20,'↩️ Torneo reabierto');
+  t.champRewardPaid=false;
+ }
+ (t.achievements||[]).forEach(oldA=>{
+  if(oldA.chains>0)grantTeamChains(t,oldA.unit,-oldA.chains,'↩️ Torneo reabierto');
+ });
+ t.status='live';t.champion=null;t.podium=null;t.awards=null;t.achievements=[];
  if(t.mode==='strokes')settleOutrightBets(t);
  closeModal();
  const tIdx=S.tournaments.findIndex(x=>x.id===t.id);
- syncPaths([['tournaments/'+tIdx,t],['bets',S.bets]]);
+ syncPaths([['tournaments/'+tIdx,t],['bets',S.bets],['rewardsLog',S.rewardsLog]]);
  render();toast('Reabierto');
 }
 

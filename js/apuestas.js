@@ -8,6 +8,7 @@ function vApuestas(){
  const open=[];
  const golfLive=live().filter(t=>t.mode==='strokes');
  live().forEach(t=>t.matches.filter(m=>!m.done&&m.a&&m.b).slice(0,8).forEach(m=>open.push({t,m})));
+ const recentRewards=(S.rewardsLog||[]).filter(r=>r.amt>0).slice().reverse().slice(0,8);
  return `<div class="card mv">
    <div class="row">
     <div class="sp">
@@ -76,8 +77,11 @@ function vApuestas(){
    const m=tt&&tt.matches.find(x=>x.id===b.mid);
    return `<div class="rk"><div style="font-size:22px">${p?esc(p.emoji):'?'}</div><div class="sp"><b>${p?esc(p.name):'-'}</b> → ${tt&&m?esc(tn(tt,b.side==='a'?m.a:m.b)):''}</div><span class="odds">${b.amt} ⛓️ · x${b.odds}</span></div>`;
   }).join('')||'<div class="mu sm">Ninguna todavía</div>'}
+  ${recentRewards.length?`<div class="lbl">Últimas recompensas ganadas</div>
+  <div class="card">${recentRewards.map(r=>{const p=P(r.pid);return `<div class="rk"><div style="font-size:20px">${p?esc(p.emoji):'⛓️'}</div><div class="sp"><b>${p?esc(p.name):'-'}</b> · ${esc(r.reason)}<div class="mu sm">${esc(r.tname||'')} · ${fecha(r.ts)}</div></div><span class="tag" style="background:#dcfce7;color:#166534">+${r.amt} ⛓️</span></div>`;}).join('')}</div>`:''}
   <div class="lbl">Banco de cadenitas y Ayudas</div>
   <div class="card">
+   <div class="mu sm" style="margin-bottom:8px">Ganas <b>+10 ⛓️</b> por partido ganado, <b>+20 ⛓️</b> por ganar torneo y <b>+2 a +25 ⛓️</b> por logros.</div>
    ${rk.map((p,i)=>`<div class="rk"><div class="n">${i+1}</div><div style="font-size:22px">${esc(p.emoji)}</div><b class="sp">${esc(p.name)} ${meId===p.id?'<span class="tag">Tú</span>':''}</b><b style="color:${(S.bank[p.id]||0)>=100?'var(--gn)':'var(--rd)'}">${S.bank[p.id]||0} ⛓️</b></div>`).join('')||'<div class="mu">Añade jugadores primero</div>'}
    ${curMe && S.players.length>1?`<button class="btn pri blk" style="margin-top:10px" data-a="giftOpen">⛓️ Regalar cadenitas a un compañero</button>`:''}
    ${isAdmin?`<button class="btn blk" style="margin-top:8px" data-a="bankReset">Reiniciar banco a 100 ⛓️</button>`:''}
