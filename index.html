@@ -62,8 +62,8 @@ h3,h4{margin:0 0 8px;font-weight:800;color:var(--tx)}h3{font-size:18px}h4{font-s
 #app{position:fixed;left:0;right:0;top:calc(var(--sat) + 52px);bottom:calc(var(--sab) + 60px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 24px}
 
 /* NAVEGACIÓN INFERIOR BLANCA */
-#nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(6,1fr);padding-bottom:var(--sab);background:#ffffff;border-top:1px solid var(--ln);box-shadow:0 -3px 12px rgba(15,23,42,.04)}
-#nav button{padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700;color:var(--mu);letter-spacing:.01em}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:var(--sab);background:#ffffff;border-top:1px solid var(--ln);box-shadow:0 -3px 12px rgba(15,23,42,.04)}
+#nav button{padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700;color:var(--mu);letter-spacing:.01em;min-width:0;white-space:nowrap}
 #nav button svg{width:22px;height:22px}
 #nav button.on{color:var(--uefa-blue)}
 
@@ -658,7 +658,7 @@ function racketCheckMatch(t,rs){
   return;
  }
  const {sa,sb}=racketSetsWon(rs.sets);
- if(sa>=fmt.setsToWin||sb>=fmt.sets){
+ if(sa>=fmt.setsToWin||sb>=fmt.setsToWin){
   rs.finished=true;
   play('whistle');
  }else if(fmt.superTb&&sa===1&&sb===1){
