@@ -333,9 +333,9 @@ const RACKET_FORMATS={
 };
 const racketFormatsForSport=sp=>sp==='pingpong'?['ppBest5','ppBest7','pp21']:['bo3games','classic'];
 const PERKS=[
- {id:'redraw',icon:'🔄',name:'Re-sorteo de saque / campo',cost:30,desc:'Obliga a repetir el sorteo inicial de saque, campo o tee de salida.'},
- {id:'mulligan',icon:'🛡️',name:'Mulligan / Punto extra',cost:50,desc:'Repite un golpe malo en golf o fuerza punto de oro / bola extra.'},
- {id:'captain',icon:'👑',name:'Ventaja de Capitán',cost:80,desc:'Eliges rival, campo o ventaja inicial (-1 golpe / +1 pt) en tu siguiente ronda.'}
+ {id:'redraw',icon:'🔄',name:'¡	Saco YO!',cost:30,desc:'Se usa antes de empezar. Anula el sorteo y te permite elegir directamente quién saca o el lado del campo.'},
+ {id:'mulligan',icon:'❤️',name:'Vida extra',cost:50,desc:'Se usa justo tras fallar. Permite repetir tu último punto, hoyo o gol (futbolín)'},
+ {id:'captain',icon:'🚫',name:'Cancelado',cost:50,desc:'Se usa en cualquier momento. Anula al instante el efecto de una ventaja que acabe de activar otro jugador.'}
 ];
 const EMOJIS=['😎','🦁','🐺','🦊','🐻','🐯','🦅','🐲','🤖','👽','🧔','👩','🥷','🧙','🦸','🤠','🥶','😈','🐸','🐙','🦄','⛓️','⚡','🔥','🧠','🥵','🤡','👴','🐢','🦍','🐐','🍕'];
 const MODES={
@@ -1925,7 +1925,7 @@ function champHTML(t){
 function vHist(){
  const rk=ranking(),hs=done().sort((a,b)=>(b.finishedAt||0)-(a.finishedAt||0));
  if(!hs.length)return `<div class="empty">${ic('award',44)}El Salón de la Fama está vacío.<br>Termina un torneo o recorrido para entrar en la historia.</div>`;
- return `${rk[0]?`<div class="card mv"><div class="row"><div style="color:#facc15">${ic('trophy',34)}</div><div class="sp"><div class="mu sm" style="letter-spacing:.1em;font-weight:800">MVP DEL FIN DE SEMANA</div><b style="font-size:20px">${esc(rk[0].emoji+' '+rk[0].name)}</b><div class="mu sm">${rk[0].pts} puntos</div></div></div></div>`:''}
+ return `${rk[0]?`<div class="card mv"><div class="row"><div style="color:#facc15">${ic('trophy',34)}</div><div class="sp"><div class="mu sm" style="letter-spacing:.1em;font-weight:800">MVP</div><b style="font-size:20px">${esc(rk[0].emoji+' '+rk[0].name)}</b><div class="mu sm">${rk[0].pts} puntos</div></div></div></div>`:''}
   <div class="card"><h4>Medallero general</h4>${rk.map((r,i)=>`<div class="rk"><div class="n">${i<3?`<span class="md m${i+1}">${i+1}</span>`:i+1}</div><div style="font-size:22px">${esc(r.emoji)}</div><b class="sp">${esc(r.name)}</b><span><span class="dt g">${r.gold}</span><span class="dt s">${r.silver}</span><span class="dt b">${r.bronze}</span></span><b style="color:var(--uefa-blue);min-width:30px;text-align:right">${r.pts}</b></div>`).join('')||'<div class="mu">Sin datos</div>'}<div class="mu sm" style="margin-top:6px">Oro 3 pts · Plata 2 · Bronce 1</div></div>
   <div class="lbl">Torneos y recorridos terminados</div>${hs.map(t=>{const x=tm(t,t.champion);return `<div class="prow" data-a="hDetail" data-id="${t.id}"><div class="pi"><b>${esc(t.name)}</b><small>Ganador: ${esc(x?x.name:'')} · ${fecha(t.finishedAt||t.createdAt)}</small></div><span class="tag">${MODES[t.mode].n}</span></div>`;}).join('')}`;
 }
@@ -2002,7 +2002,7 @@ function vApuestas(){
    </div>`;}).join(''):(!golfLive.length?`<div class="empty">${ic('dice',44)}No hay partidos ni recorridos abiertos.<br>Arranca un torneo para apostar.</div>`:'<div class="mu sm">No hay partidos cara a cara abiertos.</div>')}
   <div class="lbl">Tienda de Ventajas (Canjea tus cadenitas)</div>
   <div class="card">
-   <div class="mu sm" style="margin-bottom:10px">Usa tus ganancias para conseguir ventajas reales en la pista o en el campo de golf:</div>
+   <div class="mu sm" style="margin-bottom:10px">Usa tus ganancias para conseguir ventajas:</div>
    ${PERKS.map(pk=>`<div class="perk-card">
     <div class="perk-ic">${pk.icon}</div>
     <div class="sp">
