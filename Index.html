@@ -1,0 +1,2655 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Copa Rural">
+<meta name="theme-color" content="#001489">
+<meta name="format-detection" content="telephone=no">
+<title>Copa Rural · Champions Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+:root{
+ --uefa-blue:#001489;--uefa-royal:#0026bd;--uefa-dark:#010a3b;
+ --cyan:#00e5ff;--cyan-tx:#00144d;
+ --bg:#f3f5fa;--c1:#ffffff;--c2:#f8fafd;--ln:#dce3f0;--ln-strong:#c4cfe3;
+ --tx:#0f172a;--mu:#64748b;--gd:#eab308;--gn:#10b981;--rd:#ef4444;
+ --sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);
+ --f:'Inter',-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:15px/1.4 var(--f);overscroll-behavior:none;-webkit-text-size-adjust:100%;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-font-smoothing:antialiased}
+input,textarea{-webkit-user-select:text;user-select:text;font:500 16px var(--f);color:var(--tx);background:#f8fafc;border:1.5px solid var(--ln);border-radius:12px;padding:11px 12px;width:100%;outline:none}
+input:focus,textarea:focus{border-color:var(--uefa-blue);background:#fff}
+textarea{min-height:90px;resize:none;font-size:13px}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+h3,h4{margin:0 0 8px;font-weight:800;color:var(--tx)}h3{font-size:18px}h4{font-size:15px}
+.ic{flex:none;vertical-align:-4px}
+.big,.sc,.gs,.tmd,.tb,.pm,.odds,.ar,.pt-big,.rk-tb{font-variant-numeric:tabular-nums}
+
+/* PANTALLA DE BIENVENIDA / PORTADA */
+#welcome{position:fixed;inset:0;z-index:50;background:linear-gradient(160deg,#00106b 0%,#0026bd 55%,#001489 100%);color:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--sat) + 22px) 16px calc(28px + var(--sab));display:none}
+#welcome.on{display:block}
+.w-wrap{max-width:460px;margin:0 auto}
+.w-hero{text-align:center;margin-bottom:20px}
+.w-hero svg{width:54px;height:54px;color:var(--cyan);margin-bottom:6px}
+.w-hero h1{margin:0;font-size:26px;font-weight:900;letter-spacing:.08em}
+.w-hero p{margin:4px 0 0;font-size:13px;color:rgba(255,255,255,.8)}
+.w-card{background:#ffffff;color:var(--tx);border-radius:22px;padding:18px;box-shadow:0 16px 36px rgba(0,0,0,.3)}
+
+/* CABECERA AZUL UEFA CHAMPIONS LEAGUE */
+#hd{position:fixed;top:0;left:0;right:0;z-index:20;padding:calc(var(--sat) + 10px) 14px 10px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#00106b 0%,#001ea8 55%,#001489 100%);color:#fff;box-shadow:0 3px 14px rgba(0,20,137,.22)}
+#logo{display:flex;align-items:center;gap:8px;height:30px;color:#fff}
+#logo b{font-size:14px;font-weight:900;letter-spacing:.1em;color:#fff}
+#logo svg{height:24px;width:auto;color:var(--cyan)}
+.user-pill{display:inline-flex;align-items:center;gap:6px;background:var(--cyan);color:var(--cyan-tx);padding:5px 11px;border-radius:999px;font-size:12px;font-weight:800;box-shadow:0 2px 8px rgba(0,229,255,.35)}
+.user-pill.admin{background:#facc15;color:#422006;box-shadow:0 2px 8px rgba(250,204,21,.45)}
+.user-pill.guest{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:none}
+.sync-pill{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:800;padding:4px 7px;border-radius:999px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.75)}
+.sync-pill.live{background:rgba(16,185,129,.22);color:#6ee7b7}
+.sync-dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.sync-pill.live .sync-dot{animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+
+/* CONTENIDO CLARO Y LIMPIO */
+#app{position:fixed;left:0;right:0;top:calc(var(--sat) + 52px);bottom:calc(var(--sab) + 60px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 24px}
+
+/* NAVEGACIÓN INFERIOR BLANCA */
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(6,1fr);padding-bottom:var(--sab);background:#ffffff;border-top:1px solid var(--ln);box-shadow:0 -3px 12px rgba(15,23,42,.04)}
+#nav button{padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700;color:var(--mu);letter-spacing:.01em}
+#nav button svg{width:22px;height:22px}
+#nav button.on{color:var(--uefa-blue)}
+
+.card{background:var(--c1);border:1px solid var(--ln);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(15,23,42,.03)}
+.row{display:flex;align-items:center;gap:10px}.sp{flex:1;min-width:0}.mu{color:var(--mu)}.sm{font-size:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 16px;border-radius:12px;background:var(--c2);border:1px solid var(--ln);font-weight:700;color:var(--tx);transition:.15s}
+.btn:active{transform:scale(.98)}
+.btn.pri{background:var(--uefa-blue);color:#fff;border:0;font-weight:800;box-shadow:0 3px 10px rgba(0,20,137,.2)}
+.btn.cyan{background:var(--cyan);color:var(--cyan-tx);border:0;font-weight:800}
+.btn.gold{background:#fef08a;color:#713f12;border:1px solid #fde047;font-weight:800}
+.btn.red{color:var(--rd);border-color:#fecaca;background:#fef2f2}
+.btn.blk{display:flex;width:100%}
+.btn.sm2{padding:7px 11px;font-size:12px;border-radius:10px}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{padding:8px 13px;border-radius:999px;background:#f1f5f9;border:1.5px solid transparent;font-size:13px;font-weight:700;color:var(--tx);display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:#e0e7ff;border-color:var(--uefa-blue);color:var(--uefa-blue)}
+.lbl{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--mu);margin:16px 2px 8px;font-weight:800}
+.opt{display:block;width:100%;text-align:left;padding:12px 14px;background:var(--c2);border:1.5px solid var(--ln);border-radius:14px;margin-bottom:8px}
+.opt.on{border-color:var(--uefa-blue);background:#eff6ff}.opt b{display:block;font-size:15px;color:var(--tx)}.opt small{color:var(--mu);font-size:12px}
+
+.prow{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--c1);border:1px solid var(--ln);border-radius:14px;margin-bottom:8px}
+.prow.off{opacity:.48}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:#f1f5f9;border:1.5px solid var(--ln);flex:none}
+.pi{flex:1;min-width:0}.pi b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;font-weight:800}.pi small{color:var(--mu);font-size:12px}
+.lvl{display:flex;flex-direction:column;align-items:center;padding:4px 9px;border-radius:10px;border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 12%,#fff);min-width:52px}
+.lvl span{font-size:17px}.lvl b{font-size:11px;color:#0f172a}
+.lv{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--c);color:#fff;font-size:10px;font-weight:900;font-style:normal;margin-left:5px}
+.sw{position:relative;width:50px;height:28px;flex:none}.sw input{opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;z-index:2}.sw i{position:absolute;inset:0;background:#cbd5e1;border-radius:30px;transition:.2s}.sw i:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}.sw input:checked+i{background:var(--uefa-blue)}.sw input:checked+i:after{transform:translateX(22px)}
+.lv5{display:flex;flex-direction:column;gap:8px}
+.lv5 button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--ln);text-align:left;background:var(--c2)}
+.lv5 button.on{border-color:var(--uefa-blue);background:#eff6ff}
+.lv5 button span{font-size:24px}.lv5 button b{display:block;font-size:14px;color:var(--tx)}.lv5 button small{color:var(--mu);font-size:12px}
+.emo{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}.emo button{font-size:23px;padding:6px 0;border-radius:10px;border:1.5px solid transparent;background:#f1f5f9}.emo button.on{border-color:var(--uefa-blue);background:#e0e7ff}
+.sheetbar{width:44px;height:5px;background:#cbd5e1;border-radius:5px;margin:0 auto 12px}
+
+#modal{position:fixed;inset:0;z-index:60;display:none;background:rgba(1,10,59,.65);backdrop-filter:blur(4px);align-items:flex-end;justify-content:center}
+#modal.on{display:flex}#modal.center{align-items:center}
+.sheet{width:100%;max-width:560px;max-height:93%;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#ffffff;border-radius:22px 22px 0 0;padding:14px 16px calc(16px + var(--sab));box-shadow:0 -10px 30px rgba(0,0,0,.2)}
+#toast{position:fixed;left:50%;bottom:calc(var(--sab) + 74px);transform:translate(-50%,20px);background:var(--uefa-dark);border:1px solid var(--cyan);color:#fff;padding:10px 18px;border-radius:999px;z-index:90;opacity:0;pointer-events:none;transition:.25s;max-width:88%;text-align:center;font-size:13px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.empty{text-align:center;color:var(--mu);padding:34px 14px}.empty .ic{display:block;margin:0 auto 10px;opacity:.6;color:var(--uefa-blue)}
+
+/* PESTAÑAS SECUNDARIAS ESTILO PILL UEFA */
+.stab{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;background:#e6ecf7;padding:4px;border-radius:999px}
+.stab button{flex:1;white-space:nowrap;padding:8px 12px;border-radius:999px;background:transparent;font-weight:700;font-size:13px;color:var(--mu);transition:.15s}
+.stab button.on{color:#fff;background:var(--uefa-blue);box-shadow:0 2px 6px rgba(0,20,137,.25)}
+
+.prog{height:6px;background:#e2e8f0;border-radius:6px;overflow:hidden;margin-top:10px}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--uefa-blue),var(--cyan))}
+.team{background:var(--c2);border:1px solid var(--ln);border-radius:14px;padding:10px;margin-bottom:8px}
+.team input{padding:8px 10px;font-weight:700;font-size:15px;background:#fff}
+.mem{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.mem span{background:#ffffff;border-radius:999px;padding:4px 10px;font-size:13px;border:1px solid var(--ln);display:inline-flex;align-items:center;font-weight:600}
+.bal{padding:9px 12px;border-radius:12px;font-weight:700;text-align:center;margin:10px 0;font-size:13px}
+.bal.ok{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}.bal.bad{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}.bal.nu{background:#f1f5f9;color:var(--mu)}
+.tw{overflow-x:auto}.tb{width:100%;border-collapse:collapse;font-size:12px}.tb th{color:var(--mu);font-weight:700;padding:5px 3px;text-align:center}.tb td{padding:9px 3px;text-align:center;border-top:1px solid var(--ln)}.tb td.t{text-align:left;font-weight:700;max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tb td.p{font-weight:900;color:var(--uefa-blue)}.tb tr.q td:first-child{box-shadow:inset 3px 0 var(--uefa-blue)}.tb tr.q td.t{color:var(--uefa-blue)}
+.gm{display:flex;align-items:center;gap:8px;padding:12px 10px;background:var(--c1);border:1px solid var(--ln);border-radius:14px;margin-bottom:6px}
+.gm.pend{border-left:4px solid var(--uefa-blue)}.gm .gt{flex:1;font-weight:700;font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gm .gt.r{text-align:right}.gm .gs{min-width:74px;text-align:center;font-weight:900;font-size:18px;color:var(--uefa-blue);line-height:1.15}.gm .gs.v{font-size:12px;color:var(--mu);font-weight:700}
+.gs-sub{display:block;font-size:10px;font-weight:700;color:var(--mu);margin-top:2px;white-space:nowrap}
+.live-tag{display:inline-block;font-size:9px;font-weight:800;color:#065f46;background:#d1fae5;padding:1px 6px;border-radius:999px;margin-bottom:2px}
+
+/* CUADRO BLANCO Y GRIS CLARO IGUAL QUE LA WEB OFICIAL DE LA CHAMPIONS */
+.bk{overflow-x:auto;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;border-radius:16px;background:#eef2f8;border:1px solid var(--ln);padding:14px}
+.bki{position:relative}.bki svg{position:absolute;left:0;top:0;pointer-events:none}
+.rh{position:absolute;top:0;text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#475569;font-weight:800;padding-left:2px}
+.mc{position:absolute;background:#ffffff;border:1px solid #d5deed;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 6px rgba(15,23,42,.05)}
+.mc.play{border-color:var(--uefa-blue);box-shadow:0 3px 10px rgba(0,20,137,.12)}.mc.fin{border:1.5px solid var(--uefa-blue)}
+.tr{flex:1;display:flex;align-items:center;gap:5px;padding:0 9px;min-height:0}.tr+.tr{border-top:1px solid #f1f5f9}.tr .tn{flex:1;min-width:0}
+.tn b{display:block;font-size:12px;font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tn i{display:block;font-style:normal;font-size:10px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar{font-size:10px;font-weight:800;color:var(--uefa-blue);background:#e0e7ff;padding:1px 5px;border-radius:5px;flex:none}
+.set-mini{display:inline-flex;gap:3px;font-size:10px;font-weight:700;color:#64748b;flex:none}
+.set-mini span{background:#f1f5f9;padding:1px 4px;border-radius:4px;min-width:15px;text-align:center}
+.tr.w .set-mini span{background:#e0e7ff;color:var(--uefa-blue)}
+.sc{font-weight:900;font-size:16px;min-width:16px;text-align:right;color:#0f172a}.tr.w .tn b,.tr.w .sc{color:var(--uefa-blue);font-weight:900}.tr.l{opacity:.5}.tr.tbd .tn b{color:#94a3b8;font-weight:500}
+.trophy-col{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#ffffff;border:1.5px solid #cbd5e1;border-radius:14px;padding:12px;text-align:center;box-shadow:0 4px 12px rgba(15,23,42,.06)}
+
+.sb{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;margin:8px 0 14px}
+.side{text-align:center;background:#f8fafc;border:1px solid var(--ln);border-radius:16px;padding:12px 6px}.side .n{font-weight:800;font-size:15px}.side .pl{font-size:11px;color:var(--mu);min-height:28px}
+.big{font-size:64px;font-weight:900;line-height:1;margin:6px 0;color:var(--uefa-blue)}
+.pm{display:flex;gap:8px;justify-content:center}.pm button{width:60px;height:54px;border-radius:14px;font-size:30px;font-weight:700;background:#fff;border:1.5px solid var(--ln);color:var(--tx)}.pm button:active{background:var(--uefa-blue);color:#fff}
+.vs{font-weight:900;color:var(--mu);font-size:13px}
+
+/* MARCADOR DE PÁDEL Y TENIS (SETS + 15/30/40 + TIE-BREAK) */
+.racket-board{background:linear-gradient(155deg,#00106b 0%,#001ea8 60%,#001489 100%);color:#fff;border-radius:16px;padding:12px;margin:8px 0 12px;box-shadow:0 6px 18px rgba(0,20,137,.18)}
+.rk-tb{width:100%;border-collapse:collapse;font-size:13px}
+.rk-tb th{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.65);padding:3px 4px;text-align:center}
+.rk-tb th.tl{text-align:left}
+.rk-tb td{padding:7px 4px;text-align:center;border-top:1px solid rgba(255,255,255,.12);font-weight:800}
+.rk-tb td.tnm{text-align:left;max-width:135px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.rk-tb td.tnm small{display:block;font-size:10px;font-weight:500;color:rgba(255,255,255,.72);overflow:hidden;text-overflow:ellipsis}
+.rk-tb td.r-set{font-size:15px;color:#fff;opacity:.88}
+.rk-tb td.r-set.cur{background:rgba(255,255,255,.12);border-radius:6px;opacity:1}
+.rk-tb td.r-pt{font-size:20px;font-weight:900;color:var(--cyan);min-width:44px;background:rgba(0,229,255,.12);border-radius:8px}
+.rk-tb td.r-sets-tot{font-size:16px;font-weight:900;color:#facc15}
+.tb-badge{text-align:center;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:800;margin-bottom:10px}
+.tb-badge.tb{background:#fef3c7;color:#92400e;border:1px solid #fde68a}
+.tb-badge.gp{background:#fef08a;color:#713f12;border:1px solid #facc15}
+.tb-badge.deuce{background:#e0e7ff;color:var(--uefa-blue);border:1px solid #c7d2fe}
+.tb-badge.fin{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
+.rk-pad{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.rk-side{background:#f8fafc;border:1.5px solid var(--ln);border-radius:16px;padding:10px 8px;text-align:center}
+.rk-side .rn{font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-side .pt-big{font-size:44px;font-weight:900;line-height:1.05;color:var(--uefa-blue);margin:4px 0 8px}
+.rk-side .pt-btn{width:100%;padding:12px 8px;border-radius:12px;background:var(--uefa-blue);color:#fff;font-weight:800;font-size:14px;box-shadow:0 3px 8px rgba(0,20,137,.2)}
+.rk-side .pt-btn:active{transform:scale(.97)}
+.rk-side .gm-btn{width:100%;margin-top:6px;padding:7px 6px;border-radius:10px;background:#fff;border:1px solid var(--ln);font-weight:700;font-size:12px;color:var(--tx)}
+.mset-card{background:#f8fafc;border:1.5px solid var(--ln);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.mset-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.mset-row{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.mset-ctl{display:flex;align-items:center;justify-content:center;gap:8px}
+.mset-ctl button{width:38px;height:36px;border-radius:10px;background:#fff;border:1.5px solid var(--ln);font-size:20px;font-weight:800}
+.mset-ctl button:active{background:var(--uefa-blue);color:#fff}
+.mset-ctl b{font-size:24px;font-weight:900;color:var(--uefa-blue);min-width:26px;text-align:center}
+.mset-tb{margin-top:8px;padding-top:8px;border-top:1px dashed var(--ln-strong);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;color:#92400e}
+.mset-tb .mset-ctl button{width:30px;height:28px;font-size:15px}
+.mset-tb .mset-ctl b{font-size:16px;color:#92400e;min-width:20px}
+
+.champ{width:calc(100% - 28px);max-width:420px;margin:0 auto;padding:26px 18px;text-align:center;border-radius:26px;background:linear-gradient(160deg,#00106b 0%,#0026bd 50%,#001489 100%);color:#fff;border:2px solid var(--cyan);box-shadow:0 15px 35px rgba(0,0,0,.35);animation:pop .5s cubic-bezier(.2,1.3,.4,1)}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.champ .trophy{color:var(--gd);margin-bottom:4px}.champ .ct{font-weight:900;letter-spacing:.3em;font-size:12px;color:var(--cyan)}.champ .cn{font-size:26px;font-weight:900;margin:6px 0 10px;line-height:1.1}
+.champ .cp div{font-size:17px;font-weight:700}.champ .cl{margin:10px 0;font-weight:800;color:var(--cyan)}.champ .cs{font-size:12px;opacity:.8}
+.champ .aw{display:inline-block;margin:4px 3px 0;background:rgba(255,255,255,.15);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+.cb{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:calc(100% - 28px);max-width:420px;margin:12px auto 0}
+#modal.shot .cb{display:none}
+
+.coin{width:112px;height:112px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fef08a,#eab308 55%,#a16207);display:grid;place-items:center;font-size:20px;margin:14px auto;color:#422006;font-weight:900;text-align:center;line-height:1.1;padding:10px;box-shadow:0 6px 16px rgba(234,179,8,.3)}
+.coin.spin{animation:flip .9s ease-in-out}@keyframes flip{0%{transform:rotateY(0) translateY(0)}50%{transform:rotateY(900deg) translateY(-60px)}100%{transform:rotateY(1800deg) translateY(0)}}
+.tmd{font-size:64px;font-weight:900;text-align:center;color:var(--uefa-blue);letter-spacing:.01em}
+.stp{display:flex;align-items:center;gap:12px}.stp button{width:44px;height:44px;border-radius:12px;background:#f1f5f9;border:1px solid var(--ln);font-size:24px}.stp b{font-size:20px;min-width:30px;text-align:center}
+.rk{display:flex;align-items:center;gap:10px;padding:10px 4px;border-top:1px solid var(--ln)}.rk:first-child{border-top:0}.rk .n{width:24px;font-weight:800;color:var(--mu);text-align:center}
+.mv{background:linear-gradient(135deg,#001489 0%,#0026bd 100%);color:#fff;border:0}
+.mv .mu{color:rgba(255,255,255,.8)}
+.odds{background:#fef3c7;color:#92400e;border-radius:8px;padding:2px 8px;font-weight:800;font-size:12px}
+.tag{display:inline-block;font-size:11px;font-weight:800;border-radius:8px;padding:3px 8px;background:#e0e7ff;color:var(--uefa-blue)}
+.hr{height:1px;background:var(--ln);margin:12px 0}
+.md{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:800}
+.m1{background:#facc15;color:#422006}.m2{background:#cbd5e1;color:#1e293b}.m3{background:#d97706;color:#fff}
+.dt{display:inline-block;min-width:22px;text-align:center;border-radius:10px;font-size:11px;font-weight:800;padding:1px 6px;margin-left:3px}.dt.g{background:#fef08a;color:#713f12}.dt.s{background:#e2e8f0;color:#334155}.dt.b{background:#fed7aa;color:#7c2d12}
+.back{display:inline-flex;align-items:center;gap:2px;color:var(--uefa-blue);font-weight:700;font-size:14px;margin:0 0 10px -4px;padding:4px}
+
+/* TARJETAS DE APUESTAS CON INTEGRANTES VISIBLES */
+.bet-match-box{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:10px 0}
+.bet-team-col{background:#f8fafc;border:1px solid var(--ln);border-radius:12px;padding:9px;min-width:0}
+.bet-team-col.r{text-align:right}
+.bet-team-title{font-weight:800;font-size:13px;color:var(--tx);display:flex;align-items:center;gap:5px;justify-content:space-between}
+.bet-team-col.r .bet-team-title{flex-direction:row-reverse}
+.bet-members{font-size:11px;color:var(--mu);margin-top:4px;line-height:1.35}
+.user-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.user-card{display:flex;align-items:center;gap:8px;padding:10px;border-radius:14px;border:1.5px solid var(--ln);background:#f8fafc;text-align:left}
+.user-card.on{border-color:var(--uefa-blue);background:#eff6ff}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stat-box{background:#f8fafc;border:1px solid var(--ln);border-radius:12px;padding:10px 6px;text-align:center}
+.stat-box b{display:block;font-size:20px;font-weight:900;color:var(--uefa-blue)}
+.stat-box span{font-size:11px;color:var(--mu);font-weight:700}
+.perk-card{display:flex;align-items:center;gap:10px;padding:11px;border-radius:14px;border:1.5px solid var(--ln);background:#f8fafc;margin-bottom:8px}
+.perk-ic{font-size:26px;flex:none}
+
+/* TARJETA DE GOLF HOYO A HOYO */
+.hole-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.hole-box{background:#f8fafc;border:1.5px solid var(--ln);border-radius:12px;padding:8px;text-align:center}
+.hole-box.done{border-color:var(--uefa-blue);background:#eff6ff}
+.hole-num{font-size:11px;font-weight:800;color:var(--mu);text-transform:uppercase}
+.hole-val{font-size:26px;font-weight:900;color:var(--uefa-blue);margin:2px 0;font-variant-numeric:tabular-nums}
+.hole-btns{display:flex;gap:6px;justify-content:center}
+.hole-btns button{width:34px;height:30px;border-radius:8px;background:#fff;border:1px solid var(--ln);font-weight:800;font-size:18px}
+.hole-btns button:active{background:var(--uefa-blue);color:#fff}
+
+/* ===== Logros, títulos y crónicas ===== */
+.ach-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.ach-card{position:relative;overflow:hidden;border:1px solid var(--ln);border-radius:15px;padding:12px;background:var(--c1);min-height:106px}
+.ach-card:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--ach)}
+.ach-card .ach-rarity{font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--ach)}
+.ach-card .ach-name{font-weight:900;font-size:14px;margin:5px 0;color:var(--tx)}
+.ach-card .ach-desc{font-size:11px;color:var(--mu);line-height:1.4}
+.ach-card.common{--ach:#7893b7;background:linear-gradient(145deg,rgba(120,147,183,.13),var(--c1) 65%)}
+.ach-card.special{--ach:#ed8a32;background:linear-gradient(145deg,rgba(237,138,50,.15),var(--c1) 65%)}
+.ach-card.epic{--ach:#9b63d7;background:linear-gradient(145deg,rgba(155,99,215,.17),var(--c1) 65%)}
+.ach-card.legendary{--ach:#d35bb8;border:1px solid transparent;background:linear-gradient(var(--c1),var(--c1)) padding-box,conic-gradient(#ff5555,#ffb84d,#f5ed57,#5bd58b,#55b9ff,#a66bff,#ff5555) border-box}
+.ach-card.legendary:before{background:linear-gradient(180deg,#ff5555,#ffb84d,#f5ed57,#5bd58b,#55b9ff,#a66bff)}
+.ach-card.unlocked{box-shadow:0 4px 14px rgba(15,23,42,.07)}
+.ach-count{font-size:12px;color:var(--mu);font-weight:800}
+.ach-review{border:1px solid var(--ln);border-radius:14px;background:var(--c2);padding:11px;margin:8px 0}
+.ach-review b{font-size:13px}
+.ach-review p{font-size:12px;line-height:1.45;color:var(--mu);margin:4px 0 0}
+@media(max-width:420px){.ach-grid{grid-template-columns:1fr}}
+
+
+.ach-pick-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.ach-pick{display:block;position:relative}
+.ach-pick>input{position:absolute;top:14px;left:12px;width:18px;height:18px;z-index:2;accent-color:var(--uefa-blue)}
+.ach-pick .ach-card{display:block;padding:12px 12px 12px 40px;min-height:0}
+.ach-pick>input:checked+.ach-card{outline:2px solid var(--uefa-blue);outline-offset:1px}
+.ach-pick>input:disabled+.ach-card{opacity:.42}
+
+</style>
+</head>
+<body>
+
+<!-- PANTALLA DE BIENVENIDA / REGISTRO INICIAL -->
+<div id="welcome"></div>
+
+<!-- APP PRINCIPAL -->
+<div id="hd">
+ <div id="logo">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55-.47.98-.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+  <b>COPA RURAL</b>
+ </div>
+ <div style="display:flex;align-items:center;gap:7px">
+  <span id="sync-badge" class="sync-pill"><span class="sync-dot"></span>LOCAL</span>
+  <button id="user-btn" class="user-pill guest" data-a="openWelcome">¿Quién eres?</button>
+ </div>
+</div>
+<div id="app"></div>
+<nav id="nav"></nav>
+<div id="modal"></div>
+<div id="toast"></div>
+
+<script>
+(()=>{
+'use strict';
+
+/* =========================================================================
+   CONFIGURACIÓN FIREBASE YA CONECTADA A TU PROYECTO MACRO-TORNEOS
+   ========================================================================= */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBrxjipF_TWGh1Zl6iVNMg6no5r0Uj0_B8",
+  authDomain: "macro-torneos.firebaseapp.com",
+  databaseURL: "https://macro-torneos-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "macro-torneos",
+  storageBucket: "macro-torneos.firebasestorage.app",
+  messagingSenderId: "869378762238",
+  appId: "1:869378762238:web:98444246631ceaee090caf"
+};
+const ROOM_CODE = 'copa_rural_oficial';
+
+/* ===== Constantes ===== */
+const LS_KEY='copa_rural_v4';
+const LS_ME='copa_rural_me_id';
+const LS_GUEST='copa_rural_guest_mode';
+const LS_ADMIN='copa_rural_admin_mode';
+const LEVELS=[null,
+ {n:1,icon:'🐢',name:'Paquete / Turista',pts:1,desc:'Viene a hacer bulto y pasarlo bien.',c:'#64748b'},
+ {n:2,icon:'🚶',name:'Dominguero',pts:2,desc:'Conoce las reglas, pero sin mucha técnica.',c:'#0284c7'},
+ {n:3,icon:'💪',name:'Cumplidor',pts:3,desc:'Jugador medio, aguanta el ritmo.',c:'#001489'},
+ {n:4,icon:'🔥',name:'Competitivo',pts:4,desc:'Buen nivel, se toma el partido en serio.',c:'#ea580c'},
+ {n:5,icon:'👑',name:'Leyenda / Pro',pts:5,desc:'El abusón del grupo.',c:'#ca8a04'}];
+const SPORTS=[
+ {id:'padel',name:'Pádel'},
+ {id:'pingpong',name:'Ping-pong'},
+ {id:'tenis',name:'Tenis'},
+ {id:'golf',name:'Golf'},
+ {id:'futbol',name:'Fútbol'},
+ {id:'basket',name:'Baloncesto'},
+ {id:'futbolin',name:'Futbolín'},
+ {id:'otros',name:'Otros'}
+];
+const isRacket=sp=>sp==='padel'||sp==='pingpong'||sp==='tenis';
+// Experiencia por torneo: Deportes Mayores = 1 XP; Juegos Menores = 0,5 XP.
+// Tenis se mantiene como Deporte Mayor al formar parte de los deportes de raqueta.
+const achievementSportWeight=sp=>['padel','tenis','futbol','basket','golf'].includes(sp)?1:0.5;
+const RACKET_FORMATS={
+ bo3games:{n:'Juego corto · Al mejor de 3 juegos',setsToWin:2,shortMode:true,superTb:false,d:'Cada juego se cuenta 15/30/40/ventaja. Gana quien consiga 2 juegos (2-0 o 2-1).'},
+ classic:{n:'Juego clásico · A ganar 2 sets',setsToWin:2,superTb:false,d:'Al mejor de 3 sets. Cada set se gana a 6 juegos con 2 de diferencia; 6-6 tie-break a 7 puntos (dif. 2).'},
+ ppBest5:{n:'Ping-pong · Al mejor de 5 sets',setsToWin:3,pingpong:true,pointsToWin:11,d:'Sets a 11 puntos. Cada peloteo suma 1 punto. Con 10-10 hay que ganar por 2.'},
+ ppBest7:{n:'Ping-pong · Al mejor de 7 sets',setsToWin:4,pingpong:true,pointsToWin:11,d:'Sets a 11 puntos. Cada peloteo suma 1 punto. Con 10-10 hay que ganar por 2.'},
+ pp21:{n:'Ping-pong · A 21 puntos',setsToWin:1,pingpong:true,pointsToWin:21,d:'Un único juego a 21 puntos. Cada peloteo suma 1 punto y hay que ganar por 2.'}
+};
+const racketFormatsForSport=sp=>sp==='pingpong'?['ppBest5','ppBest7','pp21']:['bo3games','classic'];
+const PERKS=[
+ {id:'redraw',icon:'🔄',name:'Re-sorteo de saque / campo',cost:30,desc:'Obliga a repetir el sorteo inicial de saque, campo o tee de salida.'},
+ {id:'mulligan',icon:'🛡️',name:'Mulligan / Punto extra',cost:50,desc:'Repite un golpe malo en golf o fuerza punto de oro / bola extra.'},
+ {id:'captain',icon:'👑',name:'Ventaja de Capitán',cost:80,desc:'Eliges rival, campo o ventaja inicial (-1 golpe / +1 pt) en tu siguiente ronda.'}
+];
+const EMOJIS=['😎','🦁','🐺','🦊','🐻','🐯','🦅','🐲','🤖','👽','🧔','👩','🥷','🧙','🦸','🤠','🥶','😈','🐸','🐙','🦄','⛓️','⚡','🔥','🧠','🥵','🤡','👴','🐢','🦍','🐐','🍕'];
+const MODES={
+ ko:{n:'Eliminatoria',d:'Cuadro tipo Champions. Con ronda previa si no es potencia de 2.'},
+ league:{n:'Liguilla',d:'Todos contra todos con tabla en vivo.'},
+ mixed:{n:'Mixto',d:'Fase de grupos rápida + playoff final.'},
+ strokes:{n:'Golf · Golpes por hoyo',d:'Todos contra todos sumando golpes hoyo a hoyo. Gana quien menos golpes haga.'}
+};
+const NAMES=['Los Pelotazos FC','Real Sociedad del Chorizo','Atlético de la Siesta','Los Galácticos del Embutido','Deportivo La Cadenita','Manchester Unido pero con Hambre','Paris Sin Germain','Bayern de Munición','Inter de Milhojas','Racing de la Tortilla','Los Cuñados Unidos','Sporting de la Resaca','Borussia Mortadela','Olympique de Lyon (con Limón)','Real Madriguera','Ajax Fregado','Los Del Pueblo CF','Club Deportivo Pa\' Qué','Valencia Naranjito','Los Manitas Rotas','Chelsea Sin Pelea','Atlético Barbacoa','Los Tiralíneas','FC Barbacoa Total','Juventud Dominguera','Los Lesionados de Ayer','Betis Bético y Medio','Dinamo de la Abuela','Los Intocables del Sofá','Benfica y Medio','Celtic de Cadenitas','Estrella Roja del Chiringuito','Los Rebotes Locos','Galácticos del Pueblo','Leones del Corral','Los Tigres del Gallinero','Furia Rural','Los Invencibles (Casi)','Real Vaguería','Sporting Cañas','Los Rayos del Ibérico','Tsunami del Porrón','Los Fichajes del Bar','Gladiadores del Huerto','Pumas del Pajar','Los Cracks de Barro'];
+const GL='ABCD';
+const IC={
+ users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+ trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55-.47.98-.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+ award:'<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>',
+ dice:'<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01" stroke-width="3"/>',
+ sliders:'<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>',
+ plus:'<path d="M5 12h14M12 5v14"/>',
+ back:'<path d="m15 18-6-6 6-6"/>',
+ shuffle:'<path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/>',
+ share:'<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/>',
+ trash:'<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+ undo:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+ play:'<path d="m6 3 14 9-14 9z"/>',
+ copy:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+ down:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+ coin:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/>',
+ cam:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>'
+};
+const ic=(n,s)=>`<svg class="ic" width="${s||18}" height="${s||18}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
+
+/* ===== Utilidades & Seguridad PIN (SHA-256) ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
+const ri=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pk=(a,b)=>a<b?a+'|'+b:b+'|'+a;
+const fecha=ts=>new Date(ts).toLocaleString('es-ES',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const pl=(n,s,p)=>n+' '+(n===1?s:p);
+
+async function hashPin(pin){
+ const clean=String(pin||'').replace(/\D/g,'');
+ if(!clean)return null;
+ if(window.crypto&&crypto.subtle){
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('cr_salt_'+clean));
+  return 'h:'+Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+ }
+ let h=5381;for(let i=0;i<clean.length;i++)h=((h<<5)+h)+clean.charCodeAt(i);
+ return 'h:'+(h>>>0).toString(16);
+}
+async function verifyPin(stored,input){
+ if(!stored)return false;
+ const clean=String(input||'').replace(/\D/g,'');
+ if(stored.startsWith('h:')){
+  const hashed=await hashPin(clean);
+  return stored===hashed;
+ }
+ return stored===clean;
+}
+
+/* ===== Estado, Perfil Personal y Admin ===== */
+const newDraft=()=>({sport:'padel',name:'',size:2,custom:false,mode:'ko',racketFormat:'classic',goldenPoint:false,holes:9,customHoles:false,balance:'fair',teams:null,subs:[]});
+const def=()=>({v:3,adminPin:null,players:[],tournaments:[],draft:newDraft(),bank:{},bets:[],perksLog:[],pairs:{},settings:{sound:true,wake:false},ui:{tab:'torneo',tview:null,newT:false,curId:null},weekendReports:[]});
+function migrate(o){
+ if(!o)return def();
+ if(o.history||o.current){const ts=(o.history||[]).slice();if(o.current&&!ts.find(t=>t.id===o.current.id))ts.push(o.current);o.tournaments=o.tournaments||ts;delete o.history;delete o.current;}
+ o.adminPin=o.adminPin||null;
+ o.players=o.players||[];o.tournaments=o.tournaments||[];o.tournaments.forEach(t=>{t.achievements=t.achievements||[];t.matches=t.matches||[];});o.weekendReports=o.weekendReports||[];o.bets=o.bets||[];o.perksLog=o.perksLog||[];o.bank=o.bank||{};o.pairs=o.pairs||{};
+ o.tournaments.forEach(t=>{
+  if(!t.balance)t.balance='fair';
+  t.teams=t.teams||[];t.matches=t.matches||[];t.groups=t.groups||[];t.scores=t.scores||{};
+  if(isRacket(t.sport)){
+   if(t.sport==='pingpong'){
+    if(!['ppBest5','ppBest7','pp21'].includes(t.racketFormat))t.racketFormat='ppBest5';
+   }else if(!['bo3games','classic'].includes(t.racketFormat)||t.racketFormat==='onegame')t.racketFormat='bo3games';
+  }
+  if(isRacket(t.sport))t.goldenPoint=false;
+  t.matches.forEach(m=>{
+   if(m.sets&&!Array.isArray(m.sets))m.sets=Object.values(m.sets);
+   if(m.live){
+    m.live.sets=m.live.sets?(Array.isArray(m.live.sets)?m.live.sets:Object.values(m.live.sets)):[];
+   }
+  });
+ });
+ return o;
+}
+let S=load();
+if(S.draft){
+ if(S.draft.sport==='pingpong'&&!['ppBest5','ppBest7','pp21'].includes(S.draft.racketFormat))S.draft.racketFormat='ppBest5';
+ if(S.draft.sport!=='pingpong'&&S.draft.racketFormat==='onegame')S.draft.racketFormat='bo3games';
+}
+let meId=localStorage.getItem(LS_ME)||null;
+let guestMode=localStorage.getItem(LS_GUEST)==='1';
+let isAdmin=localStorage.getItem(LS_ADMIN)==='1';
+let forceWelcome=false;
+let W={mode:'list',pinTarget:null,pinVal:'',name:'',emoji:EMOJIS[ri(EMOJIS.length)],rating:3,pin:''};
+let db=null,isRemoteUpdate=false,firebaseReady=false,pendingRender=false;
+
+function setAdmin(v){
+ isAdmin=!!v;
+ if(isAdmin){
+  localStorage.setItem(LS_ADMIN,'1');
+  guestMode=false;
+  localStorage.removeItem(LS_GUEST);
+  forceWelcome=false;
+ }else{
+  localStorage.removeItem(LS_ADMIN);
+ }
+}
+function setMe(id){
+ meId=id;
+ if(id){
+  localStorage.setItem(LS_ME,id);
+  guestMode=false;
+  localStorage.removeItem(LS_GUEST);
+  forceWelcome=false;
+ }else{
+  localStorage.removeItem(LS_ME);
+ }
+}
+const me=()=>meId?S.players.find(p=>p.id===meId)||null:null;
+
+function load(){try{const r=localStorage.getItem(LS_KEY);if(r){const o=migrate(JSON.parse(r)),d=def();return Object.assign(d,o,{settings:Object.assign(d.settings,o.settings||{}),ui:Object.assign(d.ui,o.ui||{}),draft:Object.assign(d.draft,o.draft||{})});}}catch(e){}return def();}
+function saveLocal(){try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}}
+
+/* ===== Sincronización Granular en Firebase (Sin colisiones) ===== */
+const rRef=path=>db?db.ref(ROOM_CODE+(path?'/'+path:'')):null;
+
+function syncPaths(patches){
+ saveLocal();
+ if(!db||isRemoteUpdate||!patches||!patches.length)return;
+ const updates={updatedAt:Date.now()};
+ patches.forEach(([path,val])=>{updates[path]=val===undefined?null:val;});
+ rRef().update(updates).catch(()=>{});
+}
+
+function syncBankDelta(pid,delta){
+ ensureBank();
+ S.bank[pid]=Math.max(0,(S.bank[pid]||0)+delta);
+ saveLocal();
+ if(!db||isRemoteUpdate)return;
+ rRef('bank/'+pid).transaction(curr=>{
+  const base=(curr==null)?100:Number(curr);
+  return Math.max(0,base+delta);
+ }).catch(()=>{});
+ rRef('updatedAt').set(Date.now()).catch(()=>{});
+}
+
+function syncPlayer(p){
+ if(!p)return;
+ const idx=S.players.findIndex(x=>x.id===p.id);
+ if(idx>=0)syncPaths([['players/'+idx,p]]);
+}
+
+function syncTournament(t){
+ if(!t)return;
+ const idx=S.tournaments.findIndex(x=>x.id===t.id);
+ if(idx>=0)syncPaths([['tournaments/'+idx,t]]);
+}
+
+function syncAllShared(){
+ saveLocal();
+ if(db&&!isRemoteUpdate){
+  const shared={adminPin:S.adminPin,players:S.players,tournaments:S.tournaments,bank:S.bank,bets:S.bets,perksLog:S.perksLog,pairs:S.pairs,updatedAt:Date.now()};
+  rRef().set(shared).catch(()=>{});
+ }
+}
+
+function isUserTyping(){
+ const ae=document.activeElement;
+ if(!ae)return false;
+ const tag=ae.tagName;
+ if(tag==='TEXTAREA')return true;
+ if(tag==='INPUT'){
+  const tp=(ae.type||'text').toLowerCase();
+  return !['checkbox','radio','button','submit'].includes(tp);
+ }
+ return false;
+}
+
+document.addEventListener('focusout',()=>{
+ if(pendingRender){
+  setTimeout(()=>{
+   if(!isUserTyping()&&pendingRender){pendingRender=false;render();}
+  },80);
+ }
+});
+
+function initFirebase(){
+ if(!FIREBASE_CONFIG||typeof firebase==='undefined')return;
+ try{
+  firebase.initializeApp(FIREBASE_CONFIG);
+  db=firebase.database();
+  const badge=$('#sync-badge');
+  db.ref('.info/connected').on('value',s=>{
+   if(s.val()===true){badge.className='sync-pill live';badge.innerHTML='<span class="sync-dot"></span>EN VIVO';}
+   else{badge.className='sync-pill';badge.innerHTML='<span class="sync-dot"></span>SIN RED';}
+  });
+  rRef().on('value',snap=>{
+   firebaseReady=true;
+   const val=snap.val();
+   if(!val){
+    if(S.players.length||S.tournaments.length||S.adminPin)syncAllShared();
+    else render();
+    return;
+   }
+   isRemoteUpdate=true;
+   const m=migrate(val);
+   S.adminPin=m.adminPin;S.players=m.players;S.tournaments=m.tournaments;S.bank=m.bank;S.bets=m.bets;S.perksLog=m.perksLog;S.pairs=m.pairs;
+   if(S.ui.curId&&!S.tournaments.find(t=>t.id===S.ui.curId))S.ui.curId=null;
+   saveLocal();
+   if(isUserTyping()){
+    pendingRender=true;
+   }else{
+    pendingRender=false;
+    render();
+   }
+   isRemoteUpdate=false;
+  });
+ }catch(e){console.error(e);}
+}
+
+let M=null;
+const X={a:'Cara',b:'Cruz',coin:null,dice:null,pick:null,exp:'',imp:''};
+const cur=()=>S.tournaments.find(t=>t.id===S.ui.curId)||null;
+const live=()=>S.tournaments.filter(t=>t.status!=='done');
+const done=()=>S.tournaments.filter(t=>t.status==='done');
+
+let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600);}
+
+/* ===== Audio ===== */
+let AC=null;
+function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();}if(AC.state==='suspended')AC.resume();return AC;}
+function tone(f,d,type,v,t0,f2){const a=ac();if(!a)return;t0=t0||0;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v||.2,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05);}
+const SND={
+ whistle(){tone(2900,.3,'sine',.16);tone(3020,.3,'sine',.16);tone(2900,.8,'sine',.16,.4);tone(3020,.8,'sine',.16,.4);},
+ bocina(){tone(233,1,'sawtooth',.16);tone(311,1,'sawtooth',.13);},
+ moneda(){tone(2200,.08,'sine',.15);tone(3300,.5,'sine',.1,.06,2400);}
+};
+function play(n){if(!S.settings.sound)return;try{SND[n]();}catch(e){}}
+
+/* ===== Wake lock ===== */
+let wl=null;
+async function wake(on){try{if(on&&'wakeLock' in navigator){wl=await navigator.wakeLock.request('screen');}else if(wl){await wl.release();wl=null;}}catch(e){toast('No se pudo mantener la pantalla activa');}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.settings.wake)wake(true);});
+
+/* ===== Dominio ===== */
+const P=id=>S.players.find(p=>p.id===id);
+const tm=(t,id)=>t&&id?t.teams.find(x=>x.id===id):null;
+const tn=(t,id)=>{const x=tm(t,id);return x?x.name:'-';};
+const namesOf=x=>(x.pl||[]).map(p=>p.name).join(' · ');
+const emojiNamesOf=x=>(x.pl||[]).map(p=>p.emoji+' '+p.name).join(' · ');
+const showR=t=>t.balance!=='random';
+const lvPill=r=>`<em class="lv" style="--c:${LEVELS[r].c}">${r}</em>`;
+const winnerOf=m=>m.done?(m.sa>m.sb?m.a:m.sb>m.sa?m.b:null):null;
+const loserOf=m=>{const w=winnerOf(m);return w?(w===m.a?m.b:m.a):null;};
+const mk=o=>Object.assign({id:uid(),stage:'g',grp:0,round:0,a:null,b:null,srcA:null,srcB:null,sa:null,sb:null,sets:null,live:null,done:false},o);
+function ensureBank(){S.players.forEach(p=>{if(S.bank[p.id]==null)S.bank[p.id]=100;});}
+
+/* ===== Motor de Pádel y Tenis (Sets, 15/30/40/AD y Tie-break) ===== */
+const racketFmt=t=>{
+ const sp=t&&t.sport;
+ const allowed=racketFormatsForSport(sp);
+ const key=allowed.includes(t&&t.racketFormat)?t.racketFormat:allowed[0];
+ return RACKET_FORMATS[key]||RACKET_FORMATS.classic;
+};
+const isPingPong=t=>!!t&&t.sport==='pingpong'&&!!racketFmt(t).pingpong;
+function racketSetsWon(sets){
+ let sa=0,sb=0;
+ (sets||[]).forEach(s=>{if(s.a>s.b)sa++;else if(s.b>s.a)sb++;});
+ return {sa,sb};
+}
+function formatSetsStr(sets){
+ if(!sets||!sets.length)return '';
+ if(sets.every(s=>s.shortGame)){
+  const a=sets.filter(s=>s.a>s.b).length,b=sets.filter(s=>s.b>s.a).length;
+  return `${a}-${b} juegos`;
+ }
+ return sets.map(s=>{
+  if(s.superTb)return `[${s.a}-${s.b}]`;
+  if(s.tbA!=null&&s.tbB!=null)return `${s.a}-${s.b}(${s.tbA}-${s.tbB})`;
+  return `${s.a}-${s.b}`;
+ }).join(' · ');
+}
+function ptLabels(pa,pb,isTb,isSuperTb,golden){
+ if(isTb||isSuperTb)return [String(pa),String(pb)];
+ const mp=['0','15','30','40'];
+ if(pa<3||pb<3)return [mp[Math.min(pa,3)],mp[Math.min(pb,3)]];
+ if(golden||pa===pb)return ['40','40'];
+ return pa>pb?['AD','40']:['40','AD'];
+}
+function formatLiveMini(t,rs){
+ if(!rs)return '';
+ const prev=(rs.sets||[]).map(s=>s.superTb?`[${s.a}-${s.b}]`:`${s.a}-${s.b}`);
+ const [la,lb]=ptLabels(rs.pa||0,rs.pb||0,rs.isTb,rs.isSuperTb,false);
+ if(rs.finished)return prev.join(' · ');
+ if(racketFmt(t).shortMode){return `${rs.ga||0}-${rs.gb||0} juegos (${la}-${lb})`;}
+ if(rs.isSuperTb)return [...prev,`STB ${la}-${lb}`].join(' · ');
+ return [...prev,`${rs.ga||0}-${rs.gb||0} (${la}-${lb})`].join(' · ');
+}
+function newRacketLive(){
+ return {sets:[],ga:0,gb:0,pa:0,pb:0,isTb:false,isSuperTb:false,finished:false};
+}
+function cloneRS(rs){
+ return {
+  sets:(rs.sets||[]).map(s=>Object.assign({},s)),
+  ga:rs.ga||0,gb:rs.gb||0,pa:rs.pa||0,pb:rs.pb||0,
+  isTb:!!rs.isTb,isSuperTb:!!rs.isSuperTb,finished:!!rs.finished
+ };
+}
+function racketCheckMatch(t,rs){
+ const fmt=racketFmt(t);
+ if(fmt.pingpong){
+  const {sa,sb}=racketSetsWon(rs.sets);
+  if(sa>=fmt.setsToWin||sb>=fmt.setsToWin){rs.finished=true;play('whistle');}
+  return;
+ }
+ if(fmt.shortMode){
+  if(rs.ga>=2||rs.gb>=2){rs.finished=true;play('whistle');}
+  return;
+ }
+ const {sa,sb}=racketSetsWon(rs.sets);
+ if(sa>=fmt.setsToWin||sb>=fmt.sets){
+  rs.finished=true;
+  play('whistle');
+ }else if(fmt.superTb&&sa===1&&sb===1){
+  rs.isSuperTb=true;rs.ga=0;rs.gb=0;rs.pa=0;rs.pb=0;rs.isTb=false;
+  toast('🔥 Empate a 1 set · ¡Super Tie-break a 10 pts (dif. 2)!');
+ }
+}
+function racketCompleteGame(t,rs,side){
+ rs.pa=0;rs.pb=0;
+ if(side==='a')rs.ga++;else rs.gb++;
+ if((rs.ga>=6&&rs.ga-rs.gb>=2)||(rs.gb>=6&&rs.gb-rs.ga>=2)){
+  rs.sets.push({a:rs.ga,b:rs.gb});
+  rs.ga=0;rs.gb=0;rs.isTb=false;
+  racketCheckMatch(t,rs);
+  if(!rs.finished)toast('🎾 ¡Set cerrado!');
+ }else if(rs.ga===6&&rs.gb===6){
+  rs.isTb=true;
+  toast('🔥 Empate 6-6 · ¡Tie-break a 7 puntos (dif. 2)!');
+ }
+}
+function racketAddPoint(t,rs,side){
+ if(rs.finished)return;
+ M.hist.push(cloneRS(rs));
+ if(M.hist.length>150)M.hist.shift();
+ if(side==='a')rs.pa++;else rs.pb++;
+ const fmt=racketFmt(t);
+
+ // PING-PONG: cada peloteo suma exactamente 1 punto; no hay 15/30/40.
+ if(fmt.pingpong){
+  const target=fmt.pointsToWin||11;
+  const winA=rs.pa>=target&&rs.pa-rs.pb>=2;
+  const winB=rs.pb>=target&&rs.pb-rs.pa>=2;
+  if(winA||winB){
+   rs.sets.push({a:rs.pa,b:rs.pb});
+   if(winA)rs.ga++;else rs.gb++;
+   rs.pa=0;rs.pb=0;
+   if(fmt.setsToWin===1){
+    rs.finished=true;
+    play('whistle');
+   }else{
+    racketCheckMatch(t,rs);
+    if(!rs.finished)toast('🏓 ¡Set ganado! '+rs.ga+'-'+rs.gb);
+   }
+  }
+  return;
+ }
+
+ if(fmt.shortMode){
+  const winA=rs.pa>=4&&rs.pa-rs.pb>=2;
+  const winB=rs.pb>=4&&rs.pb-rs.pa>=2;
+  if(winA||winB){
+   if(winA)rs.ga++;else rs.gb++;
+   rs.sets.push({a:winA?1:0,b:winB?1:0,shortGame:true});
+   rs.pa=0;rs.pb=0;
+   racketCheckMatch(t,rs);
+   if(!rs.finished)toast('🎾 ¡Juego ganado! Marcador '+rs.ga+'-'+rs.gb);
+  }
+  return;
+ }
+ if(rs.isSuperTb){
+  if((rs.pa>=10&&rs.pa-rs.pb>=2)||(rs.pb>=10&&rs.pb-rs.pa>=2)){
+   rs.sets.push({a:rs.pa,b:rs.pb,superTb:true});
+   rs.pa=0;rs.pb=0;rs.isSuperTb=false;rs.finished=true;
+   play('whistle');
+  }
+  return;
+ }
+ if(rs.isTb){
+  if(rs.pa>=7&&rs.pa-rs.pb>=2){
+   rs.sets.push({a:7,b:6,tbA:rs.pa,tbB:rs.pb});
+   rs.ga=0;rs.gb=0;rs.pa=0;rs.pb=0;rs.isTb=false;
+   play('moneda');
+   racketCheckMatch(t,rs);
+  }else if(rs.pb>=7&&rs.pb-rs.pa>=2){
+   rs.sets.push({a:6,b:7,tbA:rs.pa,tbB:rs.pb});
+   rs.ga=0;rs.gb=0;rs.pa=0;rs.pb=0;rs.isTb=false;
+   play('moneda');
+   racketCheckMatch(t,rs);
+  }
+  return;
+ }
+ const winA=rs.pa>=4&&rs.pa-rs.pb>=2;
+ const winB=rs.pb>=4&&rs.pb-rs.pa>=2;
+ if(winA){play('moneda');racketCompleteGame(t,rs,'a');}
+ else if(winB){play('moneda');racketCompleteGame(t,rs,'b');}
+}
+function racketAddGameDirect(t,rs,side){
+ if(rs.finished||rs.isTb||rs.isSuperTb||isPingPong(t))return;
+ M.hist.push(cloneRS(rs));
+ if(M.hist.length>150)M.hist.shift();
+ play('moneda');
+ racketCompleteGame(t,rs,side);
+}
+function initManualSets(t,existingSets){
+ const fmt=racketFmt(t),maxS=3;
+ const out=[];
+ for(let i=0;i<maxS;i++){
+  const ex=(existingSets&&existingSets[i])||null;
+  if(ex){
+   out.push({a:ex.a||0,b:ex.b||0,tbA:ex.tbA!=null?ex.tbA:7,tbB:ex.tbB!=null?ex.tbB:5,superTb:!!ex.superTb});
+  }else{
+   out.push({a:0,b:0,tbA:7,tbB:5,superTb:(fmt.superTb&&i===2)});
+  }
+ }
+ return out;
+}
+function isValidClassicSet(a,b){
+ return (a===6&&b>=0&&b<=4)||(b===6&&a>=0&&a<=4)||(a===7&&b===5)||(b===7&&a===5)||(a===7&&b===6)||(b===7&&a===6);
+}
+function validateManualSets(t,manSets){
+ const fmt=racketFmt(t);
+ const played=[];
+ let sa=0,sb=0;
+ for(let i=0;i<manSets.length;i++){
+  if(sa>=fmt.setsToWin||sb>=fmt.setsToWin)break;
+  const s=manSets[i];
+  const isStb=fmt.superTb&&i===2;
+  if(s.a===0&&s.b===0)return {ok:false,msg:`Completa el marcador del ${isStb?'Super Tie-break':'Set '+(i+1)}`};
+  if(isStb){
+   const mx=Math.max(s.a,s.b),mn=Math.min(s.a,s.b);
+   if(mx<10||mx-mn<2)return {ok:false,msg:'El Super Tie-break se gana llegando a 10 pts con diferencia mínima de 2'};
+   played.push({a:s.a,b:s.b,superTb:true});
+   if(s.a>s.b)sa++;else sb++;
+  }else{
+   if(!isValidClassicSet(s.a,s.b)){
+    return {ok:false,msg:`Set ${i+1} no válido (${s.a}-${s.b}): se gana a 6 con dif. de 2 (ej. 6-4), 7-5 o 7-6 con tie-break`};
+   }
+   const obj={a:s.a,b:s.b};
+   if((s.a===7&&s.b===6)||(s.a===6&&s.b===7)){
+    const ta=Number(s.tbA)||0,tb=Number(s.tbB)||0;
+    const winA=s.a>s.b;
+    if(winA&&(ta<7||ta-tb<2))return {ok:false,msg:`Tie-break del Set ${i+1} no válido: el ganador (7-6) debe tener al menos 7 pts y dif. de 2`};
+    if(!winA&&(tb<7||tb-ta<2))return {ok:false,msg:`Tie-break del Set ${i+1} no válido: el ganador (6-7) debe tener al menos 7 pts y dif. de 2`};
+    obj.tbA=ta;obj.tbB=tb;
+   }
+   played.push(obj);
+   if(s.a>s.b)sa++;else sb++;
+  }
+ }
+ if(sa<fmt.setsToWin&&sb<fmt.setsToWin){
+  return {ok:false,msg:`Falta completar sets (se gana con ${pl(fmt.setsToWin,'set','sets')})`};
+ }
+ return {ok:true,sets:played,sa,sb};
+}
+
+/* ===== Lógica específica de Golf / Ranking por Golpes (Compatible con Firebase) ===== */
+function getHoleScores(t,tid){
+ const holes=Math.max(1,Number(t.holes)||9);
+ const raw=(t.scores&&t.scores[tid])||{};
+ const arr=[];
+ for(let i=0;i<holes;i++){
+  const v=Array.isArray(raw)?raw[i]:(raw[i]!=null?raw[i]:raw['h'+i]);
+  const num=Number(v);
+  arr.push(num>0?num:null);
+ }
+ return arr;
+}
+function setHoleScore(t,tid,hIdx,val){
+ const holes=Math.max(1,Number(t.holes)||9);
+ if(!t.scores)t.scores={};
+ const current=getHoleScores(t,tid);
+ current[hIdx]=(val&&val>0)?val:null;
+ const cleanObj={};
+ for(let i=0;i<holes;i++){
+  if(current[i]!=null&&current[i]>0)cleanObj['h'+i]=current[i];
+ }
+ t.scores[tid]=cleanObj;
+}
+function golfLeaderboard(t){
+ const holes=Math.max(1,Number(t.holes)||9);
+ return t.teams.map(x=>{
+  const arr=getHoleScores(t,x.id);
+  let total=0,played=0;
+  arr.forEach(v=>{if(v!=null&&v>0){total+=v;played++;}});
+  return {id:x.id,name:x.name,pl:x.pl,avg:x.avg,arr,total,played,complete:played===holes};
+ }).sort((a,b)=>{
+  if(a.played===0&&b.played===0)return a.name.localeCompare(b.name,'es');
+  if(a.played===0)return 1;
+  if(b.played===0)return -1;
+  if(a.complete!==b.complete)return a.complete?-1:1;
+  if(a.played===b.played)return a.total-b.total;
+  return (a.total/a.played)-(b.total/b.played);
+ });
+}
+function golfOutrightOdds(t,tid){
+ const sumAvg=t.teams.reduce((acc,x)=>acc+x.avg,0);
+ const x=tm(t,tid);
+ if(!x||!x.avg)return 2.0;
+ return Math.round(Math.max(1.3,Math.min(8.0,(sumAvg/x.avg)*0.75))*100)/100;
+}
+function settleOutrightBets(t){
+ S.bets.filter(b=>b.tid===t.id&&b.isOutright&&b.st!=='open').forEach(unsettle);
+ if(t.status!=='done'||!t.champion)return;
+ S.bets.filter(b=>b.tid===t.id&&b.isOutright&&b.st==='open').forEach(b=>{
+  if(b.targetTeamId===t.champion){
+   b.st='won';b.win=Math.round(b.amt*b.odds);syncBankDelta(b.pid,b.win);
+  }else{
+   b.st='lost';b.win=0;
+  }
+ });
+}
+
+/* ===== PANTALLA DE INICIO / PORTADA ===== */
+function renderWelcome(){
+ const el=$('#welcome');
+ const curMe=me();
+ const shouldShow = forceWelcome || (!curMe && !guestMode && !isAdmin);
+ if(!shouldShow){el.className='';el.innerHTML='';return;}
+ ensureBank();
+ let body='';
+ if(W.mode==='adminPin'){
+  const hasAdmin=!!S.adminPin;
+  body=`<div class="w-card">
+   <button class="back" data-a="wBack">${ic('back')} Volver</button>
+   <div style="text-align:center;margin:6px 0 12px">
+    <div style="font-size:46px">👑</div>
+    <h3 style="margin:4px 0 2px">Modo Administrador</h3>
+    <div class="mu sm">${hasAdmin?'Introduce la clave de Administrador (4 números)':'Crea tu clave secreta de Administrador (4 números)'}</div>
+   </div>
+   <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" data-i="wPinInput" placeholder="••••" value="${esc(W.pinVal)}" style="text-align:center;font-size:26px;letter-spacing:0.4em;font-weight:900">
+   <button class="btn gold blk" style="margin-top:14px" data-a="wAdminConfirm">${hasAdmin?'Activar Modo Admin':'Guardar clave y activar Admin'}</button>
+  </div>`;
+ } else if(W.mode==='pin' && W.pinTarget){
+  const tp=P(W.pinTarget);
+  if(!tp){W.mode='list';W.pinTarget=null;return renderWelcome();}
+  const hasPin=!!tp.pin;
+  body=`<div class="w-card">
+   <button class="back" data-a="wBack">${ic('back')} Volver a jugadores</button>
+   <div style="text-align:center;margin:6px 0 12px">
+    <div style="font-size:48px">${esc(tp.emoji)}</div>
+    <h3 style="margin:4px 0 2px">${esc(tp.name)}</h3>
+    <div class="mu sm">${hasPin?'Introduce tu PIN de 4 números para entrar':'Crea un PIN secreto de 4 números para proteger tu cuenta'}</div>
+   </div>
+   <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" data-i="wPinInput" placeholder="••••" value="${esc(W.pinVal)}" style="text-align:center;font-size:26px;letter-spacing:0.4em;font-weight:900">
+   <button class="btn pri blk" style="margin-top:14px" data-a="wPinConfirm">${hasPin?'Entrar en mi cuenta':'Guardar PIN y entrar'}</button>
+  </div>`;
+ } else if(W.mode==='register'){
+  body=`<div class="w-card">
+   <button class="back" data-a="wBack">${ic('back')} Volver</button>
+   <h3>Crear mi ficha de jugador</h3>
+   <div class="mu sm" style="margin-bottom:12px">Empiezas con <strong>100 ⛓️</strong> para apostar o canjear ventajas en los partidos.</div>
+   <div class="row"><div class="av" style="width:52px;height:52px;font-size:30px">${esc(W.emoji)}</div><input data-i="wRegName" placeholder="Tu nombre o apodo" maxlength="20" value="${esc(W.name)}"></div>
+   <div class="lbl">Elige tu avatar</div>
+   <div class="emo">${EMOJIS.slice(0,16).map(e=>`<button class="${e===W.emoji?'on':''}" data-a="wRegEmoji" data-v="${e}">${e}</button>`).join('')}</div>
+   <div class="lbl">Tu nivel aproximado</div>
+   <div class="lv5">${LEVELS.slice(1).map(L=>`<button class="${W.rating===L.n?'on':''}" style="--c:${L.c}" data-a="wRegRate" data-v="${L.n}"><span>${L.icon}</span><div><b>Nivel ${L.n} · ${L.name}</b><small>${L.desc}</small></div></button>`).join('')}</div>
+   <div class="lbl">Crea un PIN secreto (4 números)</div>
+   <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" data-i="wRegPin" placeholder="Ej: 1234" value="${esc(W.pin)}" style="text-align:center;font-size:20px;letter-spacing:0.3em;font-weight:800">
+   <button class="btn pri blk" style="margin-top:14px" data-a="wRegSave">Crear perfil y entrar</button>
+  </div>`;
+ } else {
+  const sorted=S.players.slice().sort((a,b)=>a.name.localeCompare(b.name,'es'));
+  body=`<div class="w-card">
+   <h3 style="margin-bottom:4px">¿Quién eres?</h3>
+   <div class="mu sm">Toca tu perfil para entrar (se quedará guardado en este móvil).</div>
+   ${sorted.length?`<div class="user-grid" style="margin-top:12px">${sorted.map(p=>`<button class="user-card ${meId===p.id?'on':''}" data-a="wSelect" data-id="${p.id}">
+    <span style="font-size:26px">${esc(p.emoji)}</span>
+    <div style="min-width:0;flex:1"><b style="display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)} ${p.pin?'🔒':''}</b><span class="mu sm">${S.bank[p.id]||0} ⛓️</span></div>
+   </button>`).join('')}</div>`:`<div class="bal nu" style="margin:14px 0">${firebaseReady?'Aún no hay jugadores registrados. ¡Sé el primero en crear tu perfil!':'Conectando con la nube...'}</div>`}
+   <div class="hr"></div>
+   <button class="btn pri blk" data-a="wOpenReg">${ic('plus')} Soy nuevo · Crear mi perfil</button>
+   <button class="btn blk" style="margin-top:8px" data-a="wGuest">Entrar solo a mirar (Modo espectador)</button>
+   ${isAdmin?`<button class="btn red blk" style="margin-top:8px" data-a="wAdminOff">Salir de Modo Admin</button>`:`<button class="btn gold blk" style="margin-top:8px" data-a="wOpenAdmin">👑 Acceso Administrador</button>`}
+   ${(curMe||isAdmin)?`<button class="btn blk" style="margin-top:8px" data-a="wCancel">Seguir dentro</button>`:''}
+  </div>`;
+ }
+ el.className='on';
+ el.innerHTML=`<div class="w-wrap">
+  <div class="w-hero">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55-.47.98-.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+   <h1>COPA RURAL</h1>
+   <p>Torneos, golf y apuestas del grupo</p>
+  </div>
+  ${body}
+ </div>`;
+}
+
+/* ===== Reparto de equipos ===== */
+function epicName(used){const free=NAMES.filter(n=>!used.includes(n));return free.length?free[ri(free.length)]:'Equipo '+(used.length+1);}
+function genTeams(){
+ const d=S.draft,act=S.players.filter(p=>p.on),size=d.size,nT=Math.floor(act.length/size);
+ if(nT<2){toast('Necesitas al menos '+(2*size)+' jugadores disponibles');return false;}
+ if(d.mode==='mixed'&&nT<4){toast('El modo mixto necesita al menos 4 equipos');return false;}
+ const sh=shuffle(act),subsN=act.length-nT*size,subs=sh.slice(0,subsN),pool=sh.slice(subsN);
+ let groups;
+ if(d.balance==='random'){
+  groups=[];for(let i=0;i<nT;i++)groups.push(pool.slice(i*size,(i+1)*size));
+ }else{
+  const cost=tms=>{const s=tms.map(t=>t.m.reduce((a,p)=>a+p.rating,0));let c=(Math.max(...s)-Math.min(...s))*100;for(const t of tms)for(let i=0;i<t.m.length;i++)for(let j=i+1;j<t.m.length;j++)c+=(S.pairs[pk(t.m[i].id,t.m[j].id)]||0)*4;return c;};
+  const cands=[];let minC=Infinity;
+  for(let it=0;it<260;it++){
+   const keyed=pool.map(p=>({p,k:p.rating+Math.random()*1.3})).sort((a,b)=>b.k-a.k).map(x=>x.p);
+   const tms=Array.from({length:nT},()=>({m:[]}));
+   const sum=t=>t.m.reduce((a,x)=>a+x.rating,0);
+   for(const p of keyed){let c=tms.filter(t=>t.m.length<size);const mn=Math.min(...c.map(sum));c=c.filter(t=>sum(t)===mn);c[ri(c.length)].m.push(p);}
+   let c=cost(tms);
+   if(size>1)for(let k=0;k<70;k++){const a=ri(nT),b=ri(nT);if(a===b)continue;const i=ri(size),j=ri(size);const x=tms[a].m[i];tms[a].m[i]=tms[b].m[j];tms[b].m[j]=x;const c2=cost(tms);if(c2<=c)c=c2;else{const y=tms[a].m[i];tms[a].m[i]=tms[b].m[j];tms[b].m[j]=y;}}
+   if(c<minC)minC=c;cands.push({c,m:tms.map(t=>t.m.slice())});
+  }
+  const best=cands.filter(x=>x.c===minC);groups=best[ri(best.length)].m;
+ }
+ const used=[];
+ d.teams=groups.map(m=>{
+  const nm=size===1?m[0].name:epicName(used);
+  if(size>1)used.push(nm);
+  const sum=m.reduce((a,p)=>a+p.rating,0);
+  return {id:uid(),name:nm,pl:m.map(p=>({id:p.id,name:p.name,emoji:p.emoji,rating:p.rating})),sum,avg:sum/m.length};
+ });
+ d.subs=subs.map(p=>({id:p.id,name:p.name,emoji:p.emoji}));
+ return true;
+}
+
+/* ===== Cuadros y liguilla ===== */
+function chain(first,start){let prev=first,r=start+1;const all=[];while(prev.length>1){const nx=[];for(let i=0;i<prev.length;i+=2)nx.push(mk({stage:'k',round:r,srcA:prev[i].id,srcB:prev[i+1].id}));all.push(...nx);prev=nx;r++;}return all;}
+function buildKO(ids){
+ const N=ids.length,Pw=1<<Math.floor(Math.log2(N)),extra=N-Pw,ms=[];
+ const direct=ids.slice(0,N-2*extra),pre=ids.slice(N-2*extra),prelim=[];
+ for(let i=0;i<extra;i++){const m=mk({stage:'k',round:0,a:pre[2*i],b:pre[2*i+1]});prelim.push(m);ms.push(m);}
+ const slots=new Array(Pw).fill(null),order=[];
+ for(let i=0;i<Pw;i+=2)order.push(i);for(let i=1;i<Pw;i+=2)order.push(i);
+ prelim.forEach((m,i)=>{slots[order[i]]={src:m.id};});
+ let di=0;for(let i=0;i<Pw;i++)if(!slots[i])slots[i]={team:direct[di++]};
+ const ro=extra>0?1:0,first=[];
+ for(let i=0;i<Pw;i+=2){const A=slots[i],B=slots[i+1];first.push(mk({stage:'k',round:ro,a:A.team||null,srcA:A.src||null,b:B.team||null,srcB:B.src||null}));}
+ ms.push(...first,...chain(first,ro));
+ return {ms,prelim:extra>0};
+}
+function rr(ids,grp){const arr=ids.slice();if(arr.length%2)arr.push(null);const n=arr.length,res=[];for(let r=0;r<n-1;r++){for(let i=0;i<n/2;i++){const a=arr[i],b=arr[n-1-i];if(a&&b)res.push(mk({stage:'g',grp,round:r,a,b}));}arr.splice(1,0,arr.pop());}return res;}
+function standings(t,g){
+ const ids=t.groups[g],rows={};ids.forEach(id=>{rows[id]={id,pj:0,pg:0,pe:0,pp:0,gf:0,gc:0,pts:0};});
+ t.matches.filter(m=>m.stage==='g'&&m.grp===g&&m.done).forEach(m=>{const A=rows[m.a],B=rows[m.b];A.pj++;B.pj++;A.gf+=m.sa;A.gc+=m.sb;B.gf+=m.sb;B.gc+=m.sa;if(m.sa>m.sb){A.pg++;B.pp++;A.pts+=3;}else if(m.sb>m.sa){B.pg++;A.pp++;B.pts+=3;}else{A.pe++;B.pe++;A.pts++;B.pts++;}});
+ return Object.values(rows).map(r=>Object.assign(r,{dif:r.gf-r.gc})).sort((x,y)=>y.pts-x.pts||y.dif-x.dif||y.gf-x.gf||tn(t,x.id).localeCompare(tn(t,y.id)));
+}
+function makePlayoff(t){
+ const g=t.groups.length,st=t.groups.map((_,i)=>standings(t,i));let pairs;
+ if(g===1){const s=st[0].map(r=>r.id);pairs=s.length>=5?[[s[0],s[3]],[s[1],s[2]]]:[[s[0],s[1]]];}
+ else if(g===2)pairs=[[st[0][0].id,st[1][1].id],[st[1][0].id,st[0][1].id]];
+ else pairs=[[st[0][0].id,st[1][1].id],[st[2][0].id,st[3][1].id],[st[1][0].id,st[0][1].id],[st[3][0].id,st[2][1].id]];
+ const first=pairs.map(p=>mk({stage:'k',round:0,a:p[0],b:p[1]}));
+ t.matches.push(...first,...chain(first,0));t.phase='playoff';
+}
+function koName(t,r){const ko=t.matches.filter(m=>m.stage==='k'),R=Math.max(...ko.map(m=>m.round))+1,back=R-1-r;if(t.prelim&&r===0)return 'Ronda previa';if(back===0)return 'Final';if(back===1)return 'Semifinales';if(back===2)return 'Cuartos';if(back===3)return 'Octavos';return 'Ronda '+(r+1);}
+const mLabel=(t,m)=>m.stage==='k'?koName(t,m.round):('Jornada '+(m.round+1)+(t.groups.length>1?' · Grupo '+GL[m.grp]:''));
+
+/* ===== Podio, premios y estadísticas ===== */
+function podium(t){
+ if(t.mode==='strokes'){
+  const lb=golfLeaderboard(t);
+  return {gold:lb[0]?[lb[0].id]:[],silver:lb[1]?[lb[1].id]:[],bronze:lb[2]?[lb[2].id]:[]};
+ }
+ const ko=t.matches.filter(m=>m.stage==='k');
+ if(ko.length){const R=Math.max(...ko.map(m=>m.round)),f=ko.find(m=>m.round===R);const bronze=ko.filter(m=>m.round===R-1&&m.done).map(loserOf).filter(Boolean);return {gold:[winnerOf(f)],silver:[loserOf(f)],bronze};}
+ const st=standings(t,0);return {gold:[st[0].id],silver:st[1]?[st[1].id]:[],bronze:st[2]?[st[2].id]:[]};
+}
+function teamStats(t){
+ const o={};t.teams.forEach(x=>{o[x.id]={id:x.id,pj:0,w:0,l:0,d:0,gf:0,gc:0};});
+ t.matches.filter(m=>m.done).forEach(m=>{const A=o[m.a],B=o[m.b];A.pj++;B.pj++;A.gf+=m.sa;A.gc+=m.sb;B.gf+=m.sb;B.gc+=m.sa;if(m.sa>m.sb){A.w++;B.l++;}else if(m.sb>m.sa){B.w++;A.l++;}else{A.d++;B.d++;}});
+ return Object.values(o).filter(x=>x.pj>0);
+}
+function awards(t){
+ if(t.mode==='strokes'){
+  const lb=golfLeaderboard(t),out=[];
+  if(lb.length){
+   out.push({t:'Tarjeta más baja',team:lb[0].id,x:lb[0].total+' golpes totales'});
+   if(lb.length>1)out.push({t:'Cuchara de Madera',team:lb[lb.length-1].id,x:lb[lb.length-1].total+' golpes totales'});
+  }
+  return out;
+ }
+ const out=[],st=teamStats(t),ch=t.champion,avgs=t.teams.map(x=>x.avg),mn=Math.min(...avgs),mx=Math.max(...avgs),rk=isRacket(t.sport);
+ if(st.length>1){
+  const muro=st.slice().sort((a,b)=>a.gc/a.pj-b.gc/b.pj||a.gc-b.gc)[0];out.push({t:'El Muro',team:muro.id,x:rk?'Menos sets cedidos por partido':'Menos goles encajados por partido'});
+  const pich=st.slice().sort((a,b)=>b.gf/b.pj-a.gf/a.pj||b.gf-a.gf)[0];out.push({t:rk?'Dominadores de la pista':'Máquina de puntos',team:pich.id,x:rk?'Más sets ganados por partido':'Más anotación por partido'});
+  const cuch=st.filter(x=>x.w===0&&x.pj>=2).sort((a,b)=>b.l-a.l||a.gf-b.gf)[0];if(cuch&&cuch.id!==ch)out.push({t:'Cuchara de Madera',team:cuch.id,x:'Sin una sola victoria'});
+ }
+ const chs=st.find(x=>x.id===ch);
+ if(showR(t)&&chs&&mx>mn&&tm(t,ch).avg===mn)out.unshift({t:'La Cenicienta',team:ch,x:'Ganó el equipo con menos rating'});
+ if(chs&&chs.pj>=2&&chs.l===0)out.push({t:'Invictos',team:ch,x:'Campeones sin perder'});
+ if(!rk){
+  const big=t.matches.filter(m=>m.done).sort((a,b)=>Math.abs(b.sa-b.sb)-Math.abs(a.sa-a.sb))[0];
+  if(big&&Math.abs(big.sa-big.sb)>=3)out.push({t:'Paliza del torneo',team:winnerOf(big),x:big.sa+'-'+big.sb+' a '+tn(t,loserOf(big))});
+ }
+ return out;
+}
+function playerStats(){
+ const st={},g=id=>st[id]||(st[id]={pj:0,w:0,tw:0,vs:{}});
+ S.tournaments.forEach(t=>{
+  const mem={};t.teams.forEach(x=>{mem[x.id]=(x.pl||[]).map(p=>p.id);});
+  if(t.mode==='strokes'){
+   if(t.status==='done'){
+    const lb=golfLeaderboard(t);
+    lb.forEach((row,idx)=>{
+     (mem[row.id]||[]).forEach(pid=>{
+      g(pid).pj++;
+      if(idx===0)g(pid).w++;
+      lb.slice(idx+1).forEach(oppRow=>{
+       (mem[oppRow.id]||[]).forEach(opid=>{if(opid!==pid)g(pid).vs[opid]=(g(pid).vs[opid]||0)+1;});
+      });
+     });
+    });
+   }
+  }else{
+   t.matches.filter(m=>m.done).forEach(m=>{
+    const w=winnerOf(m);
+    [m.a,m.b].forEach(id=>{
+     const opp=id===m.a?m.b:m.a;
+     (mem[id]||[]).forEach(pid=>{
+      g(pid).pj++;
+      if(w===id){
+       g(pid).w++;
+       (mem[opp]||[]).forEach(opid=>{if(opid!==pid)g(pid).vs[opid]=(g(pid).vs[opid]||0)+1;});
+      }
+     });
+    });
+   });
+  }
+  if(t.status==='done'&&t.champion)(mem[t.champion]||[]).forEach(pid=>g(pid).tw++);
+ });
+ return st;
+}
+function ranking(){
+ const r={};
+ done().forEach(t=>{const pd=t.podium||podium(t);[['gold',3],['silver',2],['bronze',1]].forEach(([k,pts])=>(pd[k]||[]).forEach(tid=>{const x=tm(t,tid);if(!x)return;(x.pl||[]).forEach(p=>{const e=r[p.id]||(r[p.id]={id:p.id,name:p.name,emoji:p.emoji,gold:0,silver:0,bronze:0,pts:0});e[k]++;e.pts+=pts;});}));});
+ const ps=playerStats();
+ return Object.values(r).map(e=>{const p=P(e.id);if(p){e.name=p.name;e.emoji=p.emoji;}e.w=(ps[e.id]||{}).w||0;return e;}).sort((a,b)=>b.pts-a.pts||b.gold-a.gold||b.w-a.w);
+}
+
+/* ===== Apuestas (cadenitas ficticias) ===== */
+function odds(t,m){const A=tm(t,m.a).avg,B=tm(t,m.b).avg,c=v=>Math.round(Math.max(1.2,Math.min(4,v))*100)/100;return {a:c((A+B)/A),b:c((A+B)/B)};}
+function unsettle(b){
+ if(b.st==='won')syncBankDelta(b.pid,-(b.win||0));
+ else if(b.st==='void')syncBankDelta(b.pid,-(b.amt||0));
+ b.st='open';b.win=0;
+}
+function settleBets(m){
+ S.bets.filter(b=>b.mid===m.id&&b.st!=='open').forEach(unsettle);
+ if(!m.done)return;const w=m.sa>m.sb?'a':m.sb>m.sa?'b':null;
+ S.bets.filter(b=>b.mid===m.id&&b.st==='open').forEach(b=>{
+  if(!w){b.st='void';syncBankDelta(b.pid,b.amt);}
+  else if(b.side===w){b.st='won';b.win=Math.round(b.amt*b.odds);syncBankDelta(b.pid,b.win);}
+  else{b.st='lost';b.win=0;}
+ });
+}
+function dropBets(tid){
+ S.bets.filter(b=>b.tid===tid).forEach(b=>{if(b.st==='open')syncBankDelta(b.pid,b.amt);});
+ S.bets=S.bets.filter(b=>b.tid!==tid);
+}
+
+/* ===== Lógica de torneo ===== */
+function startTournament(){
+ const d=S.draft;if(!d.teams)return;
+ const sp=SPORTS.find(s=>s.id===d.sport)||SPORTS[6];
+ const mode=sp.id==='golf'?'strokes':(d.mode==='strokes'?'ko':d.mode);
+ const teams=d.teams.map(x=>JSON.parse(JSON.stringify(x)));
+ const holesCount=Math.max(1,Math.min(36,Math.floor(Number(d.holes)||9)));
+ const t={
+  id:uid(),
+  name:(d.name||'').trim()||sp.name,
+  sport:sp.id,
+  sportName:sp.name,
+  mode,
+  racketFormat:isRacket(sp.id)?(d.racketFormat||'classic'):null,
+  goldenPoint:false,
+  holes:holesCount,
+  balance:d.balance,
+  size:d.size,
+  teams,matches:[],groups:[],scores:{},
+  phase:'main',status:'live',createdAt:Date.now(),champion:null,prelim:false
+ };
+ const ids=shuffle(teams.map(x=>x.id));
+ if(mode==='strokes'){
+  teams.forEach(x=>{t.scores[x.id]={};});
+  S.ui.tview='leaderboard';
+ }else if(mode==='ko'){const r=buildKO(ids);t.matches=r.ms;t.prelim=r.prelim;S.ui.tview='bracket';}
+ else if(mode==='league'){t.groups=[ids];t.matches=rr(ids,0);S.ui.tview='table';}
+ else{const g=ids.length<6?1:ids.length<12?2:4;t.groups=Array.from({length:g},()=>[]);ids.forEach((id,i)=>t.groups[i%g].push(id));t.groups.forEach((gr,gi)=>t.matches.push(...rr(gr,gi)));t.phase='groups';S.ui.tview='table';}
+ teams.forEach(x=>{for(let i=0;i<x.pl.length;i++)for(let j=i+1;j<x.pl.length;j++){const k=pk(x.pl[i].id,x.pl[j].id);S.pairs[k]=(S.pairs[k]||0)+1;}});
+ S.tournaments.push(t);S.ui.curId=t.id;S.ui.newT=false;S.draft.teams=null;S.draft.subs=[];
+ syncPaths([['tournaments/'+(S.tournaments.length-1),t],['pairs',S.pairs]]);
+ render();toast(mode==='strokes'?'Recorrido de golf iniciado':'Torneo creado');
+}
+function propagate(t,m){const w=winnerOf(m),dep=t.matches.find(x=>x.srcA===m.id||x.srcB===m.id);if(dep){if(dep.srcA===m.id)dep.a=w;else dep.b=w;}}
+function after(t){
+ if(t.mode==='mixed'&&t.phase==='groups'&&t.matches.filter(m=>m.stage==='g').every(m=>m.done)){makePlayoff(t);S.ui.tview='bracket';toast('Empieza la fase final');}
+ let champ=null;const ko=t.matches.filter(m=>m.stage==='k');
+ if(ko.length){const f=ko.reduce((a,b)=>b.round>a.round?b:a);if(f.done)champ=winnerOf(f);}
+ else if(t.mode==='league'&&t.matches.every(m=>m.done))champ=standings(t,0)[0].id;
+ if(champ&&t.status!=='done')finish(t,champ);
+}
+function finish(t,cid){
+ t.status='done';t.champion=cid;t.finishedAt=Date.now();t.podium=podium(t);t.awards=awards(t);t.achievements=buildTournamentBadges(t);
+ if(t.mode==='strokes')settleOutrightBets(t);
+ const tIdx=S.tournaments.findIndex(x=>x.id===t.id);
+ syncPaths([['tournaments/'+tIdx,t],['bets',S.bets]]);
+ setTimeout(()=>openChamp(t.id),300);
+}
+function commitMatchResult(t,m,sa,sb,sets){
+ if(t.status==='done'){toast('Torneo cerrado. Pulsa «Reabrir» para corregir.');return false;}
+ if(m.stage==='g'&&t.phase==='playoff'){toast('La fase de grupos ya está cerrada');return false;}
+ if(m.stage==='k'&&sa===sb){toast('En eliminatorias no vale empate');return false;}
+ const dep=t.matches.find(x=>x.srcA===m.id||x.srcB===m.id),oldW=winnerOf(m);
+ const newW=sa>sb?m.a:sb>sa?m.b:null;
+ if(dep&&dep.done&&oldW!==newW){toast('El siguiente partido ya se jugó: bórralo primero');return false;}
+ m.sa=sa;m.sb=sb;m.sets=sets||null;m.live=null;m.done=true;m.achievement=buildMatchBadge(t,m);
+ if(m.stage==='k')propagate(t,m);
+ settleBets(m);closeModal();after(t);
+ const tIdx=S.tournaments.findIndex(x=>x.id===t.id);
+ syncPaths([['tournaments/'+tIdx,t],['bets',S.bets]]);
+ render();
+ if(t.status!=='done')toast(m.achievement?'🏅 '+m.achievement.title+' · '+m.achievement.prize:'Resultado guardado');
+ return true;
+}
+function saveScore(){
+ const t=cur(),m=t.matches.find(x=>x.id===M.id);
+ commitMatchResult(t,m,M.sa,M.sb,null);
+}
+function saveRacketScore(){
+ const t=cur(),m=t.matches.find(x=>x.id===M.id);
+ if(M.tab==='manual'){
+  const v=validateManualSets(t,M.manSets);
+  if(!v.ok){toast(v.msg);return;}
+  commitMatchResult(t,m,v.sa,v.sb,v.sets);
+  return;
+ }
+ const rs=M.rs;
+ if(!rs.finished){
+  toast('El partido aún no ha terminado. Usa «Guardar en curso» o la pestaña «Poner sets manual».');
+  return;
+ }
+ const {sa,sb}=racketSetsWon(rs.sets);
+ commitMatchResult(t,m,sa,sb,rs.sets.map(s=>Object.assign({},s)));
+}
+function saveRacketLive(){
+ const t=cur(),m=t.matches.find(x=>x.id===M.id);
+ if(t.status==='done'){toast('Torneo cerrado');return;}
+ if(m.done){toast('Este partido ya está finalizado');return;}
+ m.live=cloneRS(M.rs);
+ const tIdx=S.tournaments.findIndex(x=>x.id===t.id);
+ syncPaths([['tournaments/'+tIdx,t]]);
+ closeModal();render();
+ toast('Marcador en vivo guardado');
+}
+function clearScore(){
+ const t=cur(),m=t.matches.find(x=>x.id===M.id);
+ if(t.status==='done'){toast('Torneo cerrado. Pulsa «Reabrir» para corregir.');return;}
+ if(m.stage==='g'&&t.phase==='playoff'){toast('La fase de grupos ya está cerrada');return;}
+ const dep=t.matches.find(x=>x.srcA===m.id||x.srcB===m.id);
+ if(dep&&dep.done){toast('El siguiente partido ya se jugó: bórralo primero');return;}
+ m.done=false;m.sa=null;m.sb=null;m.sets=null;m.live=null;if(m.stage==='k')propagate(t,m);settleBets(m);closeModal();
+ const tIdx=S.tournaments.findIndex(x=>x.id===t.id);
+ syncPaths([['tournaments/'+tIdx,t],['bets',S.bets]]);
+ render();toast('Resultado borrado');
+}
+function reopen(){
+ const t=cur();if(!t||t.status!=='done')return;
+ t.status='live';t.champion=null;t.podium=null;t.awards=null;
+ if(t.mode==='strokes')settleOutrightBets(t);
+ closeModal();
+ const tIdx=S.tournaments.findIndex(x=>x.id===t.id);
+ syncPaths([['tournaments/'+tIdx,t],['bets',S.bets]]);
+ render();toast('Reabierto');
+}
+
+/* ===== Compartir tarjeta ===== */
+const tById=id=>S.tournaments.find(t=>t.id===id);
+function shareText(t){const x=tm(t,t.champion);return '🏆 ¡CAMPEONES DE '+t.name.toUpperCase()+'!\n'+x.name+'\n'+(x.pl||[]).map(p=>p.emoji+' '+p.name).join('\n')+(showR(t)?'\nNivel medio '+x.avg.toFixed(1):'')+'\n#CopaRural';}
+function champCanvas(t){
+ const x=tm(t,t.champion),c=document.createElement('canvas');c.width=1080;c.height=1440;const k=c.getContext('2d');
+ const F="'Inter',-apple-system,sans-serif";
+ const g=k.createLinearGradient(0,0,1080,1440);g.addColorStop(0,'#00106b');g.addColorStop(.5,'#0026bd');g.addColorStop(1,'#001489');k.fillStyle=g;k.fillRect(0,0,1080,1440);
+ k.strokeStyle='#00e5ff';k.lineWidth=14;k.strokeRect(40,40,1000,1360);
+ k.textAlign='center';k.fillStyle='#ffffff';
+ try{k.save();k.translate(384,100);k.scale(13,13);k.strokeStyle='#facc15';k.lineWidth=1.4;k.lineCap='round';k.lineJoin='round';['M6 9H4.5a2.5 2.5 0 0 1 0-5H6','M18 9h1.5a2.5 2.5 0 0 0 0-5H18','M4 22h16','M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22','M14 14.66V17c0 .55-.47.98-.97 1.21C16.15 18.75 17 20.24 17 22','M18 2H6v7a6 6 0 0 0 12 0V2Z'].forEach(p=>k.stroke(new Path2D(p)));k.restore();}catch(e){}
+ k.font='800 48px '+F;k.fillStyle='#00e5ff';k.fillText('CAMPEONES',540,470);
+ k.fillStyle='#ffffff';
+ let fs=94;k.font='900 '+fs+'px '+F;while(k.measureText(x.name).width>900&&fs>40){fs-=4;k.font='900 '+fs+'px '+F;}k.fillText(x.name,540,590);
+ k.font='700 58px '+F;(x.pl||[]).slice(0,6).forEach((p,i)=>k.fillText(p.emoji+' '+p.name,540,705+i*82));
+ if(showR(t)){k.font='800 50px '+F;k.fillStyle='#00e5ff';k.fillText('Nivel medio '+x.avg.toFixed(1),540,1235);}
+ k.font='600 40px '+F;k.fillStyle='#cbd5e1';k.fillText(t.name+' · '+new Date(t.finishedAt||Date.now()).toLocaleDateString('es-ES',{day:'numeric',month:'long'}),540,1310);
+ k.font='800 32px '+F;k.fillStyle='#ffffff';k.fillText('COPA RURAL',540,1372);
+ return c;
+}
+async function shareImg(){
+ const t=tById(M.tid);if(!t)return;
+ try{const cv=champCanvas(t),blob=await new Promise(r=>cv.toBlob(r,'image/png')),f=new File([blob],'campeones.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Campeones',text:shareText(t)});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+ shareWA();
+}
+function shareWA(){const t=tById(M.tid);if(t)window.open('https://wa.me/?text='+encodeURIComponent(shareText(t)),'_blank');}
+
+/* ===== Backup ===== */
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s);};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function encode(){
+ const o=Object.assign({},S);delete o.ui;const bytes=new TextEncoder().encode(JSON.stringify(o));
+ if('CompressionStream' in window){try{const cs=new CompressionStream('deflate'),w=cs.writable.getWriter();w.write(bytes);w.close();return 'CR2:'+b64(new Uint8Array(await new Response(cs.readable).arrayBuffer()));}catch(e){}}
+ return 'CR1:'+b64(bytes);
+}
+async function decode(code){
+ code=(code||'').replace(/\s+/g,'');let bytes;
+ if(code.startsWith('CR1:'))bytes=unb64(code.slice(4));
+ else if(code.startsWith('CR2:')){const ds=new DecompressionStream('deflate'),w=ds.writable.getWriter();w.write(unb64(code.slice(4)));w.close();bytes=new Uint8Array(await new Response(ds.readable).arrayBuffer());}
+ else throw new Error('Código no válido');
+ const o=migrate(JSON.parse(new TextDecoder().decode(bytes)));if(!o||!Array.isArray(o.players)||!Array.isArray(o.tournaments))throw new Error('Código no válido');return o;
+}
+async function copyText(s){try{await navigator.clipboard.writeText(s);return true;}catch(e){}
+ try{const ta=document.createElement('textarea');ta.value=s;ta.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,s.length);const ok=document.execCommand('copy');ta.remove();return ok;}catch(e){return false;}}
+
+/* ===== Vistas de Jugadores (Protegidas + Ficha Pública + Admin) ===== */
+function vPlayers(){
+ const act=S.players.filter(p=>p.on),st=playerStats();
+ const list=S.players.slice().sort((a,b)=>a.name.localeCompare(b.name,'es')).map(p=>{
+  const L=LEVELS[p.rating],s=st[p.id]||{pj:0,w:0,tw:0};
+  const clickAction=isAdmin?'editP':'viewP';
+  return `<div class="prow ${p.on?'':'off'}">
+   <div class="av" data-a="${clickAction}" data-id="${p.id}">${esc(p.emoji)}</div>
+   <div class="pi" data-a="${clickAction}" data-id="${p.id}">
+    <b>${esc(p.name)} ${p.pin?'🔒':''} ${meId===p.id?'<span class="tag">Tú</span>':''}</b>
+    <small>Torneos ganados ${s.tw} · PJ ${s.pj} · V ${s.w} · XP ${playerExperience(p.id).toFixed(1)}</small>
+   </div>
+   <button class="lvl" style="--c:${L.c}" data-a="cycleR" data-id="${p.id}"><span>${L.icon}</span><b>${L.pts} pt${L.pts>1?'s':''}</b></button>
+   <label class="sw"><input type="checkbox" data-c="avail" data-id="${p.id}" ${p.on?'checked':''}><i></i></label>
+  </div>`;
+ }).join('');
+ return `<div class="card"><div class="row"><div class="sp"><h3 style="margin:0">Plantilla</h3><div class="mu sm">${act.length} disponibles de ${S.players.length}${isAdmin?' · 👑 Modo Admin':''}</div></div><button class="btn pri" data-a="newP">${ic('plus')} Jugador</button></div>
+  ${S.players.length?`<div class="btns" style="margin-top:12px"><button class="btn" data-a="allOn">Todos disponibles</button><button class="btn" data-a="allOff">Ninguno</button></div>`:''}</div>
+  ${S.players.length?list+`<div class="mu sm" style="text-align:center;margin-top:8px">${isAdmin?'👑 Admin: toca cualquier jugador para editar, recargar cadenitas o eliminar':'Toca cualquier jugador para ver sus estadísticas o enviarle cadenitas'}</div>`:`<div class="empty">${ic('users',44)}Aún no hay jugadores.<br>Añade a tu pandilla y ponles nivel.${isAdmin?`<br><br><button class="btn" data-a="demo">Cargar 8 jugadores de ejemplo</button>`:''}</div>`}`;
+}
+
+
+/* Logros vinculados a un jugador y selección de sus 3 insignias públicas */
+function playerAchievements(pid){
+ const out=[];
+ (S.tournaments||[]).forEach(t=>{
+  const group=tournamentAchievementsByPlayer(t).find(g=>g.player.id===pid);
+  (group?.items||[]).forEach(a=>out.push({key:a.key,tier:a.tier,title:a.title,prize:a.prize,kind:a.source==='Partido'?'Partido':'Torneo',desc:a.desc,tname:t.name,when:a.at||t.finishedAt||0}));
+ });
+ const rank={legendary:0,epic:1,special:2,common:3};
+ return out.sort((a,b)=>(rank[a.tier]??4)-(rank[b.tier]??4)||b.when-a.when);
+}
+function featuredAchievementsHTML(p,isSelf){
+ const all=playerAchievements(p.id);
+ const selected=(p.featuredAchievements||[]).filter(k=>all.some(a=>a.key===k)).slice(0,3);
+ const featured=selected.map(k=>all.find(a=>a.key===k)).filter(Boolean);
+ return `<div class="hr"></div>
+  <div class="row"><div class="sp"><div class="lbl" style="margin:0">🏅 Escaparate de logros</div><div class="mu sm">${featured.length}/3 insignias destacadas</div></div></div>
+  ${featured.length?`<div class="ach-grid" style="margin-top:10px">${featured.map(a=>achCard(a)).join('')}</div>`:`<div class="bal nu" style="margin:10px 0">${isSelf?'Elige hasta tres logros para presumir delante de tus rivales.':'Este jugador todavía no ha elegido sus insignias.'}</div>`}
+  ${isSelf?`<div class="lbl">Tus tres insignias públicas</div>
+   ${all.length?`<div class="ach-pick-list">${all.map(a=>`<label class="ach-pick"><input type="checkbox" data-c="featuredAch" data-id="${esc(a.key)}" ${selected.includes(a.key)?'checked':''} ${!selected.includes(a.key)&&selected.length>=3?'disabled':''}><span class="ach-card ${a.tier} unlocked"><span class="ach-rarity">${esc(a.tier||'Común')} · ${esc(a.kind)}</span><span class="ach-name">${esc(a.title)}</span>${a.prize?`<span class="ach-name" style="font-size:12px">🎁 ${esc(a.prize)}</span>`:''}<span class="ach-desc">${esc(a.desc||'')} · ${esc(a.tname)}</span></span></label>`).join('')}</div>`:`<div class="empty">Cuando consigas logros, podrás escoger aquí tus tres favoritos.</div>`}
+  `:''}
+  <div class="lbl" style="margin-top:14px">Todos los logros conseguidos · ${all.length}</div>
+  ${all.length?`<div class="ach-grid">${all.map(a=>achCard(a)).join('')}</div>`:`<div class="empty">Todavía no ha desbloqueado ningún logro.</div>`}`;
+}
+
+/* Ficha pública de estadísticas */
+function viewPlayerModal(){
+ const p=P(M.id);if(!p)return '';
+ ensureBank();
+ const st=playerStats()[p.id]||{pj:0,w:0,tw:0,vs:{}};
+ const L=LEVELS[p.rating];
+ const winRate=st.pj?Math.round((st.w/st.pj)*100):0;
+ const isSelf=(meId===p.id);
+ const curMe=me();
+ let topVictim=null,topWins=0;
+ Object.entries(st.vs||{}).forEach(([opid,cnt])=>{if(cnt>topWins&&P(opid)){topWins=cnt;topVictim=P(opid);}});
+ return `<div class="sheetbar"></div>
+  <div class="row">
+   <div class="av" style="width:58px;height:58px;font-size:32px">${esc(p.emoji)}</div>
+   <div class="sp">
+    <h3 style="margin:0">${esc(p.name)} ${isSelf?'<span class="tag">Tú</span>':''}</h3>
+    <div class="mu sm">${L.icon} ${L.name} · XP: <b>${playerExperience(p.id).toFixed(1)}</b> · Saldo: <b>${S.bank[p.id]} ⛓️</b></div>
+   </div>
+  </div>
+  <div class="stat-grid">
+   <div class="stat-box"><b>${st.tw}</b><span>Torneos ganados</span></div>
+   <div class="stat-box"><b>${st.w}/${st.pj}</b><span>Victorias</span></div>
+   <div class="stat-box"><b>${winRate}%</b><span>Efectividad</span></div>
+  </div>
+  <div class="bal nu" style="margin:8px 0">
+   ${topVictim?`🎯 Víctima favorita: <b>${esc(topVictim.emoji+' '+topVictim.name)}</b> (${pl(topWins,'victoria','victorias')})`:'Aún no tiene victorias registradas frente a rivales'}
+  </div>
+  ${featuredAchievementsHTML(p,isSelf)}
+  ${!isSelf && curMe?`<button class="btn gold blk" style="margin-top:8px" data-a="giftOpen" data-id="${p.id}">⛓️ Regalar cadenitas a ${esc(p.name)}</button>`:''}
+  ${isSelf?`
+   <div class="hr"></div>
+   <div class="lbl" style="margin-top:4px">Tu perfil personal</div>
+   <div class="btns">
+    <button class="btn" data-a="editSelfAvatar">Cambiar mi avatar</button>
+    <button class="btn" data-a="editSelfPin">Cambiar mi PIN</button>
+   </div>
+  `:''}
+  <button class="btn blk" style="margin-top:12px" data-a="closeM">Cerrar</button>`;
+}
+
+/* Modal de edición de perfil (Admin) */
+function playerModal(){
+ const d=M.d;
+ const isEdit=!!d.id;
+ if(isEdit && !isAdmin)return '';
+ ensureBank();
+ return `<div class="sheetbar"></div><h3>${isEdit?'👑 Admin · Editar jugador':'Nuevo jugador'}</h3>
+  <div class="row"><div class="av" style="width:56px;height:56px;font-size:32px">${esc(d.emoji)}</div><input data-i="pname" placeholder="Nombre" maxlength="20" value="${esc(d.name)}"></div>
+  <div class="lbl">${isEdit?'Resetear PIN (dejar vacío para no cambiarlo)':'PIN secreto (4 números, opcional)'}</div>
+  <input type="password" inputmode="numeric" maxlength="4" data-i="ppin" placeholder="${isEdit?(d.hasPin?'Tiene PIN activo · escribe 4 números para cambiarlo':'Sin PIN · escribe 4 números para ponerlo'):'Ej: 1234'}" value="${esc(d.pin||'')}">
+  ${isEdit&&d.hasPin?`<button class="btn sm2" style="margin-top:6px" data-a="pClearPin">Quitar PIN actual</button>`:''}
+  ${isEdit?`
+   <div class="lbl">Saldo de cadenitas actual: ${S.bank[d.id]||0} ⛓️</div>
+   <div class="btns">
+    <button class="btn gold sm2" data-a="pAddChain" data-v="25">+25 ⛓️ al saldo</button>
+    <button class="btn gold sm2" data-a="pAddChain" data-v="50">+50 ⛓️ al saldo</button>
+   </div>
+  `:''}
+  <div class="lbl">Avatar</div><div class="emo">${EMOJIS.map(e=>`<button class="${e===d.emoji?'on':''}" data-a="pEmoji" data-v="${e}">${e}</button>`).join('')}</div>
+  <div style="margin-top:8px"><input data-i="pemoji" placeholder="…o escribe tu propio emoji" maxlength="8"></div>
+  <div class="lbl">Nivel de juego</div><div class="lv5">${LEVELS.slice(1).map(L=>`<button class="${d.rating===L.n?'on':''}" style="--c:${L.c}" data-a="pRate" data-v="${L.n}"><span>${L.icon}</span><div><b>Nivel ${L.n} · ${L.name} (${L.pts} pt${L.pts>1?'s':''})</b><small>${L.desc}</small></div></button>`).join('')}</div>
+  <div class="btns" style="margin-top:14px">${isEdit?`<button class="btn red" data-a="pDel">${ic('trash')} Eliminar</button>`:`<button class="btn" data-a="closeM">Cancelar</button>`}<button class="btn pri" data-a="pSave">Guardar</button></div>`;
+}
+
+function selfEditModal(){
+ const p=me();if(!p)return '';
+ if(M.sub==='avatar'){
+  return `<div class="sheetbar"></div><h3>Cambiar mi avatar</h3>
+   <div class="emo">${EMOJIS.map(e=>`<button class="${e===p.emoji?'on':''}" data-a="selfSetEmoji" data-v="${e}">${e}</button>`).join('')}</div>
+   <button class="btn blk" style="margin-top:14px" data-a="closeM">Listo</button>`;
+ }
+ return `<div class="sheetbar"></div><h3>Cambiar mi PIN secreto</h3>
+  <div class="mu sm" style="margin-bottom:10px">Escribe tu nuevo PIN de 4 números:</div>
+  <input type="password" inputmode="numeric" maxlength="4" data-i="selfNewPin" placeholder="••••" value="${esc(M.val||'')}" style="text-align:center;font-size:24px;letter-spacing:0.35em;font-weight:900">
+  <div class="btns" style="margin-top:14px"><button class="btn" data-a="closeM">Cancelar</button><button class="btn pri" data-a="selfSavePin">Guardar PIN</button></div>`;
+}
+
+function giftModal(){
+ ensureBank();
+ const curMe=me();
+ if(!curMe){
+  return `<div class="sheetbar"></div><h3>Identifícate primero</h3>
+   <div class="mu sm" style="margin-bottom:14px">Entra con tu perfil para poder enviar cadenitas a un compañero.</div>
+   <button class="btn pri blk" data-a="openWelcome">Elegir mi perfil</button>
+   <button class="btn blk" style="margin-top:8px" data-a="closeM">Cancelar</button>`;
+ }
+ const bal=S.bank[curMe.id]||0;
+ const others=S.players.filter(p=>p.id!==curMe.id).sort((a,b)=>a.name.localeCompare(b.name,'es'));
+ const amtNum=Math.floor(Number(M.amt)||0);
+ return `<div class="sheetbar"></div><h3>⛓️ Enviar cadenitas a un compañero</h3>
+  <div class="bal ok" style="margin:6px 0 12px">Tu saldo disponible: <b>${bal} ⛓️</b></div>
+  <div class="lbl">¿A quién quieres ayudar?</div>
+  <div class="chips">${others.map(p=>`<button class="chip ${M.toId===p.id?'on':''}" data-a="giftTo" data-id="${p.id}">${esc(p.emoji)} ${esc(p.name)} (${S.bank[p.id]} ⛓️)</button>`).join('')}</div>
+  <div class="lbl">Cantidad a enviar</div>
+  <div class="chips" style="margin-bottom:8px">${[10,20,30,50].map(n=>`<button class="chip ${amtNum===n?'on':''}" data-a="giftAmt" data-v="${n}">${n} ⛓️</button>`).join('')}</div>
+  <input type="number" inputmode="numeric" min="1" max="${bal}" data-i="giftCustomAmt" placeholder="Cantidad exacta (ej: 15)" value="${M.amt!==''&&M.amt!=null?esc(M.amt):''}" style="font-size:18px;font-weight:800;text-align:center">
+  <div id="gift-err">${amtNum>bal?`<div class="sm" style="color:var(--rd);margin-top:8px;font-weight:700">No tienes suficientes cadenitas (máximo ${bal})</div>`:''}</div>
+  <div class="btns" style="margin-top:14px">
+   <button class="btn" data-a="closeM">Cancelar</button>
+   <button id="gift-submit" class="btn pri" data-a="giftOk" ${M.toId&&amtNum>0&&amtNum<=bal?'':'disabled'}>Enviar cadenitas</button>
+  </div>`;
+}
+
+function vWizard(){
+ const d=S.draft;
+ if(d.sport==='golf'&&d.mode!=='strokes')d.mode='strokes';
+ if(d.sport!=='golf'&&d.mode==='strokes')d.mode='ko';
+ const act=S.players.filter(p=>p.on),size=d.size,nT=Math.floor(act.length/size),subs=act.length-nT*size;
+ const needT=d.mode==='mixed'?4:2,fair=d.balance!=='random';
+ const hVal=d.holes||9;
+ const isGolfSport=d.sport==='golf';
+ const isRacketSport=isRacket(d.sport);
+ const allowedModes=isGolfSport?['strokes']:['ko','league','mixed'];
+ const rkFmt=d.racketFormat||'classic';
+
+ let h=`<div class="card">${S.tournaments.length?`<button class="back" data-a="backT">${ic('back')} Torneos</button>`:''}<h3>Nuevo torneo / recorrido</h3>
+  <div class="lbl" style="margin-top:6px">Deporte</div><div class="chips">${SPORTS.map(s=>`<button class="chip ${d.sport===s.id?'on':''}" data-a="dSport" data-id="${s.id}">${s.name}</button>`).join('')}</div>
+  <div class="lbl">Nombre (opcional)</div><input data-i="dname" placeholder="Ej: Vuelta al Campo / Copa del Domingo" maxlength="30" value="${esc(d.name)}">
+  <div class="lbl">Formato</div><div class="chips">${[1,2,3,5].map(n=>`<button class="chip ${!d.custom&&d.size===n?'on':''}" data-a="dSize" data-v="${n}">${n===1?'Individual':n===2?'Parejas (2)':n+' por equipo'}</button>`).join('')}<button class="chip ${d.custom?'on':''}" data-a="dSize" data-v="c">Otro</button></div>
+  ${d.custom?`<div class="stp" style="margin-top:10px"><button data-a="dStep" data-v="-1">−</button><b>${d.size}</b><button data-a="dStep" data-v="1">+</button><span class="mu sm">jugadores por equipo</span></div>`:''}
+  <div class="lbl">Reparto</div>
+  <button class="opt ${fair?'on':''}" data-a="dBal" data-id="fair"><b>Igualado por nivel</b><small>Equilibra los grupos/parejas con el nivel de cada jugador.</small></button>
+  <button class="opt ${fair?'':'on'}" data-a="dBal" data-id="random"><b>Aleatorio total</b><small>Sorteo puro, sin mirar el nivel.</small></button>
+  <div class="lbl">Modo de competición</div>
+  ${allowedModes.map(k=>`<button class="opt ${d.mode===k?'on':''}" data-a="dMode" data-id="${k}"><b>${MODES[k].n}</b><small>${MODES[k].d}</small></button>`).join('')}
+  ${isRacketSport?`
+   <div class="lbl">Formato de sets (${d.sport==='padel'?'Pádel':d.sport==='pingpong'?'Ping-pong':'Tenis'})</div>
+   ${racketFormatsForSport(d.sport).map(k=>`<button class="opt ${rkFmt===k?'on':''}" data-a="dRacketFmt" data-id="${k}"><b>${RACKET_FORMATS[k].n}</b><small>${RACKET_FORMATS[k].d}</small></button>`).join('')}
+  `:''}
+  ${isGolfSport?`
+   <div class="lbl">Número de hoyos (elige o pon los que quieras)</div>
+   <div class="chips">
+    ${[6,9,12,18].map(n=>`<button class="chip ${!d.customHoles&&hVal===n?'on':''}" data-a="dHoles" data-v="${n}">${n} hoyos</button>`).join('')}
+    <button class="chip ${d.customHoles?'on':''}" data-a="dHoles" data-v="c">Otro número</button>
+   </div>
+   ${d.customHoles?`<div class="stp" style="margin-top:10px">
+    <button data-a="dHoleStep" data-v="-1">−</button>
+    <input type="number" inputmode="numeric" min="1" max="36" data-i="dHolesInput" value="${hVal}" style="width:74px;text-align:center;font-weight:900;font-size:18px;padding:8px">
+    <button data-a="dHoleStep" data-v="1">+</button>
+    <span class="mu sm">hoyos (1 a 36)</span>
+   </div>`:''}
+  `:''}
+  <div class="lbl">Quién juega (toca para cambiar)</div>
+  ${S.players.length?`<div class="chips">${S.players.map(p=>`<button class="chip ${p.on?'on':''}" data-a="togA" data-id="${p.id}">${esc(p.emoji)} ${esc(p.name)}${fair?lvPill(p.rating):''}</button>`).join('')}</div>`:`<div class="mu">Primero añade jugadores en la pestaña Jugadores.</div>`}
+  <div class="mu sm" style="margin-top:12px">${act.length} jugadores · <b style="color:var(--tx)">${pl(Math.max(nT,0),d.size===1?'jugador':'equipo',d.size===1?'jugadores':'equipos')}</b>${d.size>1?' de '+size:''}${subs?` · ${pl(subs,'suplente','suplentes')} (sorteados)`:''}</div>
+  <button class="btn pri blk" style="margin-top:12px" data-a="gen" ${nT<needT?'disabled':''}>${ic('shuffle')} ${d.size===1?'Confirmar participantes':'Generar equipos / parejas'}</button>
+  ${nT<needT&&act.length?`<div class="mu sm" style="margin-top:6px">${d.mode==='mixed'?'El modo mixto necesita':'Necesitas'} al menos ${needT} participantes (${needT*size} jugadores).</div>`:''}</div>`;
+ if(d.teams){
+  const sums=d.teams.map(x=>x.sum),diff=Math.max(...sums)-Math.min(...sums);
+  h+=`<div class="card"><div class="row"><h3 class="sp" style="margin:0">${d.size===1?'Participantes':'Equipos / Parejas'}</h3><button class="btn sm2" data-a="remix">${ic('shuffle',16)} Re-mezclar</button></div>
+   ${fair&&d.size>1?`<div class="bal ${diff<=1?'ok':'bad'}">${diff===0?'Equilibrio perfecto (0 pts)':'Diferencia máxima: '+diff+' pt'+(diff>1?'s':'')+(diff<=1?'':' (inevitable con estos niveles)')}</div>`:''}
+   ${d.teams.map(x=>`<div class="team"><div class="row"><input data-i="tname" data-id="${x.id}" value="${esc(x.name)}" maxlength="34">${d.size>1?`<button class="btn sm2" data-a="reroll" data-id="${x.id}" aria-label="Otro nombre">${ic('shuffle',16)}</button>`:''}</div><div class="mem">${x.pl.map(p=>`<span>${esc(p.emoji)}&nbsp;${esc(p.name)}${fair?lvPill(p.rating):''}</span>`).join('')}</div>${fair&&d.size>1?`<div class="mu sm" style="margin-top:6px">Media ${x.avg.toFixed(1)} · Suma ${x.sum}</div>`:''}</div>`).join('')}
+   ${d.subs.length?`<div class="mu sm">Suplentes: ${d.subs.map(p=>esc(p.emoji+' '+p.name)).join(', ')}</div>`:''}
+   <div class="btns" style="margin-top:12px">${d.size>1?`<button class="btn" data-a="renameAll">Nombres épicos</button>`:'<div></div>'}<button class="btn pri" data-a="start">${ic('play',16)} ${d.mode==='strokes'?'Empezar recorrido':'A jugar'}</button></div></div>`;
+ }
+ return h;
+}
+
+function vList(){
+ const lv=live(),dn=done().length;
+ return `<div class="card"><div class="row"><div class="sp"><h3 style="margin:0">Torneos y Recorridos</h3><div class="mu sm">${lv.length?pl(lv.length,'en curso','en curso'):'Ninguno en curso'}${dn?' · '+pl(dn,'terminado','terminados'):''}</div></div><button class="btn pri" data-a="newT">${ic('plus')} Nuevo</button></div></div>
+  ${lv.length?lv.slice().reverse().map(t=>{
+   if(t.mode==='strokes'){
+    const lb=golfLeaderboard(t);
+    const leader=lb[0];
+    return `<div class="card" data-a="open" data-id="${t.id}"><div class="row"><div class="sp"><h3 style="margin:0">⛳ ${esc(t.name)}</h3><div class="mu sm">${esc(t.sportName||'Golf')} · ${t.holes||9} hoyos · ${t.teams.length} ${t.size===1?'jugadores':'parejas'}</div></div><span class="tag">${leader&&leader.played>0?'Líder: '+esc(leader.name)+' ('+leader.total+')':'En juego'}</span></div></div>`;
+   }
+   const d=t.matches.filter(m=>m.done).length,tot=t.matches.length;
+   const rkTxt=isRacket(t.sport)?' · '+racketFmt(t).n:'';
+   return `<div class="card" data-a="open" data-id="${t.id}"><div class="row"><div class="sp"><h3 style="margin:0">${isRacket(t.sport)?(t.sport==='pingpong'?'🏓 ':'🎾 '):''}${esc(t.name)}</h3><div class="mu sm">${esc(t.sportName||'')} · ${MODES[t.mode].n}${rkTxt} · ${t.teams.length} equipos de ${t.size}${showR(t)?'':' · Aleatorio'}</div></div><span class="tag">${d}/${tot}</span></div><div class="prog"><i style="width:${tot?d/tot*100:0}%"></i></div></div>`;
+  }).join(''):`<div class="empty">${ic('trophy',44)}No hay torneos ni recorridos en curso.<br>Crea uno nuevo; puedes llevar varios a la vez.</div>`}
+  ${dn?`<div class="mu sm" style="text-align:center">Los terminados están en Historial.</div>`:''}`;
+}
+
+function viewsFor(t){
+ if(t.mode==='strokes') return [['leaderboard','Ranking'],['scorecard','Tarjeta hoyos'],['teams','Jugadores']];
+ return t.mode==='ko'?[['bracket','Cuadro'],['teams','Equipos']]:t.mode==='league'?[['table','Clasif.'],['games','Partidos'],['teams','Equipos']]:[['table','Grupos'],['games','Partidos'],['bracket','Cuadro'],['teams','Equipos']];
+}
+
+function vLive(){
+ const t=cur(),views=viewsFor(t);if(!views.find(v=>v[0]===S.ui.tview))S.ui.tview=views[0][0];
+ const isGolf=t.mode==='strokes';
+ const isRk=isRacket(t.sport);
+ const dn=isGolf?golfLeaderboard(t).filter(r=>r.complete).length:t.matches.filter(m=>m.done).length;
+ const tot=isGolf?t.teams.length:t.matches.length;
+ const rkMeta=isRk?` · ${racketFmt(t).n}`:'';
+ let h=`<button class="back" data-a="toList">${ic('back')} Torneos</button><div class="card"><div class="row"><div class="sp"><h3 style="margin:0">${isGolf?'⛳ ':isRk?(t.sport==='pingpong'?'🏓 ':'🎾 '):''}${esc(t.name)}</h3><div class="mu sm">${esc(t.sportName||'')} · ${MODES[t.mode].n}${isGolf?' ('+(t.holes||9)+' hoyos)':rkMeta}</div></div><button class="btn sm2" data-a="newT">${ic('plus',16)} Nuevo</button></div><div class="prog"><i style="width:${tot?dn/tot*100:0}%"></i></div><div class="mu sm" style="margin-top:6px">${isGolf?`${dn}/${tot} tarjetas completadas · Gana quien menos golpes haga`:`${dn}/${tot} partidos${t.mode==='mixed'&&t.phase==='groups'?' · fase de grupos':''}${t.mode==='mixed'&&t.phase==='playoff'?' · fase final':''}`}</div></div>`;
+ if(t.status==='done'){const x=tm(t,t.champion);h+=`<div class="card mv"><div class="row"><div style="color:#facc15">${ic('trophy',32)}</div><div class="sp"><b>${isGolf?'Ganador del recorrido':'Campeones'}: ${esc(x.name)}</b><div class="mu sm">${esc(namesOf(x))}</div></div></div><div class="btns" style="margin-top:12px"><button class="btn cyan" data-a="champ" data-id="${t.id}">Ver tarjeta</button>${isAdmin?`<button class="btn" style="background:rgba(255,255,255,.15);color:#fff;border:0" data-a="reopen">${ic('undo',16)} Reabrir</button>`:''}</div></div>`;}
+ h+=`<div class="stab">${views.map(v=>`<button class="${S.ui.tview===v[0]?'on':''}" data-a="tv" data-id="${v[0]}">${v[1]}</button>`).join('')}</div>`;
+ const v=S.ui.tview;
+ if(v==='leaderboard')h+=golfLeaderboardHTML(t);
+ else if(v==='scorecard')h+=golfScorecardHTML(t);
+ else if(v==='bracket')h+=bracketHTML(t);
+ else if(v==='table')h+=tableHTML(t);
+ else if(v==='games')h+=gamesHTML(t);
+ else h+=teamsHTML(t);
+ if(isAdmin)h+=`<button class="btn red blk" style="margin-top:16px" data-a="delT" data-id="${t.id}">${ic('trash')} Eliminar (Admin)</button>`;
+ return h;
+}
+
+/* ===== Vistas de Golf: Ranking y Tarjeta Hoyo a Hoyo ===== */
+function golfLeaderboardHTML(t){
+ const lb=golfLeaderboard(t),holes=Math.max(1,Number(t.holes)||9);
+ const anyPlayed=lb.some(r=>r.played>0);
+ return `<div class="card">
+  <h4>Clasificación por golpes (Menor = Mejor)</h4>
+  <div class="tw"><table class="tb">
+   <thead><tr><th>#</th><th style="text-align:left">Jugador / Pareja</th><th>Hoyos</th><th>Media</th><th>Golpes</th></tr></thead>
+   <tbody>${lb.map((r,i)=>`<tr class="${i===0&&r.played>0?'q':''}" data-a="golfOpenCard" data-id="${r.id}">
+    <td>${i===0&&r.played>0?'🥇':i===1&&r.played>0?'🥈':i===2&&r.played>0?'🥉':i+1}</td>
+    <td class="t">${esc(r.name)}<div class="mu" style="font-size:10px;font-weight:500">${esc(emojiNamesOf(r))}</div></td>
+    <td>${r.played}/${holes}</td>
+    <td>${r.played?(r.total/r.played).toFixed(1):'-'}</td>
+    <td class="p" style="font-size:16px">${r.played?r.total:'-'}</td>
+   </tr>`).join('')}</tbody>
+  </table></div>
+  <div class="mu sm" style="margin-top:8px">Toca cualquier fila para apuntar los golpes hoyo a hoyo.</div>
+ </div>
+ ${t.status!=='done'&&anyPlayed?`<button class="btn pri blk" data-a="golfFinish">🏆 Finalizar recorrido y proclamar ganador</button>`:''}`;
+}
+
+function golfScorecardHTML(t){
+ const lb=golfLeaderboard(t),holes=Math.max(1,Number(t.holes)||9);
+ return lb.map(r=>`<div class="card" data-a="golfOpenCard" data-id="${r.id}">
+  <div class="row">
+   <div class="sp">
+    <h4 style="margin:0">${esc(r.name)}</h4>
+    <div class="mu sm">${esc(emojiNamesOf(r))} · ${r.played}/${holes} hoyos apuntados</div>
+   </div>
+   <div style="text-align:right">
+    <div style="font-size:22px;font-weight:900;color:var(--uefa-blue)">${r.played?r.total:'0'}</div>
+    <div class="mu" style="font-size:10px;font-weight:800">GOLPES</div>
+   </div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px">
+   ${r.arr.map((v,idx)=>`<span class="tag" style="${v?'':'background:#f1f5f9;color:#94a3b8'}">H${idx+1}: ${v||'·'}</span>`).join('')}
+  </div>
+ </div>`).join('');
+}
+
+function golfCardModal(){
+ const t=cur();if(!t)return '';
+ const x=tm(t,M.tid);if(!x)return '';
+ const holes=Math.max(1,Number(t.holes)||9);
+ const arr=getHoleScores(t,x.id);
+ const total=arr.reduce((s,v)=>s+(v||0),0);
+ const played=arr.filter(v=>v!=null&&v>0).length;
+ let boxes='';
+ for(let idx=0;idx<holes;idx++){
+  const v=arr[idx];
+  boxes+=`<div class="hole-box ${v?'done':''}">
+   <div class="hole-num">Hoyo ${idx+1}</div>
+   <div class="hole-val">${v||0}</div>
+   <div class="hole-btns">
+    <button data-a="golfStroke" data-tid="${x.id}" data-h="${idx}" data-d="-1">−</button>
+    <button data-a="golfStroke" data-tid="${x.id}" data-h="${idx}" data-d="1">+</button>
+   </div>
+  </div>`;
+ }
+ return `<div class="sheetbar"></div>
+  <div class="row">
+   <div class="sp">
+    <h3 style="margin:0">⛳ ${esc(x.name)}</h3>
+    <div class="mu sm">${esc(emojiNamesOf(x))} · ${played}/${holes} hoyos</div>
+   </div>
+   <div style="text-align:right">
+    <div style="font-size:26px;font-weight:900;color:var(--uefa-blue);line-height:1">${total}</div>
+    <div class="mu" style="font-size:10px;font-weight:800">TOTAL</div>
+   </div>
+  </div>
+  <div class="mu sm" style="margin-top:6px">Puedes apuntar hoyo a hoyo sobre la marcha; todo se guarda al instante.</div>
+  <div class="hole-grid">${boxes}</div>
+  <button class="btn pri blk" style="margin-top:14px" data-a="closeM">Listo</button>`;
+}
+
+function teamsHTML(t){return t.teams.map(x=>`<div class="team"><div class="row"><b class="sp">${esc(x.name)}</b>${showR(t)?`<span class="ar">${x.avg.toFixed(1)}</span>`:''}</div><div class="mem">${(x.pl||[]).map(p=>`<span>${esc(p.emoji)}&nbsp;${esc(p.name)}${showR(t)?lvPill(p.rating):''}</span>`).join('')}</div></div>`).join('');}
+function tableHTML(t){
+ const q=t.mode==='mixed'?(t.groups.length>1?2:(t.teams.length>=5?4:2)):0;
+ const rk=isRacket(t.sport);
+ return t.groups.map((g,gi)=>{const st=standings(t,gi);
+  return `<div class="card"><h4>${t.groups.length>1?'Grupo '+GL[gi]:'Clasificación en vivo'}</h4><div class="tw"><table class="tb"><thead><tr><th>#</th><th style="text-align:left">Equipo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>${rk?'SF':'GF'}</th><th>${rk?'SC':'GC'}</th><th>${rk?'DS':'DG'}</th><th>Pts</th></tr></thead><tbody>${st.map((r,i)=>`<tr class="${i<q?'q':''}"><td>${i+1}</td><td class="t">${esc(tn(t,r.id))}</td><td>${r.pj}</td><td>${r.pg}</td><td>${r.pe}</td><td>${r.pp}</td><td>${r.gf}</td><td>${r.gc}</td><td>${r.dif>0?'+':''}${r.dif}</td><td class="p">${r.pts}</td></tr>`).join('')}</tbody></table></div>${q?`<div class="mu sm" style="margin-top:6px">Pasan a la fase final los ${q} primeros${t.groups.length>1?' de cada grupo':''}</div>`:''}</div>`;}).join('');
+}
+function gamesHTML(t){
+ const gm=t.matches.filter(m=>m.stage==='g');if(!gm.length)return '<div class="empty">Sin partidos de liga</div>';
+ const rounds=[...new Set(gm.map(m=>m.round))].sort((a,b)=>a-b);
+ const rk=isRacket(t.sport);
+ return rounds.map(r=>`<div class="lbl">Jornada ${r+1}</div>`+gm.filter(m=>m.round===r).map(m=>{
+  let center='vs';
+  if(m.done){
+   const sStr=rk&&m.sets?`<span class="gs-sub">${esc(formatSetsStr(m.sets))}</span>`:'';
+   center=`${m.sa} - ${m.sb}${sStr}`;
+  }else if(rk&&m.live){
+   center=`<span class="live-tag">EN VIVO</span><span class="gs-sub">${esc(formatLiveMini(t,m.live))}</span>`;
+  }
+  return `<div class="gm ${m.done?'':'pend'}" data-a="match" data-id="${m.id}"><div class="gt">${esc(tn(t,m.a))}</div><div class="gs ${m.done?'':'v'}">${center}</div><div class="gt r">${esc(tn(t,m.b))}</div></div>${m.done?achMatchReview(t,m):''}`;
+ }).join('')).join('');
+}
+function bracketHTML(t){
+ const ko=t.matches.filter(m=>m.stage==='k');
+ if(!ko.length)return `<div class="empty">${ic('trophy',44)}El cuadro se genera al terminar la fase de grupos.</div>`;
+ const byId={};ko.forEach(m=>{byId[m.id]=m;});
+ const rk=isRacket(t.sport);
+ const final=ko.reduce((a,b)=>b.round>a.round?b:a),W=rk?218:196,H=100,GX=44,GY=14,TOP=30,pos={};let leaf=0;
+ (function lay(m){const kids=[m.srcA,m.srcB].filter(Boolean).map(id=>byId[id]);if(!kids.length){pos[m.id]=leaf++*(H+GY);}else{kids.forEach(lay);pos[m.id]=kids.reduce((s,k)=>s+pos[k.id],0)/kids.length;}})(final);
+ const R=final.round+1,ht=TOP+Math.max(leaf*(H+GY),180),sr=showR(t);
+ const row=(m,side,id,score,win,lose,src)=>{
+  const x=id&&tm(t,id);
+  if(!x)return `<div class="tr tbd"><span class="tn"><b>${src?'Ganador previo…':'¿?'}</b></span></div>`;
+  let setMini='';
+  if(rk&&m.done&&m.sets&&m.sets.length){
+   setMini=`<span class="set-mini">${m.sets.map(s=>`<span>${side==='a'?s.a:s.b}</span>`).join('')}</span>`;
+  }else if(rk&&!m.done&&m.live){
+   const gVal=side==='a'?(m.live.ga||0):(m.live.gb||0);
+   const [la,lb]=ptLabels(m.live.pa||0,m.live.pb||0,m.live.isTb,m.live.isSuperTb,t.goldenPoint);
+   const pVal=side==='a'?la:lb;
+   setMini=`<span class="set-mini">${(m.live.sets||[]).map(s=>`<span>${side==='a'?s.a:s.b}</span>`).join('')}<span>${gVal}</span><span style="background:#e0e7ff;color:#001489">${pVal}</span></span>`;
+  }
+  return `<div class="tr ${win?'w':''} ${lose?'l':''}"><span class="tn"><b>${esc(x.name)}</b><i>${esc(namesOf(x))}</i></span>${setMini}${sr&&!setMini?`<span class="ar">${x.avg.toFixed(1)}</span>`:''}<span class="sc">${score==null?'':score}</span></div>`;
+ };
+ let lines='',cards='',heads='';
+ for(let r=0;r<R;r++)heads+=`<div class="rh" style="left:${r*(W+GX)}px;width:${W}px">${esc(koName(t,r))}</div>`;
+ heads+=`<div class="rh" style="left:${R*(W+GX)}px;width:155px;color:#001489">CAMPEÓN</div>`;
+ ko.forEach(m=>{
+  const x=m.round*(W+GX),y=TOP+pos[m.id],w=winnerOf(m),ready=m.a&&m.b;
+  [m.srcA,m.srcB].filter(Boolean).forEach(id=>{const k=byId[id],x1=k.round*(W+GX)+W,y1=TOP+pos[k.id]+H/2,y2=y+H/2,xm=x1+GX/2;lines+=`<path d="M${x1} ${y1}H${xm}V${y2}H${x}" fill="none" stroke="${k.done?'#001489':'#b8c4d9'}" stroke-width="2"/>`;});
+  cards+=`<div class="mc ${ready&&!m.done?'play':''} ${m===final?'fin':''}" data-a="match" data-id="${m.id}" style="left:${x}px;top:${y}px;width:${W}px;height:${H}px">${row(m,'a',m.a,m.sa,m.done&&w===m.a,m.done&&w===m.b,m.srcA)}${row(m,'b',m.b,m.sb,m.done&&w===m.b,m.done&&w===m.a,m.srcB)}</div>`;
+ });
+ const fx=(R-1)*(W+GX)+W,fy=TOP+pos[final.id]+H/2,tx=R*(W+GX);
+ lines+=`<path d="M${fx} ${fy}H${tx}" fill="none" stroke="${final.done?'#001489':'#b8c4d9'}" stroke-width="2"/>`;
+ const ch=t.champion?tm(t,t.champion):null;
+ const trophyBox=`<div class="trophy-col" style="left:${tx}px;top:${Math.max(TOP,fy-68)}px;width:155px;height:136px"><div style="color:${ch?'#eab308':'#64748b'}">${ic('trophy',42)}</div><div style="font-size:10px;font-weight:800;color:#64748b;margin-top:6px;letter-spacing:.06em">${ch?'CAMPEÓN':'POR DECIDIR'}</div><div style="font-size:13px;font-weight:900;color:#001489;margin-top:2px;line-height:1.2">${ch?esc(ch.name):'¿?'}</div></div>`;
+ return `<div class="bk" id="bracket"><div class="bki" style="width:${tx+160}px;height:${ht}px"><svg width="${tx+160}" height="${ht}">${lines}</svg>${heads}${cards}${trophyBox}</div></div><div class="mu sm" style="text-align:center;margin-top:8px">Desliza el cuadro · toca un partido para el marcador</div>`;
+}
+function vTorneo(){
+ if(S.ui.newT||!S.tournaments.length)return vWizard();
+ if(cur())return vLive();
+ return vList();
+}
+
+/* ===== Modal de Marcador Estándar (Fútbol, Basket, Futbolín, Otros) ===== */
+function scoreModal(){
+ const t=cur(),m=t.matches.find(x=>x.id===M.id),A=tm(t,m.a),B=tm(t,m.b),o=odds(t,m),sr=showR(t);
+ const side=(x,k,v)=>`<div class="side"><div class="n">${esc(x.name)}</div><div class="pl">${esc(namesOf(x))}</div><div class="big">${v}</div><div class="pm"><button data-a="sc" data-s="${k}" data-d="-1">−</button><button data-a="sc" data-s="${k}" data-d="1">+</button></div>${sr?`<div class="mu sm" style="margin-top:8px">Media ${x.avg.toFixed(1)} · <span class="odds">x${k==='a'?o.a:o.b}</span></div>`:''}</div>`;
+ return `<div class="sheetbar"></div><div class="row"><h3 class="sp" style="margin:0">${esc(mLabel(t,m))}</h3><span class="tag">${m.stage==='k'?'Sin empates':'Empate permitido'}</span></div>
+  <div class="sb">${side(A,'a',M.sa)}<div class="vs">VS</div>${side(B,'b',M.sb)}</div>
+  ${M.coin?`<div class="bal ok">Saca / elige campo: ${esc(M.coin)}</div>`:''}
+  <div class="btns"><button class="btn" data-a="coinDraw">${ic('coin')} Sorteo de saque</button><button class="btn pri" data-a="saveScore">Guardar</button></div>
+  <button class="btn blk" style="margin-top:8px" data-a="closeM">Cancelar</button>
+  ${m.done?`<button class="btn red blk" style="margin-top:8px" data-a="clearScore">Borrar resultado</button>`:''}`;
+}
+
+/* ===== Modal de Marcador de Pádel y Tenis (15/30/40/AD + Tie-Break + Sets) ===== */
+function pingPongScoreModal(t,m,A,B,fmt,rs){
+ const setWins=racketSetsWon(rs.sets), currentA=rs.pa,currentB=rs.pb;
+ const totalCols=Math.max(1,fmt.setsToWin);
+ const status=rs.finished
+  ? `<div class="tb-badge fin">🏆 Partido completado · Gana <b>${esc(setWins.sa>=fmt.setsToWin?A.name:B.name)}</b></div>`
+  : `<div class="tb-badge ${currentA>=10&&currentB>=10?'deuce':'tb'}">🏓 ${fmt.pointsToWin===21?'A 21 puntos':'Set a 11 puntos'} · ${currentA===10&&currentB===10?'10-10: ventaja de 2':'Cada peloteo = 1 punto'}</div>`;
+ const setCells=(side)=>Array.from({length:totalCols},(_,i)=>{
+  const set=rs.sets[i];
+  if(set)return `<td class="r-set">${set[side]}</td>`;
+  if(!rs.finished&&i===rs.sets.length)return `<td class="r-set cur">${side==='a'?currentA:currentB}</td>`;
+  return `<td class="r-set" style="opacity:.35">-</td>`;
+ }).join('');
+ const bestLabel=fmt.pointsToWin===21?'A 21 puntos':`Al mejor de ${fmt.setsToWin===3?5:7} sets · sets a 11`;
+ const body=`
+  <div class="racket-board">
+   <table class="rk-tb">
+    <thead><tr><th class="tl">Jugador / Pareja</th><th>Sets</th>${Array.from({length:totalCols},(_,i)=>`<th>S${i+1}</th>`).join('')}<th>Pts</th></tr></thead>
+    <tbody>
+     <tr><td class="tnm">${esc(A.name)}<small>${esc(namesOf(A))}</small></td><td class="r-sets-tot">${setWins.sa}</td>${setCells('a')}<td class="r-pt">${rs.finished?'—':currentA}</td></tr>
+     <tr><td class="tnm">${esc(B.name)}<small>${esc(namesOf(B))}</small></td><td class="r-sets-tot">${setWins.sb}</td>${setCells('b')}<td class="r-pt">${rs.finished?'—':currentB}</td></tr>
+    </tbody>
+   </table>
+  </div>
+  ${status}
+  <div class="rk-pad">
+   <div class="rk-side">
+    <div class="rn">${esc(A.name)}</div>
+    <div class="pt-big">${rs.finished?setWins.sa:currentA}</div>
+    <button class="pt-btn" data-a="rkPt" data-s="a" ${rs.finished?'disabled':''}>+ Punto</button>
+   </div>
+   <div class="rk-side">
+    <div class="rn">${esc(B.name)}</div>
+    <div class="pt-big">${rs.finished?setWins.sb:currentB}</div>
+    <button class="pt-btn" data-a="rkPt" data-s="b" ${rs.finished?'disabled':''}>+ Punto</button>
+   </div>
+  </div>
+  <div class="btns" style="margin-bottom:8px">
+   <button class="btn sm2" data-a="rkUndo" ${M.hist.length?'':'disabled'}>${ic('undo',15)} Deshacer punto</button>
+   <button class="btn sm2" data-a="rkReset">Reiniciar marcador</button>
+  </div>
+  ${M.coin?`<div class="bal ok" style="margin:6px 0">Saca: ${esc(M.coin)}</div>`:''}
+  <div class="btns" style="margin-top:8px">
+   <button class="btn" data-a="coinDraw">${ic('coin')} Sorteo saque</button>
+   ${rs.finished?`<button class="btn pri" data-a="saveRacketScore">Guardar resultado</button>`:`<button class="btn cyan" data-a="saveRacketLive">Guardar en curso</button>`}
+  </div>`;
+ return `<div class="sheetbar"></div>
+  <div class="row" style="margin-bottom:10px">
+   <div class="sp"><h3 style="margin:0">🏓 ${esc(mLabel(t,m))}</h3><div class="mu sm">${esc(fmt.n)} · ${bestLabel}</div></div>
+   <span class="tag">${esc(t.sportName)}</span>
+  </div>
+  ${body}
+  <button class="btn blk" style="margin-top:8px" data-a="closeM">Cerrar</button>
+  ${m.done||m.live?`<button class="btn red blk" style="margin-top:8px" data-a="clearScore">Borrar resultado</button>`:''}`;
+}
+
+function racketScoreModal(){
+ const t=cur(),m=t.matches.find(x=>x.id===M.id),A=tm(t,m.a),B=tm(t,m.b);
+ const fmt=racketFmt(t),rs=M.rs;
+ if(fmt.pingpong)return pingPongScoreModal(t,m,A,B,fmt,rs);
+ const {sa,sb}=racketSetsWon(rs.sets);
+ const [la,lb]=ptLabels(rs.pa,rs.pb,rs.isTb,rs.isSuperTb,false);
+ const maxCols=fmt.shortMode?0:3;
+
+ let statusBadge='';
+ if(rs.finished){
+  const wTeam=sa>sb?A:B;
+  statusBadge=`<div class="tb-badge fin">🏆 Partido completado · Gana <b>${esc(wTeam.name)}</b> (${sa}-${sb})</div>`;
+ }else if(fmt.shortMode){
+  statusBadge=`<div class="tb-badge tb">🎾 JUEGO CORTO · Gana la primera pareja que consiga 2 juegos</div>`;
+ }else if(rs.isSuperTb){
+  statusBadge=`<div class="tb-badge tb">🔥 SUPER TIE-BREAK · A 10 puntos (diferencia de 2)</div>`;
+ }else if(rs.isTb){
+  statusBadge=`<div class="tb-badge tb">🔥 TIE-BREAK (6-6) · A 7 puntos (diferencia de 2)</div>`;
+ }else if(rs.pa>=3&&rs.pb>=3&&rs.pa===rs.pb){
+  statusBadge=`<div class="tb-badge deuce">⚖️ IGUALES (40 - 40) · Hace falta ventaja (AD) + punto</div>`;
+ }
+
+ let setColsHead='',setColsA='',setColsB='';
+ for(let i=0;i<maxCols;i++){
+  const doneSet=rs.sets[i];
+  const isCur=!rs.finished&&i===rs.sets.length;
+  const colLbl=(fmt.superTb&&i===2)?'STB':'S'+(i+1);
+  setColsHead+=`<th>${colLbl}</th>`;
+  if(doneSet){
+   const subA=doneSet.tbA!=null?`<sup style="font-size:9px;opacity:.8">${doneSet.tbA}</sup>`:'';
+   const subB=doneSet.tbB!=null?`<sup style="font-size:9px;opacity:.8">${doneSet.tbB}</sup>`:'';
+   setColsA+=`<td class="r-set">${doneSet.a}${subA}</td>`;
+   setColsB+=`<td class="r-set">${doneSet.b}${subB}</td>`;
+  }else if(isCur){
+   setColsA+=`<td class="r-set cur">${rs.isSuperTb?'-':rs.ga}</td>`;
+   setColsB+=`<td class="r-set cur">${rs.isSuperTb?'-':rs.gb}</td>`;
+  }else{
+   setColsA+=`<td class="r-set" style="opacity:.35">-</td>`;
+   setColsB+=`<td class="r-set" style="opacity:.35">-</td>`;
+  }
+ }
+
+ let body='';
+ if(M.tab==='live'||fmt.shortMode){
+  body=`
+   <div class="racket-board">
+    <table class="rk-tb">
+     <thead><tr><th class="tl">Pareja / Jugador</th><th>${fmt.shortMode?'Juegos':'Sets'}</th>${setColsHead}<th>${rs.isTb||rs.isSuperTb?'TB':'Pts'}</th></tr></thead>
+     <tbody>
+      <tr>
+       <td class="tnm">${esc(A.name)}<small>${esc(namesOf(A))}</small></td>
+       <td class="r-sets-tot">${fmt.shortMode?rs.ga:sa}</td>
+       ${setColsA}
+       <td class="r-pt">${rs.finished?'—':la}</td>
+      </tr>
+      <tr>
+       <td class="tnm">${esc(B.name)}<small>${esc(namesOf(B))}</small></td>
+       <td class="r-sets-tot">${fmt.shortMode?rs.gb:sb}</td>
+       ${setColsB}
+       <td class="r-pt">${rs.finished?'—':lb}</td>
+      </tr>
+     </tbody>
+    </table>
+   </div>
+   ${statusBadge}
+   <div class="rk-pad">
+    <div class="rk-side">
+     <div class="rn">${esc(A.name)}</div>
+     <div class="pt-big">${rs.finished?sa:la}</div>
+     <button class="pt-btn" data-a="rkPt" data-s="a" ${rs.finished?'disabled':''}>+ Punto</button>
+     ${!rs.finished&&!rs.isTb&&!rs.isSuperTb&&!fmt.shortMode?`<button class="gm-btn" data-a="rkGm" data-s="a">+1 Juego directo</button>`:''}
+    </div>
+    <div class="rk-side">
+     <div class="rn">${esc(B.name)}</div>
+     <div class="pt-big">${rs.finished?sb:lb}</div>
+     <button class="pt-btn" data-a="rkPt" data-s="b" ${rs.finished?'disabled':''}>+ Punto</button>
+     ${!rs.finished&&!rs.isTb&&!rs.isSuperTb&&!fmt.shortMode?`<button class="gm-btn" data-a="rkGm" data-s="b">+1 Juego directo</button>`:''}
+    </div>
+   </div>
+   <div class="btns" style="margin-bottom:8px">
+    <button class="btn sm2" data-a="rkUndo" ${M.hist.length?'':'disabled'}>${ic('undo',15)} Deshacer punto</button>
+    <button class="btn sm2" data-a="rkReset">Reiniciar marcador</button>
+   </div>
+   ${M.coin?`<div class="bal ok" style="margin:6px 0">Saca / elige campo: ${esc(M.coin)}</div>`:''}
+   <div class="btns" style="margin-top:8px">
+    <button class="btn" data-a="coinDraw">${ic('coin')} Sorteo saque</button>
+    ${rs.finished
+     ?`<button class="btn pri" data-a="saveRacketScore">Guardar resultado</button>`
+     :`<button class="btn cyan" data-a="saveRacketLive">Guardar en curso</button>`}
+   </div>`;
+ }else{
+  let curSa=0,curSb=0,cards='';
+  for(let i=0;i<M.manSets.length;i++){
+   const s=M.manSets[i];
+   const isStb=fmt.superTb&&i===2;
+   const disabledByPrev=(curSa>=fmt.setsToWin||curSb>=fmt.setsToWin);
+   const showTb=!isStb&&((s.a===7&&s.b===6)||(s.a===6&&s.b===7));
+   if(!disabledByPrev){
+    if(isStb){if(Math.max(s.a,s.b)>=10&&Math.abs(s.a-s.b)>=2){if(s.a>s.b)curSa++;else curSb++;}}
+    else if(isValidClassicSet(s.a,s.b)){if(s.a>s.b)curSa++;else curSb++;}
+   }
+   cards+=`<div class="mset-card" style="${disabledByPrev?'opacity:.42':''}">
+    <div class="mset-head">
+     <b style="font-size:13px">${isStb?'🔥 Super Tie-break (a 10 pts)':'Set '+(i+1)}</b>
+     <span class="mu sm">${isStb?'Diferencia de 2':'6 juegos (dif. 2) · 7-5 · 7-6 TB'}</span>
+    </div>
+    <div class="mset-row">
+     <div style="text-align:center">
+      <div class="mu sm" style="font-weight:700;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(A.name)}</div>
+      <div class="mset-ctl">
+       <button data-a="rkMan" data-idx="${i}" data-f="a" data-d="-1" ${disabledByPrev?'disabled':''}>−</button>
+       <b>${s.a}</b>
+       <button data-a="rkMan" data-idx="${i}" data-f="a" data-d="1" ${disabledByPrev?'disabled':''}>+</button>
+      </div>
+     </div>
+     <div class="vs">–</div>
+     <div style="text-align:center">
+      <div class="mu sm" style="font-weight:700;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(B.name)}</div>
+      <div class="mset-ctl">
+       <button data-a="rkMan" data-idx="${i}" data-f="b" data-d="-1" ${disabledByPrev?'disabled':''}>−</button>
+       <b>${s.b}</b>
+       <button data-a="rkMan" data-idx="${i}" data-f="b" data-d="1" ${disabledByPrev?'disabled':''}>+</button>
+      </div>
+     </div>
+    </div>
+    ${showTb?`<div class="mset-tb">
+     <span>🔥 Tie-break:</span>
+     <div class="mset-ctl">
+      <button data-a="rkMan" data-idx="${i}" data-f="tbA" data-d="-1">−</button>
+      <b>${s.tbA}</b>
+      <button data-a="rkMan" data-idx="${i}" data-f="tbA" data-d="1">+</button>
+     </div>
+     <span>–</span>
+     <div class="mset-ctl">
+      <button data-a="rkMan" data-idx="${i}" data-f="tbB" data-d="-1">−</button>
+      <b>${s.tbB}</b>
+      <button data-a="rkMan" data-idx="${i}" data-f="tbB" data-d="1">+</button>
+     </div>
+    </div>`:''}
+   </div>`;
+  }
+  body=`
+   <div class="mu sm" style="margin-bottom:8px">Introduce directamente los juegos de cada set. Si acaba 7-6 o 6-7 podrás ajustar los puntos del tie-break.</div>
+   ${cards}
+   <div class="bal nu" style="margin:8px 0">Sets totales: <b>${esc(A.name)} ${curSa} – ${curSb} ${esc(B.name)}</b></div>
+   ${M.coin?`<div class="bal ok" style="margin:6px 0">Saca / elige campo: ${esc(M.coin)}</div>`:''}
+   <div class="btns" style="margin-top:8px">
+    <button class="btn" data-a="coinDraw">${ic('coin')} Sorteo saque</button>
+    <button class="btn pri" data-a="saveRacketScore">Guardar resultado</button>
+   </div>`;
+ }
+
+ return `<div class="sheetbar"></div>
+  <div class="row" style="margin-bottom:10px">
+   <div class="sp">
+    <h3 style="margin:0">🎾 ${esc(mLabel(t,m))}</h3>
+    <div class="mu sm">${esc(fmt.n)} · Puntuación 15/30/40/AD</div>
+   </div>
+   <span class="tag">${esc(t.sportName)}</span>
+  </div>
+  <div class="stab">
+   <button class="${M.tab==='live'?'on':''}" data-a="rkTab" data-id="live">Marcador en vivo</button>
+   ${!fmt.shortMode?`<button class="${M.tab==='manual'?'on':''}" data-a="rkTab" data-id="manual">Poner sets manual</button>`:''}
+  </div>
+  ${body}
+  <button class="btn blk" style="margin-top:8px" data-a="closeM">Cerrar</button>
+  ${m.done||m.live?`<button class="btn red blk" style="margin-top:8px" data-a="clearScore">Borrar resultado</button>`:''}`;
+}
+
+function tournamentAchievementsByPlayer(t){
+ const records=[];
+ (t.matches||[]).forEach((m,mi)=>{if(m.done&&m.achievement)records.push({a:m.achievement,key:`${t.id}:m:${m.id||mi}`,source:'Partido'});});
+ (t.achievements||[]).forEach((a,ai)=>records.push({a,key:`${t.id}:t:${ai}`,source:'Torneo'}));
+ const grouped=new Map(),rank={legendary:0,epic:1,special:2,common:3};
+ records.forEach(({a,key,source})=>{
+  const team=(t.teams||[]).find(x=>x.id===a.unit);if(!team)return;
+  (team.pl||[]).forEach(player=>{
+   if(!player||!player.id)return;
+   if(!grouped.has(player.id))grouped.set(player.id,{player,items:[]});
+   const g=grouped.get(player.id);
+   if(!g.items.some(x=>x.key===key))g.items.push(Object.assign({},a,{key,source,tname:t.name}));
+  });
+ });
+ // Tope global por persona y torneo: se conservan primero los de mayor rareza.
+ // En caso de empate, prevalecen los desbloqueados más recientemente.
+ return [...grouped.values()].map(g=>{
+  g.items.sort((a,b)=>(rank[a.tier]??4)-(rank[b.tier]??4)||(Number(b.at)||0)-(Number(a.at)||0));
+  g.items=g.items.slice(0,3);
+  return g;
+ }).filter(g=>g.items.length).sort((a,b)=>a.player.name.localeCompare(b.player.name,'es'));
+}
+function tournamentAchievementCards(t){
+ const groups=tournamentAchievementsByPlayer(t);
+ if(!groups.length)return '';
+ return `<div class="card" style="margin-top:12px"><div class="lbl" style="margin-top:0">🏅 Logros desbloqueados en este torneo</div>${groups.map(g=>`<div style="margin-top:12px"><div class="row" style="margin-bottom:7px"><b class="sp">${esc(g.player.emoji||'')} ${esc(g.player.name)}</b><span class="tag">${g.items.length} logro(s)</span></div><div class="ach-grid">${g.items.map(a=>achCard(Object.assign({},a,{kind:a.source+' · '+(a.kind||'Reconocimiento')}))).join('')}</div></div>`).join('<div class="hr"></div>')}</div>`;
+}
+
+function champHTML(t){
+ const x=tm(t,t.champion);if(!x)return '';
+ return `<div class="champ"><div class="trophy">${ic('trophy',84)}</div><div class="ct">CAMPEONES</div><div class="cn">${esc(x.name)}</div><div class="cp">${(x.pl||[]).map(p=>`<div>${esc(p.emoji)} ${esc(p.name)}</div>`).join('')}</div>${showR(t)?`<div class="cl">Nivel medio ${x.avg.toFixed(1)}</div>`:'<div style="height:10px"></div>'}${(t.awards||[]).filter(a=>a.team===t.champion).map(a=>`<span class="aw">${esc(a.t)}</span>`).join('')}<div class="cs" style="margin-top:12px">${esc(t.name)} · ${fecha(t.finishedAt||Date.now())}</div></div>
+  ${tournamentAchievementCards(t)}
+  <div class="cb"><button class="btn cyan" data-a="shareImg">${ic('share',16)} Compartir</button><button class="btn" style="background:#16a34a;border:0;color:#fff" data-a="shareWA">WhatsApp</button><button class="btn" data-a="shot">${ic('cam',16)} Modo captura</button><button class="btn" data-a="closeM">Cerrar</button></div>`;
+}
+function vHist(){
+ const rk=ranking(),hs=done().sort((a,b)=>(b.finishedAt||0)-(a.finishedAt||0));
+ if(!hs.length)return `<div class="empty">${ic('award',44)}El Salón de la Fama está vacío.<br>Termina un torneo o recorrido para entrar en la historia.</div>`;
+ return `${rk[0]?`<div class="card mv"><div class="row"><div style="color:#facc15">${ic('trophy',34)}</div><div class="sp"><div class="mu sm" style="letter-spacing:.1em;font-weight:800">MVP DEL FIN DE SEMANA</div><b style="font-size:20px">${esc(rk[0].emoji+' '+rk[0].name)}</b><div class="mu sm">${rk[0].pts} puntos</div></div></div></div>`:''}
+  <div class="card"><h4>Medallero general</h4>${rk.map((r,i)=>`<div class="rk"><div class="n">${i<3?`<span class="md m${i+1}">${i+1}</span>`:i+1}</div><div style="font-size:22px">${esc(r.emoji)}</div><b class="sp">${esc(r.name)}</b><span><span class="dt g">${r.gold}</span><span class="dt s">${r.silver}</span><span class="dt b">${r.bronze}</span></span><b style="color:var(--uefa-blue);min-width:30px;text-align:right">${r.pts}</b></div>`).join('')||'<div class="mu">Sin datos</div>'}<div class="mu sm" style="margin-top:6px">Oro 3 pts · Plata 2 · Bronce 1</div></div>
+  <div class="lbl">Torneos y recorridos terminados</div>${hs.map(t=>{const x=tm(t,t.champion);return `<div class="prow" data-a="hDetail" data-id="${t.id}"><div class="pi"><b>${esc(t.name)}</b><small>Ganador: ${esc(x?x.name:'')} · ${fecha(t.finishedAt||t.createdAt)}</small></div><span class="tag">${MODES[t.mode].n}</span></div>`;}).join('')}`;
+}
+function histModal(){
+ const t=tById(M.id);if(!t)return '';
+ const pd=t.podium||podium(t),names=ids=>(ids||[]).map(i=>esc(tn(t,i))).join(', ');
+ const ms=t.matches.filter(m=>m.done).sort((a,b)=>(a.stage===b.stage?0:a.stage==='g'?-1:1)||a.round-b.round);
+ const rk=isRacket(t.sport);
+ return `<div class="sheetbar"></div><h3>${esc(t.name)}</h3><div class="mu sm">${esc(t.sportName||'')} · ${MODES[t.mode].n}${rk?' · '+racketFmt(t).n:''} · ${fecha(t.finishedAt||t.createdAt)}</div>
+  <div class="card" style="margin-top:10px"><div class="row"><span class="md m1">1</span><b>${names(pd.gold)}</b></div><div class="row" style="margin-top:8px"><span class="md m2">2</span><span>${names(pd.silver)||'-'}</span></div><div class="row" style="margin-top:8px"><span class="md m3">3</span><span>${names(pd.bronze)||'-'}</span></div></div>
+  ${(t.awards||[]).length?`<div class="lbl">Medallas</div>${t.awards.map(a=>`<div class="rk"><div class="sp"><b>${esc(a.t)}</b> · ${esc(tn(t,a.team))}<div class="mu sm">${esc(a.x)}</div></div></div>`).join('')}`:''}
+  ${t.mode==='strokes'
+   ?`<div class="lbl">Clasificación final</div>${golfLeaderboard(t).map((r,i)=>`<div class="rk"><div class="n">${i+1}</div><b class="sp">${esc(r.name)}</b><span class="tag">${r.total} golpes</span></div>`).join('')}`
+   :`<div class="lbl">Resultados</div>${ms.map(m=>`<div class="gm"><div class="gt">${esc(tn(t,m.a))}</div><div class="gs">${m.sa} - ${m.sb}${rk&&m.sets?`<span class="gs-sub">${esc(formatSetsStr(m.sets))}</span>`:''}</div><div class="gt r">${esc(tn(t,m.b))}</div></div>${achMatchReview(t,m)}`).join('')}`
+  }
+  <div class="btns" style="margin-top:12px"><button class="btn gold" data-a="champ" data-id="${t.id}">Tarjeta</button><button class="btn" data-a="open" data-id="${t.id}">Abrir</button></div>
+  <div class="btns" style="margin-top:8px">${isAdmin?`<button class="btn red" data-a="hDel" data-id="${t.id}">${ic('trash',16)} Borrar</button>`:'<div></div>'}<button class="btn" data-a="closeM">Cerrar</button></div>`;
+}
+
+/* ===== APARTADO DE APUESTAS + TIENDA DE VENTAJAS + REGALAR CADENITAS ===== */
+function vApuestas(){
+ ensureBank();
+ const curMe=me();
+ const myBal=curMe?(S.bank[curMe.id]||0):0;
+ const rk=S.players.slice().sort((a,b)=>(S.bank[b.id]||0)-(S.bank[a.id]||0));
+ const open=[];
+ const golfLive=live().filter(t=>t.mode==='strokes');
+ live().forEach(t=>t.matches.filter(m=>!m.done&&m.a&&m.b).slice(0,8).forEach(m=>open.push({t,m})));
+ return `<div class="card mv">
+   <div class="row">
+    <div class="sp">
+     <h3 style="margin:0 0 2px;color:#fff">Apuestas y Ventajas</h3>
+     <div class="mu sm">${curMe?`Perfil: <b>${esc(curMe.emoji+' '+curMe.name)}</b> · Saldo: <b>${myBal} ⛓️</b>`:'Pulsa «Entrar» para apostar o canjear ventajas.'}</div>
+    </div>
+    <button class="btn sm2 cyan" data-a="openWelcome">${curMe?'Cambiar':'Entrar'}</button>
+   </div>
+  </div>
+  ${golfLive.length?`
+   <div class="lbl">⛳ Ganador del recorrido de Golf</div>
+   ${golfLive.map(t=>`<div class="card">
+    <div class="row" style="margin-bottom:6px">
+     <span class="mu sm" style="font-weight:700">${esc(t.name)} · ${t.holes||9} hoyos</span>
+     <span class="tag">${pl(S.bets.filter(b=>b.tid===t.id&&b.isOutright).length,'apuesta','apuestas')}</span>
+    </div>
+    <div class="chips" style="margin-bottom:8px">
+     ${t.teams.map(x=>`<span class="chip">${esc(x.name)} <span class="odds">x${golfOutrightOdds(t,x.id)}</span></span>`).join('')}
+    </div>
+    <button class="btn pri blk" data-a="golfBetOpen" data-tid="${t.id}">Apostar al ganador del recorrido</button>
+   </div>`).join('')}
+  `:''}
+  <div class="lbl">Partidos abiertos a apuestas</div>
+  ${open.length?open.map(({t,m})=>{
+   const o=odds(t,m),A=tm(t,m.a),B=tm(t,m.b);
+   const amIPlaying=curMe&&[...(A.pl||[]),...(B.pl||[])].some(p=>p.id===curMe.id);
+   return `<div class="card">
+    <div class="row" style="margin-bottom:4px">
+     <span class="mu sm" style="font-weight:700">${esc(t.name)} · ${esc(mLabel(t,m))}</span>
+     <span class="tag">${pl(S.bets.filter(b=>b.mid===m.id).length,'apuesta','apuestas')}</span>
+    </div>
+    <div class="bet-match-box">
+     <div class="bet-team-col">
+      <div class="bet-team-title"><span>${esc(A.name)}</span><span class="odds">x${o.a}</span></div>
+      <div class="bet-members">${esc(emojiNamesOf(A))}</div>
+     </div>
+     <div class="vs">VS</div>
+     <div class="bet-team-col r">
+      <div class="bet-team-title"><span>${esc(B.name)}</span><span class="odds">x${o.b}</span></div>
+      <div class="bet-members">${esc(emojiNamesOf(B))}</div>
+     </div>
+    </div>
+    ${amIPlaying
+     ?`<div class="bal nu" style="margin:8px 0 0;font-size:12px">Juegas este partido (no puedes apostar)</div>`
+     :`<button class="btn pri blk" style="margin-top:8px" data-a="betOpen" data-id="${m.id}" data-tid="${t.id}">Apostar en este partido</button>`}
+   </div>`;}).join(''):(!golfLive.length?`<div class="empty">${ic('dice',44)}No hay partidos ni recorridos abiertos.<br>Arranca un torneo para apostar.</div>`:'<div class="mu sm">No hay partidos cara a cara abiertos.</div>')}
+  <div class="lbl">Tienda de Ventajas (Canjea tus cadenitas)</div>
+  <div class="card">
+   <div class="mu sm" style="margin-bottom:10px">Usa tus ganancias para conseguir ventajas reales en la pista o en el campo de golf:</div>
+   ${PERKS.map(pk=>`<div class="perk-card">
+    <div class="perk-ic">${pk.icon}</div>
+    <div class="sp">
+     <b style="display:block;font-size:14px">${esc(pk.name)}</b>
+     <div class="mu sm">${esc(pk.desc)}</div>
+    </div>
+    <button class="btn gold sm2" data-a="buyPerk" data-id="${pk.id}" ${!curMe||myBal<pk.cost?'disabled':''}>${pk.cost} ⛓️</button>
+   </div>`).join('')}
+   ${S.perksLog.length?`<div class="lbl" style="margin-top:10px">Ventajas activadas recientemente</div>${S.perksLog.slice().reverse().slice(0,5).map(l=>{const p=P(l.pid);return `<div class="rk"><div style="font-size:20px">${p?esc(p.emoji):'⚡'}</div><div class="sp"><b>${p?esc(p.name):'-'}</b> activó <b>${esc(l.name)}</b><div class="mu sm">${fecha(l.ts)}</div></div><span class="tag">-${l.cost} ⛓️</span></div>`;}).join('')}`:''}
+  </div>
+  <div class="lbl">Apuestas en juego</div>
+  ${S.bets.filter(b=>b.st==='open').map(b=>{
+   const p=P(b.pid),tt=tById(b.tid);
+   if(b.isOutright){
+    return `<div class="rk"><div style="font-size:22px">${p?esc(p.emoji):'?'}</div><div class="sp"><b>${p?esc(p.name):'-'}</b> → ⛳ ${tt?esc(tn(tt,b.targetTeamId)):''}</div><span class="odds">${b.amt} ⛓️ · x${b.odds}</span></div>`;
+   }
+   const m=tt&&tt.matches.find(x=>x.id===b.mid);
+   return `<div class="rk"><div style="font-size:22px">${p?esc(p.emoji):'?'}</div><div class="sp"><b>${p?esc(p.name):'-'}</b> → ${tt&&m?esc(tn(tt,b.side==='a'?m.a:m.b)):''}</div><span class="odds">${b.amt} ⛓️ · x${b.odds}</span></div>`;
+  }).join('')||'<div class="mu sm">Ninguna todavía</div>'}
+  <div class="lbl">Banco de cadenitas y Ayudas</div>
+  <div class="card">
+   ${rk.map((p,i)=>`<div class="rk"><div class="n">${i+1}</div><div style="font-size:22px">${esc(p.emoji)}</div><b class="sp">${esc(p.name)} ${meId===p.id?'<span class="tag">Tú</span>':''}</b><b style="color:${(S.bank[p.id]||0)>=100?'var(--gn)':'var(--rd)'}">${S.bank[p.id]||0} ⛓️</b></div>`).join('')||'<div class="mu">Añade jugadores primero</div>'}
+   ${curMe && S.players.length>1?`<button class="btn pri blk" style="margin-top:10px" data-a="giftOpen">⛓️ Regalar cadenitas a un compañero</button>`:''}
+   ${isAdmin?`<button class="btn blk" style="margin-top:8px" data-a="bankReset">Reiniciar banco a 100 ⛓️</button>`:''}
+  </div>`;
+}
+
+function golfBetModal(){
+ const t=tById(M.tid);if(!t)return '';
+ ensureBank();
+ const curMe=me();
+ if(!curMe){
+  return `<div class="sheetbar"></div><h3>Identifícate primero</h3>
+   <div class="mu sm" style="margin-bottom:14px">Entra con tu perfil para apostar en el recorrido.</div>
+   <button class="btn pri blk" data-a="openWelcome">Ir a portada / Elegir perfil</button>
+   <button class="btn blk" style="margin-top:8px" data-a="closeM">Cancelar</button>`;
+ }
+ const bal=S.bank[curMe.id]||0;
+ const amtNum=Math.floor(Number(M.amt)||0);
+ const mult=M.targetTeamId?golfOutrightOdds(t,M.targetTeamId):0;
+ const premioPotencial=mult&&amtNum>0?Math.round(amtNum*mult):0;
+ return `<div class="sheetbar"></div><h3>⛳ Apostar al ganador</h3>
+  <div class="bal ok" style="margin:6px 0 12px">Apostando como <b>${esc(curMe.emoji+' '+curMe.name)}</b> (Saldo: <b>${bal} ⛓️</b>)</div>
+  <div class="lbl">¿Quién hará menos golpes?</div>
+  ${t.teams.map(x=>`<button class="opt ${M.targetTeamId===x.id?'on':''}" data-a="golfBetTarget" data-id="${x.id}">
+   <div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(x.name)}</b><span class="odds">x${golfOutrightOdds(t,x.id)}</span></div>
+   <small>${esc(emojiNamesOf(x))}</small>
+  </button>`).join('')}
+  <div class="lbl">Cantidad a apostar</div>
+  <div class="chips" style="margin-bottom:8px">
+   ${[5,10,25,50].map(n=>`<button class="chip ${amtNum===n?'on':''}" data-a="betAmt" data-v="${n}">${n} ⛓️</button>`).join('')}
+   <button class="chip ${amtNum===bal&&bal>0?'on':''}" data-a="betAmt" data-v="${bal}">All-in (${bal} ⛓️)</button>
+  </div>
+  <input type="number" inputmode="numeric" min="1" max="${bal}" data-i="golfBetCustomAmt" placeholder="Cantidad exacta" value="${M.amt!==''&&M.amt!=null?esc(M.amt):''}" style="font-size:18px;font-weight:800;text-align:center">
+  <div id="bet-preview">${premioPotencial&&amtNum<=bal?`<div class="bal nu" style="margin:8px 0 0">Si aciertas ganas <strong>${premioPotencial} ⛓️</strong></div>`:''}</div>
+  <div id="bet-err">${amtNum>bal?`<div class="sm" style="color:var(--rd);margin-top:8px;font-weight:700">No tienes suficientes cadenitas (máximo ${bal})</div>`:''}</div>
+  <div class="btns" style="margin-top:14px">
+   <button class="btn" data-a="closeM">Cancelar</button>
+   <button id="bet-submit" class="btn pri" data-a="golfBetOk" ${M.targetTeamId&&amtNum>0&&amtNum<=bal?'':'disabled'}>Confirmar apuesta</button>
+  </div>`;
+}
+
+function betModal(){
+ const t=tById(M.tid),m=t.matches.find(x=>x.id===M.mid),o=odds(t,m),A=tm(t,m.a),B=tm(t,m.b);
+ const inM=new Set([...(A.pl||[]),...(B.pl||[])].map(p=>p.id));ensureBank();
+ const curMe=me();
+ if(!curMe){
+  return `<div class="sheetbar"></div><h3>Identifícate primero</h3>
+   <div class="mu sm" style="margin-bottom:14px">Para apostar con tus cadenitas, entra con tu perfil o créate uno en la portada.</div>
+   <button class="btn pri blk" data-a="openWelcome">Ir a portada / Elegir perfil</button>
+   <button class="btn blk" style="margin-top:8px" data-a="closeM">Cancelar</button>`;
+ }
+ if(inM.has(curMe.id)){
+  return `<div class="sheetbar"></div><h3>No disponible</h3>
+   <div class="bal nu">Estás jugando este partido, no puedes apostar en él.</div>
+   <button class="btn blk" data-a="closeM">Cerrar</button>`;
+ }
+ M.pid=curMe.id;
+ const bal=S.bank[curMe.id];
+ const amtNum=Math.floor(Number(M.amt)||0);
+ const mult=M.side==='a'?o.a:M.side==='b'?o.b:0;
+ const premioPotencial=mult&&amtNum>0?Math.round(amtNum*mult):0;
+ return `<div class="sheetbar"></div><h3>Hacer Apuesta</h3>
+  <div class="bal ok" style="margin:6px 0 12px;display:flex;justify-content:space-between;align-items:center">
+   <span>Apostando como <b>${esc(curMe.emoji+' '+curMe.name)}</b> (Saldo: <b>${bal} ⛓️</b>)</span>
+   <button class="btn sm2" style="background:#fff" data-a="openWelcome">Cambiar</button>
+  </div>
+  <div class="lbl">Elige ganador</div>
+  <div class="btns">
+   <button class="opt ${M.side==='a'?'on':''}" style="margin:0" data-a="betSide" data-v="a">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:4px"><b>${esc(A.name)}</b><span class="odds">x${o.a}</span></div>
+    <small style="display:block;margin-top:4px">${esc(emojiNamesOf(A))}</small>
+   </button>
+   <button class="opt ${M.side==='b'?'on':''}" style="margin:0" data-a="betSide" data-v="b">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:4px"><b>${esc(B.name)}</b><span class="odds">x${o.b}</span></div>
+    <small style="display:block;margin-top:4px">${esc(emojiNamesOf(B))}</small>
+   </button>
+  </div>
+  <div class="lbl">Cantidad a apostar (libre o rápida)</div>
+  <div class="chips" style="margin-bottom:8px">
+   ${[5,10,25,50].map(n=>`<button class="chip ${amtNum===n?'on':''}" data-a="betAmt" data-v="${n}">${n} ⛓️</button>`).join('')}
+   <button class="chip ${amtNum===bal&&bal>0?'on':''}" data-a="betAmt" data-v="${bal}">All-in (${bal} ⛓️)</button>
+  </div>
+  <input type="number" inputmode="numeric" min="1" max="${bal}" data-i="betCustomAmt" placeholder="Escribe la cantidad exacta (ej: 17)" value="${M.amt!==''&&M.amt!=null?esc(M.amt):''}" style="font-size:18px;font-weight:800;text-align:center">
+  <div id="bet-preview">${premioPotencial&&amtNum<=bal?`<div class="bal nu" style="margin:8px 0 0">Si aciertas ganas <strong>${premioPotencial} ⛓️</strong></div>`:''}</div>
+  <div id="bet-err">${amtNum>bal?`<div class="sm" style="color:var(--rd);margin-top:8px;font-weight:700">No tienes suficientes cadenitas (máximo ${bal})</div>`:''}</div>
+  <div class="btns" style="margin-top:14px"><button class="btn" data-a="closeM">Cancelar</button><button id="bet-submit" class="btn pri" data-a="betOk" ${M.pid&&M.side&&amtNum<=bal&&amtNum>0?'':'disabled'}>Confirmar apuesta</button></div>`;
+}
+
+let TM={min:10,left:600,run:false,end:0,iv:null};
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function tmTick(){if(!TM.run)return;TM.left=Math.max(0,Math.ceil((TM.end-Date.now())/1000));const e=$('#tmd');if(e)e.textContent=fmt(TM.left);if(TM.left<=0){TM.run=false;clearInterval(TM.iv);play('whistle');setTimeout(()=>play('bocina'),900);toast('¡Tiempo!');if(S.ui.tab==='extras')render();}}
+function vExtras(){
+ const act=S.players.filter(p=>p.on);
+ return `<div class="card"><h4>Moneda · sorteo de saque o campo</h4><div class="row"><input data-i="coinA" value="${esc(X.a)}" maxlength="20"><input data-i="coinB" value="${esc(X.b)}" maxlength="20"></div><div class="coin ${X.coin==='spin'?'spin':''}">${X.coin&&X.coin!=='spin'?esc(X.coin):'Moneda'}</div><button class="btn pri blk" data-a="coin">Lanzar moneda</button></div>
+  <div class="card"><h4>Dado y elegido al azar</h4><div class="btns"><button class="btn" data-a="dice">Tirar dado${X.dice?' · '+X.dice:''}</button><button class="btn" data-a="pick" ${act.length?'':'disabled'}>¿Quién saca?${X.pick?' · '+esc(X.pick):''}</button></div></div>
+  <div class="card"><h4>Cronómetro de partido</h4><div class="tmd" id="tmd">${fmt(TM.left)}</div><div class="chips" style="justify-content:center;margin:8px 0">${[5,10,15,20].map(n=>`<button class="chip ${TM.min===n?'on':''}" data-a="tmSet" data-v="${n}">${n} min</button>`).join('')}</div><div class="btns"><button class="btn pri" data-a="tmToggle">${TM.run?'Pausar':'Iniciar'}</button><button class="btn" data-a="tmReset">Reiniciar</button></div></div>
+  <div class="card"><h4>Ajustes</h4>
+   <div class="row" style="padding:6px 0"><span class="sp">Avisos sonoros (cronómetro y moneda)</span><label class="sw"><input type="checkbox" data-c="setSound" ${S.settings.sound?'checked':''}><i></i></label></div>
+   <div class="row" style="padding:6px 0"><span class="sp">Mantener pantalla encendida</span><label class="sw"><input type="checkbox" data-c="setWake" ${S.settings.wake?'checked':''}><i></i></label></div></div>
+  <div class="card"><h4>Administración y Backup</h4>
+   ${isAdmin
+    ?`<div class="bal ok" style="margin:6px 0 10px">👑 Estás en <b>Modo Administrador</b></div>
+      <button class="btn blk" style="margin-bottom:8px" data-a="wAdminOff">Salir de Modo Administrador</button>`
+    :`<button class="btn gold blk" style="margin-bottom:10px" data-a="openAdmin">👑 Activar Modo Administrador</button>`}
+   <div class="btns"><button class="btn pri" data-a="export">${ic('copy',16)} Exportar copia</button><button class="btn" data-a="waExp" ${X.exp?'':'disabled'}>WhatsApp</button></div>
+   ${X.exp?`<textarea readonly onclick="this.select()" style="margin-top:8px">${esc(X.exp)}</textarea>`:''}
+   ${isAdmin?`
+    <div class="lbl">Importar copia de seguridad</div><textarea data-i="imp" placeholder="Pega aquí el código CR…">${esc(X.imp)}</textarea><button class="btn blk" style="margin-top:8px" data-a="import">${ic('down',16)} Importar (reemplaza todo)</button>
+    <div class="hr"></div>
+    <button class="btn blk" style="margin-bottom:8px" data-a="newTrip">${ic('undo',16)} Nuevo viaje (mantener jugadores e historial)</button>
+    <button class="btn red blk" data-a="wipe">${ic('trash',16)} Borrar absolutamente todo</button>
+   `:''}
+  </div>
+  <div class="mu sm" style="text-align:center">Consejo: en Safari pulsa Compartir y «Añadir a pantalla de inicio» para usarla como app.</div>`;
+}
+
+
+/* ===== EXPERIENCIA DE TRAYECTORIA =====
+   La XP se calcula a partir de torneos terminados, por lo que también
+   reconstruye correctamente la trayectoria con el historial existente.
+   Común 0 · Especial 3 · Épico 8 · Legendario 15.
+*/
+const ACH_XP_THRESHOLDS={common:0,special:3,epic:8,legendary:15};
+function playerExperience(pid,extraTournament=null){
+ let xp=0;
+ (S.tournaments||[]).forEach(t=>{
+  if(t.status!=='done'||!t.finishedAt)return;
+  const played=(t.teams||[]).some(team=>(team.pl||[]).some(p=>p.id===pid));
+  if(played)xp+=achievementSportWeight(t.sport);
+ });
+ if(extraTournament&&extraTournament.status==='done'&&extraTournament.finishedAt&&!S.tournaments.some(t=>t.id===extraTournament.id)){
+  const played=(extraTournament.teams||[]).some(team=>(team.pl||[]).some(p=>p.id===pid));
+  if(played)xp+=achievementSportWeight(extraTournament.sport);
+ }
+ return Math.round(xp*10)/10;
+}
+function teamExperience(t,teamId,includeCurrent=false){
+ const team=tm(t,teamId);
+ if(!team||!team.pl||!team.pl.length)return 0;
+ return Math.min(...team.pl.map(p=>playerExperience(p.id,includeCurrent?t:null)));
+}
+function achievementTierUnlocked(t,teamId,tier,includeCurrent=false){
+ return teamExperience(t,teamId,includeCurrent)>=ACH_XP_THRESHOLDS[tier];
+}
+
+/* ===== SISTEMA DE LOGROS Y REVIEWS ===== */
+const ACH_RARITIES=[
+ {id:'common',name:'Común',count:30,color:'Gris / azul'},
+ {id:'special',name:'Especial',count:30,color:'Naranja'},
+ {id:'epic',name:'Épico',count:30,color:'Morado'},
+ {id:'legendary',name:'Legendario',count:5,color:'Arcoíris'}
+];
+const ACH_TITLES={
+ common:['El currante','La roca','El reloj suizo','El seguro de vida','El constante','El resistente','El especialista','El cumplidor','El competitivo','El veterano','El paciente','El luchador','El fiable','El incansable','El estratega','El trabajador','El superviviente','El aplicado','El regular','El todoterreno','El compañero ideal','El guerrero','El disciplinado','El oportunista','El de sangre fría','El muro','El optimista','El tapado','El serio candidato','El que nunca falla'],
+ special:['El matagigantes','La revelación','El verdugo','El francotirador','El cazador','El cirujano','El domador','El especialista en finales','El rompepronósticos','El rey del desempate','El aspirante','El dueño de la pista','El salvapartidos','El as bajo la manga','El estratega maestro','El golpe de autoridad','El muro infranqueable','El conquistador','El depredador','El líder silencioso','El ejecutor','El que da la campanada','El señor de las remontadas','El rival incómodo','El especialista en presión','El dominador','El imparable','El martillo','El hombre del momento','El rival a batir'],
+ epic:['El ave fénix','La apisonadora','El intocable','El invicto','El rey de la remontada','El titán','El señor del torneo','El verdugo de favoritos','El superviviente definitivo','El muro de hormigón','El depredador de finales','El dueño del destino','El campeón imposible','El as de ases','El estratega supremo','El corazón de acero','El conquistador absoluto','El fenómeno','El huracán','El coloso','El maestro de maestros','El elegido','El gigante silencioso','El rey de reyes','El ciclón','El implacable','El auténtico campeón','El dominador absoluto','El jugador franquicia','La leyenda emergente'],
+ legendary:['La leyenda del finde','La gesta imposible','El elegido','El invencible absoluto','El nombre que queda en la historia']
+};
+const ACH_PRIZES={
+ common:['Premio a la constancia','Premio al esfuerzo','Premio al juego limpio','Premio al compañerismo','Premio a la regularidad','Premio al oficio','Premio a la resistencia','Premio a la paciencia','Premio a la concentración','Premio al compromiso','Premio al trabajo en equipo','Premio a la deportividad','Premio al pundonor','Premio a la fiabilidad','Premio al espíritu competitivo','Premio a la adaptación','Premio a la perseverancia','Premio a la sangre fría','Premio al equilibrio','Premio a la entrega','Premio al talento silencioso','Premio al progreso','Premio a la veteranía','Premio a la inteligencia','Premio a la consistencia','Premio al sacrificio','Premio a la actitud','Premio al mérito','Premio al participante','Premio al buen rollo'],
+ special:['Premio a la sorpresa del torneo','Premio al mejor estreno','Premio al golpe de autoridad','Premio a la remontada','Premio al mejor final','Premio al matagigantes','Premio a la mejor estrategia','Premio al momento decisivo','Premio al mayor progreso','Premio a la actuación revelación','Premio al mejor desempate','Premio al rival más duro','Premio a la regularidad premium','Premio a la mejor defensa','Premio al ataque más eficaz','Premio al mejor compañero','Premio al espíritu ganador','Premio a la sangre fría','Premio al factor sorpresa','Premio al esfuerzo extra','Premio al dominio inesperado','Premio al mejor regreso','Premio al punto de inflexión','Premio al competidor total','Premio al mejor rendimiento','Premio al mejor duelo','Premio a la resiliencia','Premio al más decisivo','Premio al juego inteligente','Premio a la gran campanada'],
+ epic:['Premio al torneo perfecto','Premio a la remontada épica','Premio al dominio absoluto','Premio al invicto','Premio a la final legendaria','Premio a la gesta del torneo','Premio al campeón de campeones','Premio al matagigantes definitivo','Premio al rendimiento extraordinario','Premio a la hazaña imposible','Premio al muro impenetrable','Premio al desenlace histórico','Premio al golpe maestro','Premio a la resistencia titánica','Premio al duelo del año','Premio a la actuación monumental','Premio al espíritu indomable','Premio al triunfo heroico','Premio al dominio incontestable','Premio al superviviente','Premio al rey de la presión','Premio al talento excepcional','Premio a la final de infarto','Premio a la gesta colectiva','Premio al jugador total','Premio al equipo perfecto','Premio a la temporada de ensueño','Premio a la hazaña irrepetible','Premio al campeón indiscutible','Premio al momento eterno'],
+ legendary:['Premio a la leyenda del finde','Premio a la hazaña irrepetible','Premio al dominio legendario','Premio a la remontada imposible','Premio al campeón inmortal']
+};
+const achScope=t=>{
+ if(t.mode==='strokes'||t.sport==='golf')return 'individual';
+ const sizes=(t.teams||[]).map(x=>(x.pl||[]).length),mx=Math.max(1,...sizes);
+ return mx===1?'individual':mx===2?'parejas':'equipos';
+};
+const achUnitName=(t,id)=>{
+ const x=(t.teams||[]).find(z=>z.id===id);
+ return x?(x.pl||[]).map(p=>(p.emoji||'')+' '+p.name).join(' & ')||x.name:'Participante';
+};
+function achMetrics(t,id){
+ const ms=(t.matches||[]).filter(m=>m.done&&(m.a===id||m.b===id));
+ let wins=0,losses=0,forPts=0,against=0,close=0,largest=0;
+ ms.forEach(m=>{
+  const side=m.a===id,own=Number(side?m.sa:m.sb)||0,opp=Number(side?m.sb:m.sa)||0;
+  forPts+=own;against+=opp;largest=Math.max(largest,Math.abs(own-opp));
+  if(own>opp){wins++;if(own-opp===1)close++;}else if(own<opp)losses++;
+ });
+ return {played:ms.length,wins,losses,forPts,against,close,largest,rate:ms.length?wins/ms.length:0};
+}
+function achPick(list,seed){return list[Math.abs(seed)%list.length];}
+function buildMatchBadge(t,m){
+ const wid=winnerOf(m);if(!wid||m.a===m.b)return null;
+ const x=achMetrics(t,wid),margin=Math.abs((Number(m.sa)||0)-(Number(m.sb)||0));
+ // En un partido se usa la XP acumulada antes de cerrar el torneo actual.
+ const eligible=['legendary','epic','special','common'].find(tier=>achievementTierUnlocked(t,wid,tier,false))||'common';
+ const seed=x.wins*7+margin*3+(Number(m.sa)||0)+(Number(m.sb)||0);
+ const title=achPick(ACH_TITLES[eligible],seed),prize=achPick(ACH_PRIZES[eligible],seed*3+5);
+ const unitName=achUnitName(t,wid),scope=achScope(t);
+ const desc=margin===0?'Victoria en un duelo igualadísimo.':margin===1?'Victoria por la mínima: nervios de acero.':margin>=5?'Victoria contundente. Hoy no se aceptan preguntas.':'Victoria trabajada y bien merecida.';
+ return {tier:eligible,title,prize,kind:'Partido',unit:wid,unitName,scope,desc,at:Date.now(),score:`${m.sa}-${m.sb}`};
+}
+function buildTournamentBadges(t){
+ const out=[],scope=achScope(t);
+ (t.teams||[]).forEach((team,i)=>{
+  let met=achMetrics(t,team.id);
+  if(t.mode==='strokes'){
+   const lb=golfLeaderboard(t),pos=lb.findIndex(x=>x.id===team.id),r=lb[pos];
+   met={played:r&&r.played?r.played:0,wins:pos===0?1:0,losses:0,rate:pos===0?1:0,forPts:r?r.total:0,against:0,close:0,largest:0};
+  }
+  if(!met.played)return;
+  // El torneo recién terminado ya suma XP para desbloquear este reconocimiento.
+  const eligible=['legendary','epic','special','common'].find(tier=>achievementTierUnlocked(t,team.id,tier,true))||'common';
+  const seed=met.wins*5+met.played*3+met.forPts+i*7;
+  const context={unit:team.id,unitName:achUnitName(t,team.id),scope,desc:`${met.wins} victoria(s) en ${met.played} enfrentamiento(s).`,at:Date.now()};
+  out.push(Object.assign({tier:eligible,title:achPick(ACH_TITLES[eligible],seed),prize:achPick(ACH_PRIZES[eligible],seed*3+9),kind:'Título y premio'},context));
+ });
+ return out;
+}
+function achCard(a,extra=''){
+ return `<div class="ach-card ${a.tier||'common'} unlocked ${extra}"><div class="ach-rarity">${a.tier==='legendary'?'✦ ':''}${esc(a.tier||'Común')}</div><div class="ach-name">${esc(a.title||'Reconocimiento')}</div>${a.prize?`<div class="ach-name" style="font-size:12px;margin-top:0">🎁 ${esc(a.prize)}</div>`:''}<div class="ach-desc">${esc(a.kind||'Logro')} · ${esc(a.unitName||'')} · ${esc(a.desc||'')}</div></div>`;
+}
+function achMatchReview(t,m){
+ const a=m.achievement;if(!a)return '';
+ const tone={common:'Buen trabajo: se ha competido y se ha sumado historia.',special:'Actuación destacada. El rival ya está buscando la revancha.',epic:'Nivelazo. De esos partidos que se recuerdan en la sobremesa.',legendary:'Se acaba de escribir una página de leyenda rural.'}[a.tier];
+ return `<div class="ach-review"><div class="row"><b class="sp">🏅 ${esc(a.unitName)} · ${esc(a.title)}</b><span class="tag">${esc(a.tier)}</span></div><p>${esc(tone)} ${esc(a.prize||'')}</p></div>`;
+}
+function achTournamentReview(t){
+ const arr=t.achievements||[];if(!arr.length)return '';
+ return `<div class="lbl">🎖️ Reconocimientos del torneo</div><div class="ach-grid">${arr.map(a=>achCard(a)).join('')}</div>`;
+}
+function achWeekendReview(){
+ const reports=S.weekendReports||[],last=reports[reports.length-1]||null;
+ const since=last?(last.closedAt||0):Date.now()-7*86400000;
+ const recent=S.tournaments.filter(t=>t.status==='done'&&(t.finishedAt||t.createdAt||0)>since);
+ const chosen=last?S.tournaments.filter(t=>(last.tids||[]).includes(t.id)):recent;
+ const badges=chosen.flatMap(t=>(t.matches||[]).filter(m=>m.done&&m.achievement).map(m=>Object.assign({tname:t.name},m.achievement)).concat((t.achievements||[]).map(a=>Object.assign({tname:t.name},a))));
+ const legendary=badges.filter(a=>a.tier==='legendary');
+ const champions=chosen.map(t=>{const x=tm(t,t.champion);return x?`${x.name} (${t.name})`:null;}).filter(Boolean);
+ const lines=badges.slice().sort((a,b)=>({legendary:0,epic:1,special:2,common:3}[a.tier]-({legendary:0,epic:1,special:2,common:3}[b.tier]))).slice(0,6);
+ const title=last?'ÚLTIMO FINDE CERRADO':'VISTA PREVIA · ÚLTIMOS 7 DÍAS';
+ return `<div class="card mv"><div class="row"><div class="sp"><div class="mu sm" style="font-weight:800">${title}</div><h3 style="color:#fff;margin:3px 0">${chosen.length} competición(es) cerrada(s)</h3><div class="mu sm">${badges.length} reconocimientos · ${legendary.length} legendarios</div>${last?`<div class="mu sm">Cerrado el ${fecha(last.closedAt)}</div>`:''}</div><div style="font-size:34px">🏆</div></div><div class="hr" style="background:rgba(255,255,255,.2)"></div><b>Campeones:</b><div class="mu sm">${champions.map(esc).join(' · ')||'Sin campeones registrados'}</div>${isAdmin?`<button class="btn cyan blk" style="margin-top:12px" data-a="closeWeekend">🔒 Cerrar finde y guardar crónica</button>`:''}</div>${lines.length?`<div class="lbl">Momentazos del finde</div><div class="ach-grid">${lines.map(a=>achCard(a)).join('')}</div>`:'<div class="empty">Todavía no hay reconocimientos para este finde.</div>'}`;
+}
+function closeWeekend(){
+ if(!isAdmin){toast('Solo Admin puede cerrar el finde');return;}
+ const since=(S.weekendReports||[]).slice(-1)[0]?.closedAt||0;
+ const tids=S.tournaments.filter(t=>t.status==='done'&&(t.finishedAt||t.createdAt||0)>since).map(t=>t.id);
+ if(!tids.length){toast('No hay torneos nuevos terminados desde el último cierre');return;}
+ S.weekendReports=S.weekendReports||[];
+ S.weekendReports.push({id:uid(),closedAt:Date.now(),tids});
+ syncPaths([['weekendReports',S.weekendReports]]);
+ render();toast('🏆 Crónica del finde guardada');
+}
+
+/* ===== Render ===== */
+const NAV=[['players','users','Jugadores'],['torneo','trophy','Torneos'],['historial','award','Historial'],['apuestas','dice','Apuestas'],['extras','sliders','Extras']];
+const MAP={players:vPlayers,torneo:vTorneo,historial:vHist,apuestas:vApuestas,extras:vExtras};
+function render(){
+ if(S.ui.tab==='salseo')S.ui.tab='apuestas';
+ renderWelcome();
+ const app=$('#app'),sy=app.scrollTop,br=$('#bracket'),bx=br?br.scrollLeft:0;
+ app.innerHTML=MAP[S.ui.tab]();
+ app.scrollTop=sy;const nb=$('#bracket');if(nb){nb.style.scrollBehavior='auto';nb.scrollLeft=bx;nb.style.scrollBehavior='';}
+ $('#nav').innerHTML=NAV.map(n=>`<button class="${S.ui.tab===n[0]?'on':''}" data-a="tab" data-id="${n[0]}">${ic(n[1],23)}${n[2]}</button>`).join('');
+ const curMe=me(),ub=$('#user-btn');
+ if(isAdmin && curMe){
+  ensureBank();
+  ub.className='user-pill admin';
+  ub.textContent=`👑 ${curMe.name} · ${S.bank[curMe.id]} ⛓️`;
+ }else if(isAdmin){
+  ub.className='user-pill admin';
+  ub.textContent='👑 Admin';
+ }else if(curMe){
+  ensureBank();
+  ub.className='user-pill';
+  ub.textContent=`${curMe.emoji} ${curMe.name} · ${S.bank[curMe.id]} ⛓️`;
+ }else{
+  ub.className='user-pill guest';
+  ub.textContent='¿Quién eres?';
+ }
+ if(M)renderModal();
+}
+function renderModal(){
+ const m=$('#modal');if(!M){m.className='';m.innerHTML='';return;}
+ let h='';
+ if(M.type==='player')h=playerModal();
+ else if(M.type==='viewPlayer')h=viewPlayerModal();
+ else if(M.type==='selfEdit')h=selfEditModal();
+ else if(M.type==='gift')h=giftModal();
+ else if(M.type==='golfCard')h=golfCardModal();
+ else if(M.type==='golfBet')h=golfBetModal();
+ else if(M.type==='racketScore')h=racketScoreModal();
+ else if(M.type==='score')h=scoreModal();
+ else if(M.type==='bet')h=betModal();
+ else if(M.type==='hist')h=histModal();
+ else if(M.type==='champ')h=champHTML(tById(M.tid));
+ const keep=m.querySelector('.sheet'),st=keep?keep.scrollTop:0;
+ m.className='on'+(M.type==='champ'?' center':'');m.innerHTML=M.type==='champ'?`<div style="width:100%;max-height:100%;overflow-y:auto;padding:14px 0">${h}</div>`:`<div class="sheet">${h}</div>`;
+ const sh=m.querySelector('.sheet');if(sh)sh.scrollTop=st;
+}
+function openModal(o){M=o;renderModal();}
+function closeModal(){M=null;renderModal();}
+function openChamp(id){M={type:'champ',tid:id};renderModal();}
+
+/* ===== Acciones ===== */
+const A={
+ tab(d){S.ui.tab=d.id;saveLocal();render();$('#app').scrollTop=0;},
+ closeM(){closeModal();},
+ achTier(d){S.ui.achTier=d.v;saveLocal();render();},
+ closeWeekend(){closeWeekend();},
+
+ /* Acciones de Portada / Bienvenida / Admin */
+ openWelcome(){closeModal();W={mode:'list',pinTarget:null,pinVal:'',name:'',emoji:EMOJIS[ri(EMOJIS.length)],rating:3,pin:''};forceWelcome=true;renderWelcome();},
+ openAdmin(){closeModal();W={mode:'adminPin',pinTarget:null,pinVal:'',name:'',emoji:'👑',rating:3,pin:''};forceWelcome=true;renderWelcome();},
+ wOpenAdmin(){W.mode='adminPin';W.pinVal='';renderWelcome();},
+ async wAdminConfirm(){
+  const code=(W.pinVal||'').replace(/\D/g,'');
+  if(code.length!==4){toast('La clave de Admin debe tener 4 números');return;}
+  if(S.adminPin){
+   const ok=await verifyPin(S.adminPin,code);
+   if(!ok){toast('🔒 Clave de Administrador incorrecta');W.pinVal='';renderWelcome();return;}
+   if(!S.adminPin.startsWith('h:')){
+    S.adminPin=await hashPin(code);
+    syncPaths([['adminPin',S.adminPin]]);
+   }
+  }else{
+   S.adminPin=await hashPin(code);
+   syncPaths([['adminPin',S.adminPin]]);
+  }
+  setAdmin(true);W.mode='list';render();toast('👑 Modo Administrador activado');
+ },
+ wAdminOff(){setAdmin(false);forceWelcome=false;render();toast('Modo Administrador desactivado');},
+ wSelect(d){W.mode='pin';W.pinTarget=d.id;W.pinVal='';renderWelcome();},
+ wBack(){W.mode='list';W.pinTarget=null;W.pinVal='';renderWelcome();},
+ async wPinConfirm(){
+  const tp=P(W.pinTarget);if(!tp)return;
+  const code=(W.pinVal||'').replace(/\D/g,'');
+  if(code.length!==4){toast('El PIN debe tener 4 números');return;}
+  if(tp.pin){
+   const ok=await verifyPin(tp.pin,code);
+   if(!ok){toast('🔒 PIN incorrecto');W.pinVal='';renderWelcome();return;}
+   if(!tp.pin.startsWith('h:')){
+    tp.pin=await hashPin(code);
+    syncPlayer(tp);
+   }
+  }else{
+   tp.pin=await hashPin(code);
+   syncPlayer(tp);
+  }
+  setMe(tp.id);W.mode='list';render();toast('¡Hola, '+tp.name+'!');
+ },
+ wOpenReg(){W={mode:'register',pinTarget:null,pinVal:'',name:'',emoji:EMOJIS[ri(EMOJIS.length)],rating:3,pin:''};renderWelcome();},
+ wRegEmoji(d){W.emoji=d.v;renderWelcome();},
+ wRegRate(d){W.rating=+d.v;renderWelcome();},
+ async wRegSave(){
+  const name=(W.name||'').trim();
+  const pinClean=(W.pin||'').replace(/\D/g,'');
+  if(!name){toast('Escribe tu nombre o apodo');return;}
+  if(pinClean.length!==4){toast('Crea un PIN de 4 números');return;}
+  const id=uid();
+  const hashed=await hashPin(pinClean);
+  const newPlayer={id,name,emoji:W.emoji,rating:W.rating,pin:hashed,on:true};
+  S.players.push(newPlayer);
+  S.draft.teams=null;ensureBank();
+  syncPaths([['players/'+(S.players.length-1),newPlayer],['bank/'+id,S.bank[id]]]);
+  setMe(id);W.mode='list';render();toast('¡Bienvenido, '+name+'!');
+ },
+ wGuest(){setMe(null);setAdmin(false);guestMode=true;localStorage.setItem(LS_GUEST,'1');forceWelcome=false;render();},
+ wCancel(){forceWelcome=false;render();},
+
+ /* Acciones de Jugadores (Protegidas) */
+ viewP(d){openModal({type:'viewPlayer',id:d.id});},
+ editSelfAvatar(){openModal({type:'selfEdit',sub:'avatar'});},
+ selfSetEmoji(d){const p=me();if(p){p.emoji=d.v;syncPlayer(p);render();}},
+ editSelfPin(){openModal({type:'selfEdit',sub:'pin',val:''});},
+ async selfSavePin(){
+  const p=me();if(!p)return;
+  const code=(M.val||'').replace(/\D/g,'');
+  if(code.length!==4){toast('El PIN debe tener 4 números');return;}
+  p.pin=await hashPin(code);syncPlayer(p);closeModal();render();toast('PIN actualizado');
+ },
+
+ newP(){openModal({type:'player',d:{id:null,name:'',pin:'',hasPin:false,emoji:EMOJIS[ri(EMOJIS.length)],rating:3}});},
+ editP(d){if(!isAdmin){openModal({type:'viewPlayer',id:d.id});return;}const p=P(d.id);if(p)openModal({type:'player',d:{id:p.id,name:p.name,pin:'',hasPin:!!p.pin,emoji:p.emoji,rating:p.rating}});},
+ pClearPin(){if(!isAdmin||!M.d.id)return;const p=P(M.d.id);if(p){p.pin=null;M.d.hasPin=false;syncPlayer(p);renderModal();toast('PIN eliminado');}},
+ pAddChain(d){if(!isAdmin||!M.d.id)return;ensureBank();syncBankDelta(M.d.id,+d.v);renderModal();toast('+'+d.v+' ⛓️ añadidos');},
+ pEmoji(d){M.d.emoji=d.v;renderModal();},
+ pRate(d){M.d.rating=+d.v;renderModal();},
+ async pSave(){
+  const d=M.d,name=(d.name||'').trim();if(!name){toast('Ponle nombre al jugador');return;}
+  const pinClean=(d.pin||'').replace(/\D/g,'');
+  if(pinClean&&pinClean.length!==4){toast('El PIN debe tener 4 números o dejarse vacío');return;}
+  const hashed=pinClean?await hashPin(pinClean):null;
+  if(d.id){
+   if(!isAdmin)return;
+   const p=P(d.id);p.name=name;p.emoji=d.emoji;p.rating=d.rating;
+   if(hashed)p.pin=hashed;
+   syncPlayer(p);
+  }else{
+   const id=uid();
+   const np={id,name,emoji:d.emoji,rating:d.rating,pin:hashed,on:true};
+   S.players.push(np);
+   ensureBank();
+   syncPaths([['players/'+(S.players.length-1),np],['bank/'+id,S.bank[id]]]);
+  }
+  S.draft.teams=null;closeModal();render();
+ },
+ pDel(){
+  if(!isAdmin)return;
+  const p=P(M.d.id);
+  if(!p||!confirm('¿Eliminar a '+p.name+'? Su historial se mantiene en los torneos pasados.'))return;
+  if(meId===p.id)setMe(null);
+  S.players=S.players.filter(x=>x.id!==p.id);
+  S.draft.teams=null;
+  syncPaths([['players',S.players]]);
+  closeModal();render();
+ },
+ cycleR(d){const p=P(d.id);p.rating=p.rating%5+1;S.draft.teams=null;syncPlayer(p);render();toast(p.name+': '+LEVELS[p.rating].name);},
+ allOn(){S.players.forEach(p=>p.on=true);S.draft.teams=null;syncPaths([['players',S.players]]);render();},
+ allOff(){S.players.forEach(p=>p.on=false);S.draft.teams=null;syncPaths([['players',S.players]]);render();},
+ demo(){
+  if(!isAdmin)return;
+  [['Álvaro','😎',5],['Marta','🔥',4],['Dani','💪',3],['Lucía','🦅',3],['Pablo','🚶',2],['Sara','🦊',2],['Nacho','🐢',1],['Carla','🦁',3]].forEach(a=>S.players.push({id:uid(),name:a[0],emoji:a[1],rating:a[2],pin:null,on:true}));
+  ensureBank();syncPaths([['players',S.players],['bank',S.bank]]);render();
+ },
+
+ /* Acciones de Golf */
+ golfOpenCard(d){openModal({type:'golfCard',tid:d.id});},
+ golfStroke(d){
+  const t=cur();if(!t)return;
+  if(t.status==='done'){toast('Recorrido cerrado. Pulsa «Reabrir» para corregir.');return;}
+  const hIdx=+d.h,delta=+d.d;
+  const arr=getHoleScores(t,d.tid);
+  const curVal=arr[hIdx]||0;
+  const nextVal=Math.max(0,Math.min(25,curVal+delta));
+  setHoleScore(t,d.tid,hIdx,nextVal);
+  const tIdx=S.tournaments.findIndex(x=>x.id===t.id);
+  syncPaths([['tournaments/'+tIdx+'/scores/'+d.tid,t.scores[d.tid]]]);
+  renderModal();render();
+ },
+ golfFinish(){
+  const t=cur();if(!t||t.mode!=='strokes')return;
+  const lb=golfLeaderboard(t);
+  if(!lb.length||lb[0].played===0){toast('Apunta al menos un hoyo antes de finalizar');return;}
+  const incomplete=lb.filter(r=>!r.complete);
+  const warn=incomplete.length?`\n⚠️ Ojo: ${incomplete.length} tarjeta(s) aún no tienen los ${t.holes||9} hoyos completos.`:'';
+  if(!confirm(`¿Cerrar recorrido?${warn}\nGanador actual: ${lb[0].name} (${lb[0].total} golpes)`))return;
+  finish(t,lb[0].id);
+ },
+ golfBetOpen(d){if(!S.players.length){toast('Añade jugadores primero');return;}openModal({type:'golfBet',tid:d.tid,targetTeamId:null,amt:10});},
+ golfBetTarget(d){M.targetTeamId=d.id;renderModal();},
+ golfBetOk(){
+  const curMe=me();if(!curMe)return;
+  const t=tById(M.tid);if(!t||!M.targetTeamId)return;
+  const mult=golfOutrightOdds(t,M.targetTeamId);
+  const amt=Math.floor(Number(M.amt)||0);
+  if(amt<=0||(S.bank[curMe.id]||0)<amt)return;
+  syncBankDelta(curMe.id,-amt);
+  const bet={id:uid(),isOutright:true,tid:t.id,targetTeamId:M.targetTeamId,pid:curMe.id,amt,odds:mult,st:'open',win:0};
+  S.bets.push(bet);
+  syncPaths([['bets/'+(S.bets.length-1),bet]]);
+  closeModal();render();toast('Apuesta hecha ('+amt+' ⛓️)');
+ },
+
+ /* Acciones de Ventajas y Regalar Cadenitas */
+ buyPerk(d){
+  const curMe=me();if(!curMe)return;
+  const pk=PERKS.find(x=>x.id===d.id);if(!pk)return;
+  ensureBank();
+  if((S.bank[curMe.id]||0)<pk.cost){toast('No tienes suficientes cadenitas');return;}
+  if(!confirm(`¿Canjear «${pk.name}» por ${pk.cost} ⛓️?`))return;
+  syncBankDelta(curMe.id,-pk.cost);
+  const log={id:uid(),pid:curMe.id,perkId:pk.id,name:pk.name,cost:pk.cost,ts:Date.now()};
+  S.perksLog.push(log);
+  syncPaths([['perksLog/'+(S.perksLog.length-1),log]]);
+  play('moneda');render();toast(`⚡ ¡Ventaja activada: ${pk.name}!`);
+ },
+ giftOpen(d){
+  const curMe=me();if(!curMe){toast('Identifícate primero');return;}
+  const others=S.players.filter(p=>p.id!==curMe.id);
+  const defaultTo=(d&&d.id&&d.id!==curMe.id)?d.id:(others[0]?others[0].id:null);
+  openModal({type:'gift',toId:defaultTo,amt:10});
+ },
+ giftTo(d){M.toId=d.id;renderModal();},
+ giftAmt(d){M.amt=+d.v;renderModal();},
+ giftOk(){
+  const curMe=me();if(!curMe||!M.toId)return;
+  const dest=P(M.toId);if(!dest)return;
+  ensureBank();
+  const amt=Math.floor(Number(M.amt)||0);
+  if(amt<=0||(S.bank[curMe.id]||0)<amt)return;
+  syncBankDelta(curMe.id,-amt);
+  syncBankDelta(dest.id,amt);
+  play('moneda');closeModal();render();
+  toast(`⛓️ Enviadas ${amt} ⛓️ a ${dest.name}`);
+ },
+
+ /* Acciones de Torneos y Apuestas */
+ dSport(d){
+  S.draft.sport=d.id;
+  if(d.id==='golf'){S.draft.mode='strokes';S.draft.size=1;S.draft.custom=false;}
+  else if(S.draft.mode==='strokes'){S.draft.mode='ko';S.draft.size=2;}
+  if(isRacket(d.id))S.draft.racketFormat=d.id==='pingpong'?'ppBest5':'classic';
+  S.draft.teams=null;saveLocal();render();
+ },
+ dSize(d){if(d.v==='c'){S.draft.custom=true;S.draft.size=Math.max(2,S.draft.size);}else{S.draft.custom=false;S.draft.size=+d.v;}S.draft.teams=null;saveLocal();render();},
+ dStep(d){S.draft.size=Math.max(1,Math.min(11,S.draft.size+ +d.v));S.draft.teams=null;saveLocal();render();},
+ dMode(d){S.draft.mode=d.id;S.draft.teams=null;saveLocal();render();},
+ dRacketFmt(d){if(racketFormatsForSport(S.draft.sport).includes(d.id)){S.draft.racketFormat=d.id;S.draft.teams=null;saveLocal();render();}},
+ dHoles(d){
+  if(d.v==='c'){S.draft.customHoles=true;S.draft.holes=Math.max(1,S.draft.holes||9);}
+  else{S.draft.customHoles=false;S.draft.holes=+d.v;}
+  saveLocal();render();
+ },
+ dHoleStep(d){S.draft.holes=Math.max(1,Math.min(36,(S.draft.holes||9)+ +d.v));saveLocal();render();},
+ dBal(d){S.draft.balance=d.id;S.draft.teams=null;saveLocal();render();},
+ togA(d){const p=P(d.id);p.on=!p.on;S.draft.teams=null;syncPlayer(p);render();},
+ gen(){if(genTeams()){play('moneda');saveLocal();render();}},
+ remix(){if(genTeams()){play('moneda');saveLocal();render();toast('Equipos re-mezclados');}},
+ reroll(d){const x=S.draft.teams.find(t=>t.id===d.id);x.name=epicName(S.draft.teams.map(t=>t.name));saveLocal();render();},
+ renameAll(){const used=[];S.draft.teams.forEach(x=>{x.name=epicName(used);used.push(x.name);});saveLocal();render();},
+ start(){startTournament();},
+ newT(){S.ui.tab='torneo';S.ui.newT=true;S.draft.teams=null;S.draft.subs=[];saveLocal();render();$('#app').scrollTop=0;},
+ backT(){S.ui.newT=false;S.ui.curId=null;saveLocal();render();},
+ toList(){S.ui.curId=null;S.ui.newT=false;saveLocal();render();},
+ open(d){S.ui.curId=d.id;S.ui.newT=false;S.ui.tab='torneo';S.ui.tview=null;if(M)closeModal();saveLocal();render();$('#app').scrollTop=0;},
+ delT(d){if(!isAdmin)return;const t=tById(d.id);if(!t||!confirm('¿Eliminar «'+t.name+'»? No se puede deshacer.'))return;dropBets(t.id);S.tournaments=S.tournaments.filter(x=>x.id!==t.id);S.ui.curId=null;syncPaths([['tournaments',S.tournaments],['bets',S.bets]]);render();toast('Torneo eliminado');},
+ tv(d){S.ui.tview=d.id;saveLocal();render();},
+ match(d){const t=cur(),m=t.matches.find(x=>x.id===d.id);if(!m||!m.a||!m.b){toast('Aún no se conocen los dos equipos');return;}if(isRacket(t.sport)){if(m.done){toast('Este partido ya está finalizado');return;}openModal({type:'racketScore',id:m.id,tab:'live',rs:m.live?cloneRS(m.live):newRacketLive(),hist:[],coin:null});}else openModal({type:'score',id:m.id,sa:m.done?m.sa:0,sb:m.done?m.sb:0,coin:null});},
+ sc(d){M['s'+d.s]=Math.max(0,Math.min(99,M['s'+d.s]+ +d.d));renderModal();},
+ coinDraw(){const t=cur(),m=t.matches.find(x=>x.id===M.id);M.coin=tn(t,Math.random()<.5?m.a:m.b);play('moneda');renderModal();},
+ rkPt(d){if(!M||M.type!=='racketScore')return;const t=cur();racketAddPoint(t,M.rs,d.s);renderModal();},
+ rkGm(d){if(!M||M.type!=='racketScore')return;const t=cur();racketAddGameDirect(t,M.rs,d.s);renderModal();},
+ rkUndo(){if(!M||!M.hist.length)return;M.rs=cloneRS(M.hist.pop());renderModal();},
+ rkReset(){if(!M||!confirm('¿Reiniciar el marcador de este partido?'))return;M.rs=newRacketLive();M.hist=[];renderModal();},
+ saveRacketLive,saveRacketScore,
+ saveScore,clearScore,reopen,
+ champ(d){M={type:'champ',tid:d.id};renderModal();},
+ shareImg,shareWA,
+ shot(){const m=$('#modal');m.classList.add('shot');toast('Haz la captura y toca para volver');setTimeout(()=>{const f=()=>{m.classList.remove('shot');document.removeEventListener('click',f,true);};document.addEventListener('click',f,true);},400);},
+ hDetail(d){openModal({type:'hist',id:d.id});},
+ hDel(d){if(!isAdmin)return;const t=tById(d.id);if(!t||!confirm('¿Borrar «'+t.name+'» del historial?'))return;dropBets(t.id);S.tournaments=S.tournaments.filter(x=>x.id!==t.id);if(S.ui.curId===t.id)S.ui.curId=null;syncPaths([['tournaments',S.tournaments],['bets',S.bets]]);closeModal();render();},
+ betOpen(d){if(!S.players.length){toast('Añade jugadores primero');return;}openModal({type:'bet',tid:d.tid,mid:d.id,pid:null,side:null,amt:10});},
+ betSide(d){M.side=d.v;renderModal();},betAmt(d){M.amt=+d.v;renderModal();},
+ betOk(){
+  const t=tById(M.tid),m=t.matches.find(x=>x.id===M.mid),o=odds(t,m),amt=Math.floor(Number(M.amt)||0);
+  if(amt<=0||(S.bank[M.pid]||0)<amt)return;
+  syncBankDelta(M.pid,-amt);
+  const bet={id:uid(),mid:m.id,tid:t.id,pid:M.pid,side:M.side,amt,odds:o[M.side],st:'open',win:0};
+  S.bets.push(bet);
+  syncPaths([['bets/'+(S.bets.length-1),bet]]);
+  closeModal();render();toast('Apuesta hecha ('+amt+' ⛓️)');
+ },
+ bankReset(){if(!isAdmin)return;if(!confirm('¿Reiniciar el banco a 100 ⛓️ para todos?'))return;S.bank={};S.bets=[];S.perksLog=[];ensureBank();syncPaths([['bank',S.bank],['bets',S.bets],['perksLog',S.perksLog]]);render();},
+ coin(){X.coin='spin';play('moneda');render();setTimeout(()=>{X.coin=Math.random()<.5?(X.a||'Cara'):(X.b||'Cruz');render();},900);},
+ dice(){X.dice=1+ri(6);render();},
+ pick(){const act=S.players.filter(p=>p.on);const p=act[ri(act.length)];X.pick=p.emoji+' '+p.name;render();},
+ tmSet(d){TM.min=+d.v;TM.left=TM.min*60;TM.run=false;clearInterval(TM.iv);render();},
+ tmToggle(){if(TM.run){TM.run=false;clearInterval(TM.iv);}else{if(TM.left<=0)TM.left=TM.min*60;TM.run=true;TM.end=Date.now()+TM.left*1000;TM.iv=setInterval(tmTick,250);ac();}render();},
+ tmReset(){TM.run=false;clearInterval(TM.iv);TM.left=TM.min*60;render();},
+ async export(){X.exp=await encode();const ok=await copyText(X.exp);render();toast(ok?'Código copiado ('+X.exp.length+' caracteres)':'Copia el código manualmente');},
+ waExp(){if(X.exp)window.open('https://wa.me/?text='+encodeURIComponent(X.exp),'_blank');},
+ async import(){if(!isAdmin)return;try{const o=await decode(X.imp);if(!confirm('Esto reemplazará TODOS los datos de este móvil y la nube. ¿Continuar?'))return;const d=def();S=Object.assign(d,o,{ui:Object.assign(d.ui,{tab:S.ui.tab}),settings:Object.assign(d.settings,o.settings||{}),draft:Object.assign(newDraft(),o.draft||{})});ensureBank();X.imp='';syncAllShared();render();toast('Datos importados');}catch(e){toast('Código no válido');}},
+ newTrip(){if(!isAdmin)return;if(!confirm('¿Empezar un viaje nuevo? Se reinician las cadenitas a 100 y se cierran torneos abiertos, pero se conservan tus amigos y el Salón de la Fama.'))return;S.tournaments=S.tournaments.filter(t=>t.status==='done');S.bank={};S.bets=[];S.perksLog=[];S.pairs={};S.ui.curId=null;S.ui.newT=false;ensureBank();syncAllShared();render();toast('¡Listo para el nuevo viaje!');},
+ wipe(){if(!isAdmin)return;if(!confirm('¿Borrar TODOS los datos (jugadores, historial…)?'))return;if(!confirm('Última oportunidad: esto no se puede deshacer.'))return;S=def();setMe(null);setAdmin(false);localStorage.removeItem(LS_GUEST);syncAllShared();X.exp='';render();toast('Datos borrados');}
+};
+
+/* ===== Eventos ===== */
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const f=A[el.dataset.a];if(f){e.preventDefault();f(el.dataset,e);}});
+document.addEventListener('change',e=>{const el=e.target.closest('[data-c]');if(!el)return;const c=el.dataset.c;
+ if(c==='avail'){const p=P(el.dataset.id);p.on=el.checked;S.draft.teams=null;syncPlayer(p);render();}
+ else if(c==='featuredAch'){
+  const p=me();if(!p||!M||M.type!=='viewPlayer'||M.id!==p.id){el.checked=false;toast('Solo puedes editar tus propias insignias');return;}
+  p.featuredAchievements=Array.isArray(p.featuredAchievements)?p.featuredAchievements:[];
+  const key=el.dataset.id;
+  if(el.checked){
+   if(p.featuredAchievements.length>=3){el.checked=false;toast('Puedes destacar como máximo 3 logros');return;}
+   if(!p.featuredAchievements.includes(key))p.featuredAchievements.push(key);
+  }else p.featuredAchievements=p.featuredAchievements.filter(x=>x!==key);
+  syncPlayer(p);renderModal();
+ }
+ else if(c==='setSound'){S.settings.sound=el.checked;saveLocal();if(el.checked)play('moneda');}
+ else if(c==='setWake'){S.settings.wake=el.checked;saveLocal();wake(el.checked);}});
+document.addEventListener('input',e=>{const el=e.target.closest('[data-i]');if(!el)return;const i=el.dataset.i,v=el.value;
+ if(i==='wPinInput')W.pinVal=v;
+ else if(i==='wRegName')W.name=v;
+ else if(i==='wRegPin')W.pin=v;
+ else if(i==='selfNewPin')M.val=v;
+ else if(i==='pname')M.d.name=v;
+ else if(i==='ppin')M.d.pin=v;
+ else if(i==='dHolesInput'){
+  const num=Math.max(1,Math.min(36,Math.floor(Number(v)||1)));
+  S.draft.holes=num;saveLocal();
+ }
+ else if(i==='pemoji'&&v.trim()){let ch;try{ch=[...new Intl.Segmenter('es',{granularity:'grapheme'}).segment(v.trim())].map(s=>s.segment)[0];}catch(x){ch=Array.from(v.trim())[0];}M.d.emoji=ch;renderModal();const inp=$('[data-i=pemoji]');if(inp)inp.value='';}
+ else if(i==='betCustomAmt'){
+  M.amt=v;
+  const t=tById(M.tid),m=t.matches.find(x=>x.id===M.mid),o=odds(t,m);
+  const bal=S.bank[M.pid]||0,amtNum=Math.floor(Number(v)||0);
+  const mult=M.side==='a'?o.a:M.side==='b'?o.b:0;
+  const prev=$('#bet-preview'),err=$('#bet-err'),sub=$('#bet-submit');
+  if(prev)prev.innerHTML=(mult&&amtNum>0&&amtNum<=bal)?`<div class="bal nu" style="margin:8px 0 0">Si aciertas ganas <strong>${Math.round(amtNum*mult)} ⛓️</strong></div>`:'';
+  if(err)err.innerHTML=(amtNum>bal)?`<div class="sm" style="color:var(--rd);margin-top:8px;font-weight:700">No tienes suficientes cadenitas (máximo ${bal})</div>`:'';
+  if(sub)sub.disabled=!(M.pid&&M.side&&amtNum>0&&amtNum<=bal);
+ }
+ else if(i==='golfBetCustomAmt'){
+  M.amt=v;
+  const t=tById(M.tid),curMe=me(),bal=curMe?(S.bank[curMe.id]||0):0,amtNum=Math.floor(Number(v)||0);
+  const mult=M.targetTeamId?golfOutrightOdds(t,M.targetTeamId):0;
+  const prev=$('#bet-preview'),err=$('#bet-err'),sub=$('#bet-submit');
+  if(prev)prev.innerHTML=(mult&&amtNum>0&&amtNum<=bal)?`<div class="bal nu" style="margin:8px 0 0">Si aciertas ganas <strong>${Math.round(amtNum*mult)} ⛓️</strong></div>`:'';
+  if(err)err.innerHTML=(amtNum>bal)?`<div class="sm" style="color:var(--rd);margin-top:8px;font-weight:700">No tienes suficientes cadenitas (máximo ${bal})</div>`:'';
+  if(sub)sub.disabled=!(M.targetTeamId&&amtNum>0&&amtNum<=bal);
+ }
+ else if(i==='giftCustomAmt'){
+  M.amt=v;
+  const curMe=me(),bal=curMe?(S.bank[curMe.id]||0):0,amtNum=Math.floor(Number(v)||0);
+  const err=$('#gift-err'),sub=$('#gift-submit');
+  if(err)err.innerHTML=(amtNum>bal)?`<div class="sm" style="color:var(--rd);margin-top:8px;font-weight:700">No tienes suficientes cadenitas (máximo ${bal})</div>`:'';
+  if(sub)sub.disabled=!(M.toId&&amtNum>0&&amtNum<=bal);
+ }
+ else if(i==='dname'){S.draft.name=v;saveLocal();}
+ else if(i==='tname'){const x=S.draft.teams.find(t=>t.id===el.dataset.id);if(x){x.name=v;saveLocal();}}
+ else if(i==='coinA')X.a=v;else if(i==='coinB')X.b=v;else if(i==='imp')X.imp=v;});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&M&&M.type!=='champ')closeModal();});
+
+/* icono para pantalla de inicio */
+try{const c=document.createElement('canvas');c.width=c.height=180;const k=c.getContext('2d');if(k){const g=k.createLinearGradient(0,0,180,180);g.addColorStop(0,'#001ea8');g.addColorStop(1,'#00106b');k.fillStyle=g;k.fillRect(0,0,180,180);k.translate(36,30);k.scale(4.5,4.5);k.strokeStyle='#00e5ff';k.lineWidth=1.5;k.lineCap='round';k.lineJoin='round';['M6 9H4.5a2.5 2.5 0 0 1 0-5H6','M18 9h1.5a2.5 2.5 0 0 0 0-5H18','M4 22h16','M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22','M14 14.66V17c0 .55-.47.98-.97 1.21C16.15 18.75 17 20.24 17 22','M18 2H6v7a6 6 0 0 0 12 0V2Z'].forEach(p=>k.stroke(new Path2D(p)));const l=document.createElement('link');l.rel='apple-touch-icon';l.href=c.toDataURL('image/png');document.head.appendChild(l);}}catch(e){}
+
+ensureBank();render();initFirebase();if(S.settings.wake)document.addEventListener('click',()=>wake(true),{once:true});
+window._cr={S:()=>S,A,render,M:()=>M,setM:v=>{M=v;},genTeams,odds,standings,save:syncAllShared,cur,live,done};
+})();
+</script>
+</body>
+</html>
