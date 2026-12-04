@@ -4,23 +4,23 @@ function vApuestas(){
  ensureBank();
  const curMe=me();
  const myBal=curMe?(S.bank[curMe.id]||0):0;
- const rk=S.players.slice().sort((a,b)=>(S.bank[b.id]||0)-(S.bank[a.id]||0));
  const open=[];
  const golfLive=live().filter(t=>t.mode==='strokes');
  live().forEach(t=>t.matches.filter(m=>!m.done&&m.a&&m.b).slice(0,8).forEach(m=>open.push({t,m})));
- const recentRewards=(S.rewardsLog||[]).filter(r=>r.amt>0).slice().reverse().slice(0,8);
  return `<div class="card mv">
    <div class="row">
     <div class="sp">
      <h3 style="margin:0 0 2px;color:#fff">Apuestas y Ventajas</h3>
-     <div class="mu sm">${curMe?`Perfil: <b>${esc(curMe.emoji+' '+curMe.name)}</b> · Saldo: <b>${myBal} ⛓️</b>`:'Pulsa «Entrar» para apostar o canjear ventajas.'}</div>
+     <div class="mu sm">${curMe?`Perfil: <b>${esc(curMe.emoji+' '+curMe.name)}</b> · Tu saldo: <b>${myBal} ⛓️</b>`:'Pulsa «Entrar» para apostar o canjear ventajas.'}</div>
     </div>
     <button class="btn sm2 cyan" data-a="openWelcome">${curMe?'Cambiar':'Entrar'}</button>
    </div>
   </div>
   ${golfLive.length?`
    <div class="lbl">⛳ Ganador del recorrido de Golf</div>
-   ${golfLive.map(t=>`<div class="card">
+   ${golfLive.map(t=>{
+    const myGolfBet=curMe?S.bets.find(b=>b.tid===t.id&&b.isOutright&&b.pid===curMe.id):null;
+    return `<div class="card">
     <div class="row" style="margin-bottom:6px">
      <span class="mu sm" style="font-weight:700">${esc(t.name)} · ${t.holes||9} hoyos</span>
      <span class="tag">${pl(S.bets.filter(b=>b.tid===t.id&&b.isOutright).length,'apuesta','apuestas')}</span>
@@ -28,13 +28,16 @@ function vApuestas(){
     <div class="chips" style="margin-bottom:8px">
      ${t.teams.map(x=>`<span class="chip">${esc(x.name)} <span class="odds">x${golfOutrightOdds(t,x.id)}</span></span>`).join('')}
     </div>
-    <button class="btn pri blk" data-a="golfBetOpen" data-tid="${t.id}">Apostar al ganador del recorrido</button>
-   </div>`).join('')}
+    ${myGolfBet
+     ?`<div class="bal ok" style="margin:0;font-size:12px">✅ Ya has apostado en este recorrido (${myGolfBet.amt} ⛓️)</div>`
+     :`<button class="btn pri blk" data-a="golfBetOpen" data-tid="${t.id}">Apostar al ganador del recorrido</button>`}
+   </div>`;}).join('')}
   `:''}
   <div class="lbl">Partidos abiertos a apuestas</div>
   ${open.length?open.map(({t,m})=>{
    const o=odds(t,m),A=tm(t,m.a),B=tm(t,m.b);
    const amIPlaying=curMe&&[...(A.pl||[]),...(B.pl||[])].some(p=>p.id===curMe.id);
+   const myBet=curMe?S.bets.find(b=>!b.isOutright&&b.mid===m.id&&b.pid===curMe.id):null;
    return `<div class="card">
     <div class="row" style="margin-bottom:4px">
      <span class="mu sm" style="font-weight:700">${esc(t.name)} · ${esc(mLabel(t,m))}</span>
@@ -53,7 +56,9 @@ function vApuestas(){
     </div>
     ${amIPlaying
      ?`<div class="bal nu" style="margin:8px 0 0;font-size:12px">Juegas este partido (no puedes apostar)</div>`
-     :`<button class="btn pri blk" style="margin-top:8px" data-a="betOpen" data-id="${m.id}" data-tid="${t.id}">Apostar en este partido</button>`}
+     :myBet
+      ?`<div class="bal ok" style="margin:8px 0 0;font-size:12px">✅ Ya has apostado en este partido (${myBet.amt} ⛓️)</div>`
+      :`<button class="btn pri blk" style="margin-top:8px" data-a="betOpen" data-id="${m.id}" data-tid="${t.id}">Apostar en este partido</button>`}
    </div>`;}).join(''):(!golfLive.length?`<div class="empty">${ic('dice',44)}No hay partidos ni recorridos abiertos.<br>Arranca un torneo para apostar.</div>`:'<div class="mu sm">No hay partidos cara a cara abiertos.</div>')}
   <div class="lbl">Tienda de Ventajas (Canjea tus cadenitas)</div>
   <div class="card">
@@ -68,22 +73,12 @@ function vApuestas(){
    </div>`).join('')}
    ${S.perksLog.length?`<div class="lbl" style="margin-top:10px">Ventajas activadas recientemente</div>${S.perksLog.slice().reverse().slice(0,5).map(l=>{const p=P(l.pid);return `<div class="rk"><div style="font-size:20px">${p?esc(p.emoji):'⚡'}</div><div class="sp"><b>${p?esc(p.name):'-'}</b> activó <b>${esc(l.name)}</b><div class="mu sm">${fecha(l.ts)}</div></div><span class="tag">-${l.cost} ⛓️</span></div>`;}).join('')}`:''}
   </div>
-  <div class="lbl">Apuestas en juego</div>
-  ${S.bets.filter(b=>b.st==='open').map(b=>{
-   const p=P(b.pid),tt=tById(b.tid);
-   if(b.isOutright){
-    return `<div class="rk"><div style="font-size:22px">${p?esc(p.emoji):'?'}</div><div class="sp"><b>${p?esc(p.name):'-'}</b> → ⛳ ${tt?esc(tn(tt,b.targetTeamId)):''}</div><span class="odds">${b.amt} ⛓️ · x${b.odds}</span></div>`;
-   }
-   const m=tt&&tt.matches.find(x=>x.id===b.mid);
-   return `<div class="rk"><div style="font-size:22px">${p?esc(p.emoji):'?'}</div><div class="sp"><b>${p?esc(p.name):'-'}</b> → ${tt&&m?esc(tn(tt,b.side==='a'?m.a:m.b)):''}</div><span class="odds">${b.amt} ⛓️ · x${b.odds}</span></div>`;
-  }).join('')||'<div class="mu sm">Ninguna todavía</div>'}
-  ${recentRewards.length?`<div class="lbl">Últimas recompensas ganadas</div>
-  <div class="card">${recentRewards.map(r=>{const p=P(r.pid);return `<div class="rk"><div style="font-size:20px">${p?esc(p.emoji):'⛓️'}</div><div class="sp"><b>${p?esc(p.name):'-'}</b> · ${esc(r.reason)}<div class="mu sm">${esc(r.tname||'')} · ${fecha(r.ts)}</div></div><span class="tag" style="background:#dcfce7;color:#166534">+${r.amt} ⛓️</span></div>`;}).join('')}</div>`:''}
-  <div class="lbl">Banco de cadenitas y Ayudas</div>
+
+  <div class="lbl">Tus cadenitas y Ayudas</div>
   <div class="card">
+   ${curMe?`<div class="bal ok" style="margin:0 0 10px">Tu saldo privado: <b>${myBal} ⛓️</b></div>`:''}
    <div class="mu sm" style="margin-bottom:8px">Ganas <b>+10 ⛓️</b> por victoria, <b>+5 a +25 ⛓️</b> por cortar una racha 🔥, <b>+20 ⛓️</b> por torneo y <b>+2 a +25 ⛓️</b> por logros.</div>
-   ${rk.map((p,i)=>`<div class="rk"><div class="n">${i+1}</div><div style="font-size:22px">${esc(p.emoji)}</div><b class="sp">${esc(p.name)}${nickBadge(p,true)}${streakBadge(p.id)} ${meId===p.id?'<span class="tag">Tú</span>':''}</b><b style="color:${(S.bank[p.id]||0)>=100?'var(--gn)':'var(--rd)'}">${S.bank[p.id]||0} ⛓️</b></div>`).join('')||'<div class="mu">Añade jugadores primero</div>'}
-   ${curMe && S.players.length>1?`<button class="btn pri blk" style="margin-top:10px" data-a="giftOpen">⛓️ Regalar cadenitas a un compañero</button>`:''}
+   ${curMe && S.players.length>1?`<button class="btn pri blk" style="margin-top:6px" data-a="giftOpen">⛓️ Regalar cadenitas a un compañero</button>`:''}
    ${isAdmin?`<button class="btn blk" style="margin-top:8px" data-a="bankReset">Reiniciar banco a 100 ⛓️</button>`:''}
   </div>`;
 }
@@ -129,6 +124,11 @@ function golfBetModal(){
    <button class="btn pri blk" data-a="openWelcome">Ir a portada / Elegir perfil</button>
    <button class="btn blk" style="margin-top:8px" data-a="closeM">Cancelar</button>`;
  }
+ if(S.bets.some(b=>b.tid===t.id&&b.isOutright&&b.pid===curMe.id)){
+  return `<div class="sheetbar"></div><h3>Apuesta ya registrada</h3>
+   <div class="bal ok">Ya has hecho tu apuesta en este recorrido.</div>
+   <button class="btn blk" data-a="closeM">Cerrar</button>`;
+ }
  const bal=S.bank[curMe.id]||0;
  const amtNum=Math.floor(Number(M.amt)||0);
  const mult=M.targetTeamId?golfOutrightOdds(t,M.targetTeamId):0;
@@ -167,6 +167,11 @@ function betModal(){
  if(inM.has(curMe.id)){
   return `<div class="sheetbar"></div><h3>No disponible</h3>
    <div class="bal nu">Estás jugando este partido, no puedes apostar en él.</div>
+   <button class="btn blk" data-a="closeM">Cerrar</button>`;
+ }
+ if(S.bets.some(b=>!b.isOutright&&b.mid===m.id&&b.pid===curMe.id)){
+  return `<div class="sheetbar"></div><h3>Apuesta ya registrada</h3>
+   <div class="bal ok">Ya has hecho tu apuesta en este partido.</div>
    <button class="btn blk" data-a="closeM">Cerrar</button>`;
  }
  M.pid=curMe.id;
@@ -216,7 +221,7 @@ function giftModal(){
  return `<div class="sheetbar"></div><h3>⛓️ Enviar cadenitas a un compañero</h3>
   <div class="bal ok" style="margin:6px 0 12px">Tu saldo disponible: <b>${bal} ⛓️</b></div>
   <div class="lbl">¿A quién quieres ayudar?</div>
-  <div class="chips">${others.map(p=>`<button class="chip ${M.toId===p.id?'on':''}" data-a="giftTo" data-id="${p.id}">${esc(p.emoji)} ${esc(p.name)} (${S.bank[p.id]} ⛓️)</button>`).join('')}</div>
+  <div class="chips">${others.map(p=>`<button class="chip ${M.toId===p.id?'on':''}" data-a="giftTo" data-id="${p.id}">${esc(p.emoji)} ${esc(p.name)}</button>`).join('')}</div>
   <div class="lbl">Cantidad a enviar</div>
   <div class="chips" style="margin-bottom:8px">${[10,20,30,50].map(n=>`<button class="chip ${amtNum===n?'on':''}" data-a="giftAmt" data-v="${n}">${n} ⛓️</button>`).join('')}</div>
   <input type="number" inputmode="numeric" min="1" max="${bal}" data-i="giftCustomAmt" placeholder="Cantidad exacta (ej: 15)" value="${M.amt!==''&&M.amt!=null?esc(M.amt):''}" style="font-size:18px;font-weight:800;text-align:center">

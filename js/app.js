@@ -12,6 +12,7 @@ function render(){
  app.scrollTop=sy;const nb=$('#bracket');if(nb){nb.style.scrollBehavior='auto';nb.scrollLeft=bx;nb.style.scrollBehavior='';}
  $('#nav').innerHTML=NAV.map(n=>`<button class="${S.ui.tab===n[0]?'on':''}" data-a="tab" data-id="${n[0]}">${ic(n[1],23)}${n[2]}</button>`).join('');
  const curMe=me(),ub=$('#user-btn');
+
  if(isAdmin && curMe){
   ensureBank();
   const nk=getPlayerNickname(curMe);
@@ -31,6 +32,7 @@ function render(){
  }
  if(M)renderModal();
 }
+
 function renderModal(){
  const m=$('#modal');if(!M){m.className='';m.innerHTML='';return;}
  let h='';
@@ -80,7 +82,8 @@ const A={
   }
   setAdmin(true);W.mode='list';render();toast('👑 Modo Administrador activado');
  },
- wAdminOff(){setAdmin(false);forceWelcome=false;render();toast('Modo Administrador desactivado');},
+ wAdminOff(){setAdmin(false);forceWelcome=false;render();toast('Has salido del Modo Admin');},
+ exitAdmin(){setAdmin(false);forceWelcome=false;render();toast('Has salido del Modo Admin');},
  wSelect(d){W.mode='pin';W.pinTarget=d.id;W.pinVal='';renderWelcome();},
  wBack(){W.mode='list';W.pinTarget=null;W.pinVal='';renderWelcome();},
  async wPinConfirm(){
@@ -233,11 +236,21 @@ const A={
   if(!confirm(`¿Cerrar recorrido?${warn}\nGanador actual: ${lb[0].name} (${lb[0].total} golpes)`))return;
   finish(t,lb[0].id);
  },
- golfBetOpen(d){if(!S.players.length){toast('Añade jugadores primero');return;}openModal({type:'golfBet',tid:d.tid,targetTeamId:null,amt:10});},
+ golfBetOpen(d){
+  if(!S.players.length){toast('Añade jugadores primero');return;}
+  const curMe=me();
+  if(curMe && S.bets.some(b=>b.isOutright && b.tid===d.tid && b.pid===curMe.id)){
+   toast('Ya has apostado en este recorrido');return;
+  }
+  openModal({type:'golfBet',tid:d.tid,targetTeamId:null,amt:10});
+ },
  golfBetTarget(d){M.targetTeamId=d.id;renderModal();},
  golfBetOk(){
   const curMe=me();if(!curMe)return;
   const t=tById(M.tid);if(!t||!M.targetTeamId)return;
+  if(S.bets.some(b=>b.isOutright && b.tid===t.id && b.pid===curMe.id)){
+   toast('Ya has apostado en este recorrido');closeModal();return;
+  }
   const mult=golfOutrightOdds(t,M.targetTeamId);
   const amt=Math.floor(Number(M.amt)||0);
   if(amt<=0||(S.bank[curMe.id]||0)<amt)return;
@@ -319,7 +332,7 @@ const A={
  rkPt(d){if(!M||M.type!=='racketScore')return;const t=cur();racketAddPoint(t,M.rs,d.s);renderModal();},
  rkGm(d){if(!M||M.type!=='racketScore')return;const t=cur();racketAddGameDirect(t,M.rs,d.s);renderModal();},
  rkUndo(){if(!M||!M.hist.length)return;M.rs=cloneRS(M.hist.pop());renderModal();},
- rkReset(){if(!M||!confirm('¿Reiniciar el marcador de este partido?'))return;M.rs=newRacketLive();M.hist=[];renderModal();},
+ rkReset(){if(!M||confirm('¿Reiniciar el marcador de este partido?'))return;M.rs=newRacketLive();M.hist=[];renderModal();},
  saveRacketLive,saveRacketScore,
  saveScore,clearScore,reopen,
  champ(d){M={type:'champ',tid:d.id};renderModal();},
@@ -327,10 +340,20 @@ const A={
  shot(){const m=$('#modal');m.classList.add('shot');toast('Haz la captura y toca para volver');setTimeout(()=>{const f=()=>{m.classList.remove('shot');document.removeEventListener('click',f,true);};document.addEventListener('click',f,true);},400);},
  hDetail(d){openModal({type:'hist',id:d.id});},
  hDel(d){if(!isAdmin)return;const t=tById(d.id);if(!t||!confirm('¿Borrar «'+t.name+'» del historial?'))return;dropBets(t.id);S.tournaments=S.tournaments.filter(x=>x.id!==t.id);if(S.ui.curId===t.id)S.ui.curId=null;syncPaths([['tournaments',S.tournaments],['bets',S.bets]]);closeModal();render();},
- betOpen(d){if(!S.players.length){toast('Añade jugadores primero');return;}openModal({type:'bet',tid:d.tid,mid:d.id,pid:null,side:null,amt:10});},
+ betOpen(d){
+  if(!S.players.length){toast('Añade jugadores primero');return;}
+  const curMe=me();
+  if(curMe && S.bets.some(b=>!b.isOutright && b.mid===d.id && b.pid===curMe.id)){
+   toast('Ya has apostado en este partido');return;
+  }
+  openModal({type:'bet',tid:d.tid,mid:d.id,pid:curMe?curMe.id:null,side:null,amt:10});
+ },
  betSide(d){M.side=d.v;renderModal();},betAmt(d){M.amt=+d.v;renderModal();},
  betOk(){
   const t=tById(M.tid),m=t.matches.find(x=>x.id===M.mid),o=odds(t,m),amt=Math.floor(Number(M.amt)||0);
+  if(S.bets.some(b=>!b.isOutright && b.mid===m.id && b.pid===M.pid)){
+   toast('Ya has apostado en este partido');closeModal();return;
+  }
   if(amt<=0||(S.bank[M.pid]||0)<amt)return;
   syncBankDelta(M.pid,-amt);
   const bet={id:uid(),mid:m.id,tid:t.id,pid:M.pid,side:M.side,amt,odds:o[M.side],st:'open',win:0};
@@ -353,7 +376,7 @@ const A={
 };
 
 /* ===== Eventos ===== */
-document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const f=A[el.dataset.a];if(f){e.preventDefault();f(el.dataset,e);}});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const f=A[el.dataset.a];if(f){e.preventDefault();e.stopPropagation();f(el.dataset,e);}});
 document.addEventListener('change',e=>{const el=e.target.closest('[data-c]');if(!el)return;const c=el.dataset.c;
  if(c==='avail'){const p=P(el.dataset.id);p.on=el.checked;S.draft.teams=null;syncPlayer(p);render();}
  else if(c==='featuredAch'){

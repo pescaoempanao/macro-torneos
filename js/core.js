@@ -52,14 +52,13 @@ const NAMES = [
 ];
 
 const GL = ['A','B','C','D','E','F','G','H'];
-const NICKNAME_COST = 40;
+const NICKNAME_COST = 50;
 
 const PERKS = [
- {id:'nickname', name:'Apodo Dorado', cost:NICKNAME_COST, icon:'🏷️', desc:'Personaliza tu mote épico (o ponte gratis el título de un logro desbloqueado).'},
- {id:'shield', name:'Escudo Anti-Derrota', cost:45, icon:'🛡️', desc:'Evita perder cadenitas o racha en tu próximo partido perdido.'},
- {id:'double', name:'Multiplicador x2', cost:60, icon:'⚡', desc:'Duplica las cadenitas que ganes en tu siguiente victoria.'},
- {id:'swap', name:'Cambio Táctico', cost:80, icon:'🔄', desc:'Permite intercambiar un jugador entre dos equipos antes de jugar.'},
- {id:'wildcard', name:'Comodín de Ronda', cost:100, icon:'👑', desc:'Invita a una ronda o elige el próximo deporte del finde.'}
+ {id:'serve', name:'¡Saco YO!', cost:35, icon:'🎾', desc:'Eliges quién saca primero en cualquier partido o set.'},
+ {id:'nickname', name:'Apodo', cost:NICKNAME_COST, icon:'👑', desc:'Ponte un apodo personalizado dorado debajo de tu nombre (ej: "El terror del ping-pong").'},
+ {id:'extralife', name:'Vida extra', cost:85, icon:'❤️', desc:'Evita perder cadenitas o racha en tu próximo partido perdido.'},
+ {id:'cancel', name:'Cancelado', cost:90, icon:'🚫', desc:'Anula el comodín que haya usado un rival en ese partido.'}
 ];
 
 const ICONS = {
@@ -151,7 +150,7 @@ let M = null;
 let W = {mode:'list', pinTarget:null, pinVal:'', name:'', emoji:EMOJIS[ri(EMOJIS.length)], rating:3, pin:''};
 let X = {a:'Cara', b:'Cruz', coin:null, dice:null, pick:null, exp:'', imp:''};
 let meId = localStorage.getItem(LS_ME) || null;
-let isAdmin = localStorage.getItem(LS_ADMIN) === '1';
+let isAdmin = sessionStorage.getItem(LS_ADMIN) === '1';
 let guestMode = localStorage.getItem(LS_GUEST) === '1';
 let forceWelcome = false;
 let fbDb = null, fbOnline = false, toastTimer = null;
@@ -167,8 +166,14 @@ function setMe(id) {
 }
 function setAdmin(v) {
  isAdmin = !!v;
- if (isAdmin) { localStorage.setItem(LS_ADMIN, '1'); guestMode = false; localStorage.removeItem(LS_GUEST); }
- else localStorage.removeItem(LS_ADMIN);
+ localStorage.removeItem(LS_ADMIN);
+ if (isAdmin) {
+  sessionStorage.setItem(LS_ADMIN, '1');
+  guestMode = false;
+  localStorage.removeItem(LS_GUEST);
+ } else {
+  sessionStorage.removeItem(LS_ADMIN);
+ }
  forceWelcome = false;
 }
 function me() {
@@ -253,8 +258,10 @@ function renderWelcome() {
     <button class="btn pri" data-a="wOpenReg">${ic('plus', 16)} Soy nuevo</button>
     <button class="btn" data-a="wGuest">Mirar sin perfil</button>
    </div>
-   <div class="btns" style="margin-top:8px">
-    <button class="btn gold sm2" data-a="wOpenAdmin">👑 Modo Admin</button>
+  <div class="btns" style="margin-top:8px">
+    ${isAdmin
+     ? `<button class="btn sm2" style="background:#fee2e2;color:#b91c1c;border-color:#fca5a5" data-a="wAdminOff">🚪 Salir Modo Admin</button>`
+     : `<button class="btn gold sm2" data-a="wOpenAdmin">👑 Modo Admin</button>`}
     ${forceWelcome ? `<button class="btn sm2" data-a="wCancel">Cerrar</button>` : ''}
    </div>
   </div>`;

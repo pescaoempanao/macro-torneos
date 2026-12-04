@@ -26,7 +26,6 @@ function vPlayers(){
 
 function viewPlayerModal(){
  const p=P(M.id);if(!p)return '';
- ensureBank();
  const st=playerStats()[p.id]||{pj:0,w:0,tw:0,vs:{}};
  const L=LEVELS[p.rating];
  const winRate=st.pj?Math.round((st.w/st.pj)*100):0;
@@ -39,7 +38,7 @@ function viewPlayerModal(){
    <div class="av" style="width:58px;height:58px;font-size:32px">${esc(p.emoji)}</div>
    <div class="sp">
     <h3 style="margin:0">${esc(p.name)}${nickBadge(p)}${streakBadge(p.id)} ${isSelf?'<span class="tag">Tú</span>':''}</h3>
-    <div class="mu sm">${L.icon} ${L.name} · XP: <b>${playerExperience(p.id).toFixed(1)}</b> · Saldo: <b>${S.bank[p.id]} ⛓️</b></div>
+    <div class="mu sm">${L.icon} ${L.name} · XP: <b>${playerExperience(p.id).toFixed(1)}</b></div>
    </div>
   </div>
   <div class="stat-grid">
