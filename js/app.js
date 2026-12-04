@@ -14,15 +14,17 @@ function render(){
  const curMe=me(),ub=$('#user-btn');
  if(isAdmin && curMe){
   ensureBank();
+  const nk=getPlayerNickname(curMe);
   ub.className='user-pill admin';
-  ub.textContent=`👑 ${curMe.name} · ${S.bank[curMe.id]} ⛓️`;
+  ub.textContent=`👑 ${curMe.name}${nk?' · '+nk:''} · ${S.bank[curMe.id]} ⛓️`;
  }else if(isAdmin){
   ub.className='user-pill admin';
   ub.textContent='👑 Admin';
  }else if(curMe){
   ensureBank();
+  const nk=getPlayerNickname(curMe);
   ub.className='user-pill';
-  ub.textContent=`${curMe.emoji} ${curMe.name} · ${S.bank[curMe.id]} ⛓️`;
+  ub.textContent=`${curMe.emoji} ${curMe.name}${nk?' · '+nk:''} · ${S.bank[curMe.id]} ⛓️`;
  }else{
   ub.className='user-pill guest';
   ub.textContent='¿Quién eres?';
@@ -35,6 +37,7 @@ function renderModal(){
  if(M.type==='player')h=playerModal();
  else if(M.type==='viewPlayer')h=viewPlayerModal();
  else if(M.type==='selfEdit')h=selfEditModal();
+ else if(M.type==='nickname')h=nicknameModal();
  else if(M.type==='gift')h=giftModal();
  else if(M.type==='golfCard')h=golfCardModal();
  else if(M.type==='golfBet')h=golfBetModal();
@@ -128,9 +131,40 @@ const A={
   if(code.length!==4){toast('El PIN debe tener 4 números');return;}
   p.pin=await hashPin(code);syncPlayer(p);closeModal();render();toast('PIN actualizado');
  },
+ nickOpen(){
+  const p=me();if(!p){toast('Identifícate primero');return;}
+  openModal({type:'nickname',val:getPlayerNickname(p)});
+ },
+ nickPickAch(d){
+  const p=me();if(!p)return;
+  const title=(d.v||'').trim();
+  if(!title)return;
+  p.nickname=title;
+  syncPlayer(p);closeModal();render();
+  toast(`🏷️ Apodo equipado: ${title}`);
+ },
+ nickBuySave(){
+  const p=me();if(!p)return;
+  ensureBank();
+  const nick=(M.val||'').trim();
+  if(!nick){toast('Escribe tu nuevo apodo');return;}
+  if((S.bank[p.id]||0)<NICKNAME_COST){toast(`Necesitas ${NICKNAME_COST} ⛓️`);return;}
+  syncBankDelta(p.id,-NICKNAME_COST);
+  p.nickname=nick;
+  const log={id:uid(),pid:p.id,perkId:'nickname',name:`Apodo Dorado: ${nick}`,cost:NICKNAME_COST,ts:Date.now()};
+  S.perksLog.push(log);
+  syncPaths([['players/'+S.players.findIndex(x=>x.id===p.id),p],['perksLog/'+(S.perksLog.length-1),log]]);
+  play('moneda');closeModal();render();
+  toast(`🏷️ ¡Nuevo apodo dorado: ${nick}!`);
+ },
+ pClearNick(){
+  if(!isAdmin||!M.d.id)return;
+  const p=P(M.d.id);
+  if(p){p.nickname=null;M.d.nickname=null;syncPlayer(p);renderModal();toast('Apodo eliminado');}
+ },
 
  newP(){openModal({type:'player',d:{id:null,name:'',pin:'',hasPin:false,emoji:EMOJIS[ri(EMOJIS.length)],rating:3}});},
- editP(d){if(!isAdmin){openModal({type:'viewPlayer',id:d.id});return;}const p=P(d.id);if(p)openModal({type:'player',d:{id:p.id,name:p.name,pin:'',hasPin:!!p.pin,emoji:p.emoji,rating:p.rating}});},
+ editP(d){if(!isAdmin){openModal({type:'viewPlayer',id:d.id});return;}const p=P(d.id);if(p)openModal({type:'player',d:{id:p.id,name:p.name,pin:'',hasPin:!!p.pin,emoji:p.emoji,rating:p.rating,nickname:getPlayerNickname(p)}});},
  pClearPin(){if(!isAdmin||!M.d.id)return;const p=P(M.d.id);if(p){p.pin=null;M.d.hasPin=false;syncPlayer(p);renderModal();toast('PIN eliminado');}},
  pAddChain(d){if(!isAdmin||!M.d.id)return;ensureBank();syncBankDelta(M.d.id,+d.v);renderModal();toast('+'+d.v+' ⛓️ añadidos');},
  pEmoji(d){M.d.emoji=d.v;renderModal();},
@@ -216,6 +250,7 @@ const A={
 
  buyPerk(d){
   const curMe=me();if(!curMe)return;
+  if(d.id==='nickname'){A.nickOpen();return;}
   const pk=PERKS.find(x=>x.id===d.id);if(!pk)return;
   ensureBank();
   if((S.bank[curMe.id]||0)<pk.cost){toast('No tienes suficientes cadenitas');return;}
@@ -338,6 +373,12 @@ document.addEventListener('input',e=>{const el=e.target.closest('[data-i]');if(!
  else if(i==='wRegName')W.name=v;
  else if(i==='wRegPin')W.pin=v;
  else if(i==='selfNewPin')M.val=v;
+ else if(i==='nickCustomInput'){
+  M.val=v;
+  const sub=$('#nick-buy-btn');
+  const curMe=me(),bal=curMe?(S.bank[curMe.id]||0):0;
+  if(sub)sub.disabled=!v.trim()||bal<NICKNAME_COST;
+ }
  else if(i==='pname')M.d.name=v;
  else if(i==='ppin')M.d.pin=v;
  else if(i==='dHolesInput'){

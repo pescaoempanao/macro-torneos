@@ -53,7 +53,7 @@ function buildKO(ids){
 function rr(ids,grp){const arr=ids.slice();if(arr.length%2)arr.push(null);const n=arr.length,res=[];for(let r=0;r<n-1;r++){for(let i=0;i<n/2;i++){const a=arr[i],b=arr[n-1-i];if(a&&b)res.push(mk({stage:'g',grp,round:r,a,b}));}arr.splice(1,0,arr.pop());}return res;}
 function standings(t,g){
  const ids=t.groups[g],rows={};ids.forEach(id=>{rows[id]={id,pj:0,pg:0,pe:0,pp:0,gf:0,gc:0,pts:0};});
- t.matches.filter(m=>m.stage==='g'&&m.grp===g&&m.done).forEach(m=>{const A=rows[m.a],B=rows[m.b];A.pj++;B.pj++;A.gf+=m.sa;A.gc+=m.sb;B.gf+=m.sb;B.gc+=m.sa;if(m.sa>m.sb){A.pg++;B.pp++;A.pts+=3;}else if(m.sb>m.sa){B.pg++;A.pp++;A.pts+=3;}else{A.pe++;B.pe++;A.pts++;B.pts++;}});
+ t.matches.filter(m=>m.stage==='g'&&m.grp===g&&m.done).forEach(m=>{const A=rows[m.a],B=rows[m.b];A.pj++;B.pj++;A.gf+=m.sa;A.gc+=m.sb;B.gf+=m.sb;B.gc+=m.sa;if(m.sa>m.sb){A.pg++;B.pp++;A.pts+=3;}else if(m.sb>m.sa){B.pg++;A.pp++;B.pts+=3;}else{A.pe++;B.pe++;A.pts++;B.pts++;}});
  return Object.values(rows).map(r=>Object.assign(r,{dif:r.gf-r.gc})).sort((x,y)=>y.pts-x.pts||y.dif-x.dif||y.gf-x.gf||tn(t,x.id).localeCompare(tn(t,y.id)));
 }
 function makePlayoff(t){
@@ -130,21 +130,40 @@ function commitMatchResult(t,m,sa,sb,sets){
  if(m.stage==='k'&&sa===sb){toast('En eliminatorias no vale empate');return false;}
  const dep=t.matches.find(x=>x.srcA===m.id||x.srcB===m.id),oldW=winnerOf(m);
  const newW=sa>sb?m.a:sb>sa?m.b:null;
+ const newL=newW?(newW===m.a?m.b:m.a):null;
  if(dep&&dep.done&&oldW!==newW){toast('El siguiente partido ya se jugó: bórralo primero');return false;}
  if(m.winRewardPaidTo&&m.winRewardPaidTo!==newW){
   grantTeamChains(t,m.winRewardPaidTo,-10,'↩️ Ajuste resultado');
   m.winRewardPaidTo=null;
  }
+ if(m.streakBountyPaidTo&&m.streakBountyAmt>0){
+  grantTeamChains(t,m.streakBountyPaidTo,-m.streakBountyAmt,'↩️ Ajuste cazarrecompensas');
+  m.streakBountyPaidTo=null;
+  m.streakBountyAmt=0;
+ }
  matchAchList(m).forEach(oldA=>{
   if(oldA.chains>0)grantTeamChains(t,oldA.unit,-oldA.chains,'↩️ Ajuste logro');
  });
- m.sa=sa;m.sb=sb;m.sets=sets||null;m.live=null;m.done=true;
+ m.sa=sa;m.sb=sb;m.sets=sets||null;m.live=null;m.done=true;m.finishedAt=Date.now();
  const newAchs=buildMatchAchievements(t,m);
  m.achievements=newAchs;
  m.achievement=newAchs[0]||null;
  if(newW&&m.winRewardPaidTo!==newW){
   grantTeamChains(t,newW,10,'⚔️ Victoria en partido');
   m.winRewardPaidTo=newW;
+ }
+ let bountyTxt='';
+ if(newW&&newL){
+  const streaksBefore=playerStreaks(m.id);
+  const loserPls=(tm(t,newL)?.pl)||[];
+  const maxVictimStreak=loserPls.reduce((mx,pl)=>Math.max(mx,streaksBefore[pl.id]||0),0);
+  const bounty=streakBountyReward(maxVictimStreak);
+  if(bounty>0){
+   grantTeamChains(t,newW,bounty,`🔥 Cortó racha de ${maxVictimStreak}`);
+   m.streakBountyPaidTo=newW;
+   m.streakBountyAmt=bounty;
+   bountyTxt=` · 🔥 +${bounty} ⛓️ por cortar racha de ${maxVictimStreak}`;
+  }
  }
  newAchs.forEach(a=>{
   if(a.chains>0)grantTeamChains(t,a.unit,a.chains,`🏅 Logro: ${a.title}`);
@@ -156,7 +175,7 @@ function commitMatchResult(t,m,sa,sb,sets){
  render();
  if(t.status!=='done'){
   const firstAch=newAchs[0];
-  const bonusTxt=newW?' (+10 ⛓️ por ganar)':'';
+  const bonusTxt=newW?` (+10 ⛓️ por ganar${bountyTxt})`:'';
   toast(firstAch?`🏅 ${firstAch.title} (+${firstAch.chains} ⛓️)${bonusTxt}`:'Resultado guardado'+bonusTxt);
  }
  return true;
@@ -197,6 +216,11 @@ function clearScore(){
  if(m.winRewardPaidTo){
   grantTeamChains(t,m.winRewardPaidTo,-10,'↩️ Resultado borrado');
   m.winRewardPaidTo=null;
+ }
+ if(m.streakBountyPaidTo&&m.streakBountyAmt>0){
+  grantTeamChains(t,m.streakBountyPaidTo,-m.streakBountyAmt,'↩️ Resultado borrado');
+  m.streakBountyPaidTo=null;
+  m.streakBountyAmt=0;
  }
  matchAchList(m).forEach(oldA=>{
   if(oldA.chains>0)grantTeamChains(t,oldA.unit,-oldA.chains,'↩️ Resultado borrado');
@@ -400,7 +424,7 @@ function golfCardModal(){
   <button class="btn pri blk" style="margin-top:14px" data-a="closeM">Listo</button>`;
 }
 
-function teamsHTML(t){return t.teams.map(x=>`<div class="team"><div class="row"><b class="sp">${esc(x.name)}</b>${showR(t)?`<span class="ar">${x.avg.toFixed(1)}</span>`:''}</div><div class="mem">${(x.pl||[]).map(p=>`<span>${esc(p.emoji)}&nbsp;${esc(p.name)}${showR(t)?lvPill(p.rating):''}</span>`).join('')}</div></div>`).join('');}
+function teamsHTML(t){return t.teams.map(x=>`<div class="team"><div class="row"><b class="sp">${esc(x.name)}</b>${showR(t)?`<span class="ar">${x.avg.toFixed(1)}</span>`:''}</div><div class="mem">${(x.pl||[]).map(p=>`<span>${esc(p.emoji)}&nbsp;${esc(p.name)}${streakBadge(p.id)}${showR(t)?lvPill(p.rating):''}</span>`).join('')}</div></div>`).join('');}
 function tableHTML(t){
  const q=t.mode==='mixed'?(t.groups.length>1?2:(t.teams.length>=5?4:2)):0;
  const rk=isRacket(t.sport);

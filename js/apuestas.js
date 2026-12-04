@@ -57,14 +57,14 @@ function vApuestas(){
    </div>`;}).join(''):(!golfLive.length?`<div class="empty">${ic('dice',44)}No hay partidos ni recorridos abiertos.<br>Arranca un torneo para apostar.</div>`:'<div class="mu sm">No hay partidos cara a cara abiertos.</div>')}
   <div class="lbl">Tienda de Ventajas (Canjea tus cadenitas)</div>
   <div class="card">
-   <div class="mu sm" style="margin-bottom:10px">Usa tus ganancias para conseguir ventajas:</div>
+   <div class="mu sm" style="margin-bottom:10px">Usa tus ganancias para conseguir ventajas o un apodo dorado:</div>
    ${PERKS.map(pk=>`<div class="perk-card">
     <div class="perk-ic">${pk.icon}</div>
     <div class="sp">
      <b style="display:block;font-size:14px">${esc(pk.name)}</b>
      <div class="mu sm">${esc(pk.desc)}</div>
     </div>
-    <button class="btn gold sm2" data-a="buyPerk" data-id="${pk.id}" ${!curMe||myBal<pk.cost?'disabled':''}>${pk.cost} ⛓️</button>
+    <button class="btn gold sm2" data-a="buyPerk" data-id="${pk.id}" ${!curMe||(pk.id!=='nickname'&&myBal<pk.cost)?'disabled':''}>${pk.cost} ⛓️</button>
    </div>`).join('')}
    ${S.perksLog.length?`<div class="lbl" style="margin-top:10px">Ventajas activadas recientemente</div>${S.perksLog.slice().reverse().slice(0,5).map(l=>{const p=P(l.pid);return `<div class="rk"><div style="font-size:20px">${p?esc(p.emoji):'⚡'}</div><div class="sp"><b>${p?esc(p.name):'-'}</b> activó <b>${esc(l.name)}</b><div class="mu sm">${fecha(l.ts)}</div></div><span class="tag">-${l.cost} ⛓️</span></div>`;}).join('')}`:''}
   </div>
@@ -81,10 +81,41 @@ function vApuestas(){
   <div class="card">${recentRewards.map(r=>{const p=P(r.pid);return `<div class="rk"><div style="font-size:20px">${p?esc(p.emoji):'⛓️'}</div><div class="sp"><b>${p?esc(p.name):'-'}</b> · ${esc(r.reason)}<div class="mu sm">${esc(r.tname||'')} · ${fecha(r.ts)}</div></div><span class="tag" style="background:#dcfce7;color:#166534">+${r.amt} ⛓️</span></div>`;}).join('')}</div>`:''}
   <div class="lbl">Banco de cadenitas y Ayudas</div>
   <div class="card">
-   <div class="mu sm" style="margin-bottom:8px">Ganas <b>+10 ⛓️</b> por partido ganado, <b>+20 ⛓️</b> por ganar torneo y <b>+2 a +25 ⛓️</b> por logros.</div>
-   ${rk.map((p,i)=>`<div class="rk"><div class="n">${i+1}</div><div style="font-size:22px">${esc(p.emoji)}</div><b class="sp">${esc(p.name)} ${meId===p.id?'<span class="tag">Tú</span>':''}</b><b style="color:${(S.bank[p.id]||0)>=100?'var(--gn)':'var(--rd)'}">${S.bank[p.id]||0} ⛓️</b></div>`).join('')||'<div class="mu">Añade jugadores primero</div>'}
+   <div class="mu sm" style="margin-bottom:8px">Ganas <b>+10 ⛓️</b> por victoria, <b>+5 a +25 ⛓️</b> por cortar una racha 🔥, <b>+20 ⛓️</b> por torneo y <b>+2 a +25 ⛓️</b> por logros.</div>
+   ${rk.map((p,i)=>`<div class="rk"><div class="n">${i+1}</div><div style="font-size:22px">${esc(p.emoji)}</div><b class="sp">${esc(p.name)}${nickBadge(p,true)}${streakBadge(p.id)} ${meId===p.id?'<span class="tag">Tú</span>':''}</b><b style="color:${(S.bank[p.id]||0)>=100?'var(--gn)':'var(--rd)'}">${S.bank[p.id]||0} ⛓️</b></div>`).join('')||'<div class="mu">Añade jugadores primero</div>'}
    ${curMe && S.players.length>1?`<button class="btn pri blk" style="margin-top:10px" data-a="giftOpen">⛓️ Regalar cadenitas a un compañero</button>`:''}
    ${isAdmin?`<button class="btn blk" style="margin-top:8px" data-a="bankReset">Reiniciar banco a 100 ⛓️</button>`:''}
+  </div>`;
+}
+
+function nicknameModal(){
+ ensureBank();
+ const curMe=me();
+ if(!curMe){
+  return `<div class="sheetbar"></div><h3>Identifícate primero</h3>
+   <div class="mu sm" style="margin-bottom:14px">Entra con tu perfil para personalizar tu apodo.</div>
+   <button class="btn pri blk" data-a="openWelcome">Elegir mi perfil</button>
+   <button class="btn blk" style="margin-top:8px" data-a="closeM">Cancelar</button>`;
+ }
+ const bal=S.bank[curMe.id]||0;
+ const curNick=getPlayerNickname(curMe);
+ const unlockedTitles=[...new Set(playerAchievements(curMe.id).map(a=>a.title).filter(Boolean))];
+ const val=(M.val!=null?M.val:'').trim();
+ return `<div class="sheetbar"></div><h3>🏷️ Apodo Dorado</h3>
+  <div class="bal ok" style="margin:6px 0 12px">Saldo disponible: <b>${bal} ⛓️</b>${curNick?` · Actual: <b>${esc(curNick)}</b>`:''}</div>
+  ${unlockedTitles.length?`
+   <div class="lbl">Títulos de tus logros (Gratis)</div>
+   <div class="chips" style="margin-bottom:10px">
+    ${unlockedTitles.map(t=>`<button class="chip ${curNick===t?'on':''}" data-a="nickPickAch" data-v="${esc(t)}">🏅 ${esc(t)}</button>`).join('')}
+   </div>
+  `:''}
+  <div class="lbl">Apodo personalizado libre (${NICKNAME_COST} ⛓️)</div>
+  <div class="mu sm" style="margin-bottom:8px">Escribe cualquier mote épico (máx. 22 caracteres). Se verá en dorado junto a tu nombre en toda la app.</div>
+  <input data-i="nickCustomInput" maxlength="22" placeholder="Ej: El Azote del Pádel" value="${esc(M.val||'')}" style="font-weight:800;text-align:center">
+  ${bal<NICKNAME_COST?`<div class="sm" style="color:var(--rd);margin-top:8px;font-weight:700">Necesitas ${NICKNAME_COST} ⛓️ para comprar un apodo libre.</div>`:''}
+  <div class="btns" style="margin-top:14px">
+   <button class="btn" data-a="closeM">Cancelar</button>
+   <button id="nick-buy-btn" class="btn gold" data-a="nickBuySave" ${val&&bal>=NICKNAME_COST?'':'disabled'}>Comprar (${NICKNAME_COST} ⛓️)</button>
   </div>`;
 }
 

@@ -12,7 +12,7 @@ function vPlayers(){
   return `<div class="prow ${p.on?'':'off'}">
    <div class="av" data-a="${clickAction}" data-id="${p.id}">${esc(p.emoji)}</div>
    <div class="pi" data-a="${clickAction}" data-id="${p.id}">
-    <b>${esc(p.name)} ${p.pin?'🔒':''} ${meId===p.id?'<span class="tag">Tú</span>':''}</b>
+    <b>${esc(p.name)} ${p.pin?'🔒':''}${nickBadge(p,true)}${streakBadge(p.id)} ${meId===p.id?'<span class="tag">Tú</span>':''}</b>
     <small>Torneos ganados ${s.tw} · PJ ${s.pj} · V ${s.w} · XP ${playerExperience(p.id).toFixed(1)}</small>
    </div>
    ${lvlBadge}
@@ -38,7 +38,7 @@ function viewPlayerModal(){
   <div class="row">
    <div class="av" style="width:58px;height:58px;font-size:32px">${esc(p.emoji)}</div>
    <div class="sp">
-    <h3 style="margin:0">${esc(p.name)} ${isSelf?'<span class="tag">Tú</span>':''}</h3>
+    <h3 style="margin:0">${esc(p.name)}${nickBadge(p)}${streakBadge(p.id)} ${isSelf?'<span class="tag">Tú</span>':''}</h3>
     <div class="mu sm">${L.icon} ${L.name} · XP: <b>${playerExperience(p.id).toFixed(1)}</b> · Saldo: <b>${S.bank[p.id]} ⛓️</b></div>
    </div>
   </div>
@@ -59,6 +59,7 @@ function viewPlayerModal(){
     <button class="btn" data-a="editSelfAvatar">Avatar</button>
     <button class="btn" data-a="editSelfRating">Mi nivel</button>
     <button class="btn" data-a="editSelfPin">Mi PIN</button>
+    <button class="btn gold" data-a="nickOpen">🏷️ Apodo</button>
    </div>
   `:''}
   <button class="btn blk" style="margin-top:12px" data-a="closeM">Cerrar</button>`;
@@ -74,6 +75,7 @@ function playerModal(){
   <div class="lbl">${isEdit?'Resetear PIN (dejar vacío para no cambiarlo)':'PIN secreto (4 números, opcional)'}</div>
   <input type="password" inputmode="numeric" maxlength="4" data-i="ppin" placeholder="${isEdit?(d.hasPin?'Tiene PIN activo · escribe 4 números para cambiarlo':'Sin PIN · escribe 4 números para ponerlo'):'Ej: 1234'}" value="${esc(d.pin||'')}">
   ${isEdit&&d.hasPin?`<button class="btn sm2" style="margin-top:6px" data-a="pClearPin">Quitar PIN actual</button>`:''}
+  ${isEdit&&d.nickname?`<div class="row" style="margin-top:8px"><span class="mu sm sp">Apodo actual: ${nickBadge(d)}</span><button class="btn sm2" data-a="pClearNick">Quitar apodo</button></div>`:''}
   ${isEdit?`
    <div class="lbl">Saldo de cadenitas actual: ${S.bank[d.id]||0} ⛓️</div>
    <div class="btns">
